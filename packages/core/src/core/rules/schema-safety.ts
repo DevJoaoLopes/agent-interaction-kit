@@ -5,6 +5,11 @@ const UNSUPPORTED_KEYWORDS = [
   "anyOf",
   "allOf",
   "$ref",
+  "if",
+  "then",
+  "else",
+  "dependentRequired",
+  "dependentSchemas",
 ] as const;
 
 export function findUnsupportedConstruct(schema: unknown, currentPath = ""): string | null {
@@ -39,7 +44,13 @@ export function findUnsupportedConstruct(schema: unknown, currentPath = ""): str
         const found = findUnsupportedConstruct(item, `${currentPath}/${keyword}/${index}`);
         if (found) return found;
       }
-    } else if (keyword === "items") {
+      // Tuples (draft-07 `items` arrays and `prefixItems`) are not compared.
+      return `${currentPath}/${keyword}`;
+    }
+    if (keyword === "prefixItems" && schemas !== undefined) {
+      return `${currentPath}/prefixItems`;
+    }
+    if (keyword === "items") {
       const found = findUnsupportedConstruct(schemas, `${currentPath}/items`);
       if (found) return found;
     }

@@ -1,5 +1,6 @@
 import type { ToolDescriptor, ToolParameterSchema } from "../../contracts/types.js";
 import type { Diagnostic } from "../diagnostics.js";
+import { schemaHasType } from "../schema-types.js";
 import { findUnsupportedConstruct } from "./schema-safety.js";
 
 const SCALAR_TYPES = new Set(["string", "number", "integer", "boolean", "null"]);
@@ -44,6 +45,35 @@ export function checkArguments(
 
   if (!consumerExpectedParams) {
     return diagnostics;
+  }
+
+  // Nested object and array arguments are not compared yet. Report them as
+  // unknown and keep comparing the other arguments.
+  const consumerArgProps = (consumerExpectedParams.properties || {}) as Record<
+    string,
+    { type?: unknown }
+  >;
+  const providerArgProps = (providerTool.parameters.properties || {}) as Record<
+    string,
+    { type?: unknown }
+  >;
+  for (const [propName, consumerProp] of Object.entries(consumerArgProps)) {
+    const providerProp = providerArgProps[propName];
+    if (!providerProp) {
+      continue;
+    }
+    const nested = [consumerProp, providerProp].some(
+      (prop) => prop && (schemaHasType(prop.type, "object") || schemaHasType(prop.type, "array")),
+    );
+    if (nested) {
+      diagnostics.push({
+        code: "AIK-SCHEMA-001",
+        severity: "unknown",
+        toolName,
+        path: `/parameters/properties/${pointerSegment(propName)}`,
+        message: `Tool "${toolName}": argument "${propName}" is a nested object or array, which the checker does not compare yet.`,
+      });
+    }
   }
 
   // Directional evaluation:

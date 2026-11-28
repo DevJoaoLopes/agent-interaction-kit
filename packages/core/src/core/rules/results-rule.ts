@@ -58,6 +58,18 @@ function checkSchemaPair(
     }
   }
 
+  if (Array.isArray(cSchema.enum)) {
+    diagnostics.push({
+      code: "AIK-SCHEMA-001",
+      severity: "unknown",
+      toolName,
+      path: `${basePath}/enum`,
+      message: fieldName
+        ? `Tool "${toolName}": result field "${fieldName}" has an enum, which the checker does not compare yet.`
+        : `Tool "${toolName}": result schema has an enum, which the checker does not compare yet.`,
+    });
+  }
+
   if (!readerConstIsGuaranteed(cSchema, pSchema)) {
     diagnostics.push({
       code: "AIK-RESULT-001",
@@ -77,6 +89,18 @@ function checkSchemaPair(
     const pRequired = new Set((pSchema.required as string[]) || []);
     const pProps = (pSchema.properties as Record<string, unknown>) || {};
     const cProps = (cSchema.properties as Record<string, Record<string, unknown>>) || {};
+    for (const optionalProp of Object.keys(cProps)) {
+      if (cRequired.includes(optionalProp) || !(optionalProp in pProps)) {
+        continue;
+      }
+      diagnostics.push({
+        code: "AIK-SCHEMA-001",
+        severity: "unknown",
+        toolName,
+        path: `${basePath}/properties/${pointerSegment(optionalProp)}`,
+        message: `Tool "${toolName}": optional result field "${optionalProp}" is not compared yet.`,
+      });
+    }
     for (const reqProp of cRequired) {
       const segment = pointerSegment(reqProp);
       const fieldPath = `${basePath}/properties/${segment}`;
