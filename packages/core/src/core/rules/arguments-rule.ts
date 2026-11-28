@@ -117,15 +117,27 @@ export function checkArguments(
     const emitterRequired = emitterParams.required || [];
 
     for (const reqField of receptorRequired) {
-      if (!emitterProperties.includes(reqField) && !emitterRequired.includes(reqField)) {
+      if (emitterRequired.includes(reqField)) {
+        continue;
+      }
+      if (emitterProperties.includes(reqField)) {
+        // The caller declares the argument but may omit it: a warning, not a failure.
         diagnostics.push({
           code: "AIK-INPUT-001",
-          severity: "error",
+          severity: "warning",
           toolName,
           path: `/parameters/required/${reqField}`,
-          message: `Tool "${toolName}": ${receptorSide} requires mandatory argument "${reqField}", which ${emitterSide} does not declare.`,
+          message: `Tool "${toolName}": ${receptorSide} requires argument "${reqField}", but ${emitterSide} declares it as optional.`,
         });
+        continue;
       }
+      diagnostics.push({
+        code: "AIK-INPUT-001",
+        severity: "error",
+        toolName,
+        path: `/parameters/required/${reqField}`,
+        message: `Tool "${toolName}": ${receptorSide} requires mandatory argument "${reqField}", which ${emitterSide} does not declare.`,
+      });
     }
   }
 

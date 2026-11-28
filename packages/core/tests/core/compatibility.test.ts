@@ -381,4 +381,42 @@ describe("Compatibility Engine", () => {
     expect(diag).toBeDefined();
     expect(diag?.message).toContain('consumer requires mandatory argument "confirmButtonText"');
   });
+
+  it("warns with AIK-INPUT-001 when a frontend tool's provider declares a required argument as optional", () => {
+    const frontendProvider: ProviderManifest = {
+      ...baseProvider,
+      tools: [
+        {
+          name: "showWeather",
+          executionSide: "frontend",
+          parameters: { type: "object", properties: { city: { type: "string" } } },
+          returns: { format: "json" },
+        },
+      ],
+    };
+    const frontendConsumer: ConsumerExpectations = {
+      ...baseConsumer,
+      requires: [
+        {
+          toolName: "showWeather",
+          executionSide: "frontend",
+          expectedParameters: {
+            type: "object",
+            properties: { city: { type: "string" } },
+            required: ["city"],
+          },
+        },
+      ],
+    };
+
+    const report = evaluateCompatibility(frontendProvider, frontendConsumer);
+    expect(report.status).toBe("pass");
+    expect(report.diagnostics).toHaveLength(1);
+    expect(report.diagnostics[0]).toMatchObject({
+      code: "AIK-INPUT-001",
+      severity: "warning",
+      path: "/parameters/required/city",
+    });
+    expect(report.diagnostics[0].message).toContain("optional");
+  });
 });

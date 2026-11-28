@@ -125,4 +125,60 @@ describe("CLI runCheck", () => {
     expect(content).toContain('<testsuite name="aik-contract-checks"');
     fs.rmSync(tmpDir, { recursive: true, force: true });
   });
+
+  it("returns exitCode 0 with --strict when the report only has warnings", async () => {
+    fs.mkdirSync(tmpDir, { recursive: true });
+    const pPath = path.join(tmpDir, "provider-warn.json");
+    const cPath = path.join(tmpDir, "consumer-warn.json");
+    fs.writeFileSync(
+      pPath,
+      JSON.stringify({
+        schemaVersion: "1.0.0",
+        producer: { name: "b", version: "1.0.0", buildId: "1" },
+        protocolProfile: "ag-ui@0.1",
+        contextProfile: "default",
+        tools: [
+          {
+            name: "showWeather",
+            executionSide: "frontend",
+            parameters: { type: "object", properties: { city: { type: "string" } } },
+            returns: { format: "json" },
+          },
+        ],
+      }),
+    );
+    fs.writeFileSync(
+      cPath,
+      JSON.stringify({
+        schemaVersion: "1.0.0",
+        consumer: { name: "f", version: "1.0.0", buildId: "1" },
+        protocolProfile: "ag-ui@0.1",
+        contextProfile: "default",
+        requires: [
+          {
+            toolName: "showWeather",
+            executionSide: "frontend",
+            expectedParameters: {
+              type: "object",
+              properties: { city: { type: "string" } },
+              required: ["city"],
+            },
+          },
+        ],
+      }),
+    );
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    const exitCode = await runCheck({
+      provider: pPath,
+      consumer: cPath,
+      format: "json",
+      strict: true,
+    });
+    const report = JSON.parse(String(log.mock.calls[0][0]));
+    log.mockRestore();
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+    expect(exitCode).toBe(0);
+    expect(report.status).toBe("pass");
+    expect(report.diagnostics[0].severity).toBe("warning");
+  });
 });
