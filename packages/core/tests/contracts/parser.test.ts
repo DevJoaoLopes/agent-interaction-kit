@@ -139,4 +139,108 @@ describe("Contracts Parser", () => {
       ).toBe(true);
     }
   });
+
+  describe("strict manifest shape", () => {
+    // biome-ignore lint/suspicious/noExplicitAny: tests mutate manifests into invalid shapes
+    const clone = (value: object): any => JSON.parse(JSON.stringify(value));
+
+    function expectError(
+      result: ReturnType<typeof parseProviderManifest | typeof parseConsumerExpectations>,
+      pattern: RegExp,
+    ): void {
+      expect(result.ok).toBe(false);
+      if (!result.ok) {
+        expect(result.errors.some((error) => pattern.test(error))).toBe(true);
+      }
+    }
+
+    it("rejects a consumer whose expectedParameters.required is a string", () => {
+      const invalid = clone(validConsumer);
+      invalid.requires[0].expectedParameters.required = "query";
+      expectError(
+        parseConsumerExpectations(invalid),
+        /expectedParameters\/required.*must be array/,
+      );
+    });
+
+    it("rejects a provider whose parameters.required contains a non-string", () => {
+      const invalid = clone(validProvider);
+      invalid.tools[0].parameters.required = [1];
+      expectError(parseProviderManifest(invalid), /parameters\/required\/0.*must be string/);
+    });
+
+    it("rejects consumer expectedParameters whose type is not object", () => {
+      const invalid = clone(validConsumer);
+      invalid.requires[0].expectedParameters = { type: "string" };
+      expectError(
+        parseConsumerExpectations(invalid),
+        /expectedParameters\/type.*must be equal to "object"/,
+      );
+    });
+
+    it("rejects an unknown key in a consumer requirement", () => {
+      const invalid = clone(validConsumer);
+      const { expectedParameters, ...rest } = invalid.requires[0];
+      invalid.requires[0] = { ...rest, expectedParamters: expectedParameters };
+      expectError(
+        parseConsumerExpectations(invalid),
+        /must NOT have additional properties.*expectedParamters/,
+      );
+    });
+
+    it("rejects an unknown key at the provider root and in a provider tool", () => {
+      const root = clone(validProvider);
+      root.tool = [];
+      expectError(parseProviderManifest(root), /additional properties.*"tool"/);
+
+      const tool = clone(validProvider);
+      tool.tools[0].requireApproval = true;
+      expectError(parseProviderManifest(tool), /additional properties.*requireApproval/);
+    });
+
+    it("rejects an unknown key in producer and returns", () => {
+      const producer = clone(validProvider);
+      producer.producer.build = "x";
+      expectError(parseProviderManifest(producer), /\/producer.*additional properties/);
+
+      const returns = clone(validConsumer);
+      returns.requires[0].expectedReturns.shape = {};
+      expectError(parseConsumerExpectations(returns), /expectedReturns.*additional properties/);
+    });
+
+    it("keeps JSON Schema keywords inside parameters and return schemas", () => {
+      const provider = clone(validProvider);
+      provider.tools[0].parameters.additionalProperties = false;
+      provider.tools[0].parameters.description = "search";
+      provider.tools[0].returns.schema.$schema = "https://json-schema.org/draft/2020-12/schema";
+      expect(parseProviderManifest(provider).ok).toBe(true);
+    });
+
+    it("rejects a schemaVersion whose major is not 1", () => {
+      for (const schemaVersion of ["999-bogus", "2.0.0", "v1", ""]) {
+        const invalid = clone(validProvider);
+        invalid.schemaVersion = schemaVersion;
+        expectError(parseProviderManifest(invalid), /schemaVersion/);
+        const consumer = clone(validConsumer);
+        consumer.schemaVersion = schemaVersion;
+        expectError(parseConsumerExpectations(consumer), /schemaVersion/);
+      }
+    });
+
+    it("accepts schemaVersion values with major 1", () => {
+      for (const schemaVersion of ["1", "1.0", "1.0.0", "1.2.0"]) {
+        const provider = clone(validProvider);
+        provider.schemaVersion = schemaVersion;
+        expect(parseProviderManifest(provider).ok).toBe(true);
+      }
+    });
+
+    it("rejects parameters whose properties is null or an array", () => {
+      for (const properties of [null, []]) {
+        const invalid = clone(validProvider);
+        invalid.tools[0].parameters.properties = properties;
+        expectError(parseProviderManifest(invalid), /parameters\/properties.*must be object/);
+      }
+    });
+  });
 });
