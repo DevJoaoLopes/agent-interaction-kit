@@ -376,7 +376,7 @@ argument "city" type is incompatible.
 
 ## 7. Known limits
 
-- **Zod `.nullable()` is not comparable yet.** It becomes `anyOf: [{...}, {"type": "null"}]`, which AIK reports as `AIK-SCHEMA-001` (exit `2` with `--strict`). Use `.optional()` for a field the agent may omit. A .NET nullable parameter is exported as `"type": ["integer", "null"]`, which AIK compares.
+- **Zod `.nullable()` is not always comparable.** A nullable scalar (for example `z.string().nullable()`) becomes `"type": ["string", "null"]`, which AIK compares. A nullable object or enum becomes `anyOf: [{...}, {"type": "null"}]`, which AIK reports as `AIK-SCHEMA-001` (exit `2` with `--strict`). Use `.optional()` for a field the agent may omit. A .NET nullable parameter is exported as `"type": ["integer", "null"]`, which AIK compares.
 
 ```bash run expect-exit=2
 cat > nullable-tools.json <<'JSON'
