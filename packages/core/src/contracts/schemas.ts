@@ -83,6 +83,7 @@ export const consumerExpectationsSchema = {
           expectedParameters: jsonSchemaObject,
           expectedReturns: returnDescriptor([]),
           fallbackPolicy: { enum: ["fail-fast", "silent-ignore"] },
+          expectedRequiresApproval: { type: "boolean" },
         },
       },
     },

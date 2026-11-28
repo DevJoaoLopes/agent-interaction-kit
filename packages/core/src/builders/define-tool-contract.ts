@@ -18,6 +18,8 @@ export interface DefineToolContractInput<
   parameters: P;
   returns?: R;
   fallbackPolicy?: ConsumerRequirement["fallbackPolicy"];
+  /** Copied to `requirement.expectedRequiresApproval`. */
+  requiresApproval?: boolean;
 }
 
 export interface ToolContract<P extends ToolContractSchema> {
@@ -63,6 +65,9 @@ export function defineToolContract<
   }
   if (input.fallbackPolicy !== undefined) {
     requirement.fallbackPolicy = input.fallbackPolicy;
+  }
+  if (input.requiresApproval !== undefined) {
+    requirement.expectedRequiresApproval = input.requiresApproval;
   }
   const tool: ToolContract<P>["tool"] = { name: input.name, parameters: input.parameters };
   if (input.description !== undefined) {

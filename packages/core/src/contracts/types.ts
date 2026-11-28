@@ -42,6 +42,8 @@ export interface ConsumerRequirement {
   expectedParameters?: ToolParameterSchema;
   expectedReturns?: ToolReturnDescriptor;
   fallbackPolicy?: "fail-fast" | "silent-ignore";
+  /** When set, the provider's `requiresApproval` (default `false`) must equal it. */
+  expectedRequiresApproval?: boolean;
 }
 
 export interface ConsumerExpectations {

@@ -33,5 +33,20 @@ export function checkToolPresence(
     });
   }
 
+  if (req.expectedRequiresApproval !== undefined) {
+    const actual = found.requiresApproval ?? false;
+    if (actual !== req.expectedRequiresApproval) {
+      diagnostics.push({
+        code: "AIK-APPROVAL-001",
+        severity: "error",
+        toolName: req.toolName,
+        path: "/requiresApproval",
+        message: `Tool "${req.toolName}" approval mismatch: consumer expects requiresApproval ${req.expectedRequiresApproval}, provider declares ${actual}.`,
+        expected: req.expectedRequiresApproval,
+        actual,
+      });
+    }
+  }
+
   return { matchedTool: found, diagnostics };
 }

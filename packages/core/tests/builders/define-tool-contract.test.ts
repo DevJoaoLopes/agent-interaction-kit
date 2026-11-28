@@ -78,6 +78,19 @@ describe("defineToolContract", () => {
     expect(contract.tool.description).toBeUndefined();
   });
 
+  it("passes requiresApproval through as expectedRequiresApproval", () => {
+    const contract = defineToolContract({
+      name: "deleteFile",
+      executionSide: "backend",
+      parameters: z.object({ path: z.string() }),
+      requiresApproval: true,
+    });
+    expect(contract.requirement.expectedRequiresApproval).toBe(true);
+    expect(
+      defineToolContract({ name: "x", parameters: z.object({}) }).requirement,
+    ).not.toHaveProperty("expectedRequiresApproval");
+  });
+
   it("supports backend tools rendered with useRenderTool", () => {
     const contract = defineToolContract({
       name: "searchDocs",
