@@ -42,6 +42,14 @@ test("release.yml skips release-please until RELEASE_APP_ID is configured", () =
   assert.match(release.if, /vars\.RELEASE_APP_ID != ''/);
 });
 
+test("release.yml publish job does not restore a pnpm cache", () => {
+  const publish = readWorkflow("release.yml").jobs.publish;
+  assert.ok(publish.permissions["id-token"] === "write");
+  for (const step of publish.steps) {
+    assert.equal(step.with?.cache, undefined, `step "${step.name ?? step.uses}" uses a cache`);
+  }
+});
+
 test("docs-health.yml runs only when SITE_URL is configured", () => {
   const health = readWorkflow("docs-health.yml").jobs.health;
   assert.match(health.if, /vars\.SITE_URL != ''/);
