@@ -24,31 +24,6 @@ test("release-please versions @agent-interaction-kit/mastra in lockstep with cor
   assert.equal(mastra.dependencies["@agent-interaction-kit/core"], "workspace:^");
 });
 
-test("ci.yml covers the mastra package and the .NET exporter and requires both", () => {
-  const ci = readWorkflow("ci.yml");
-  const mastra = ci.jobs.mastra;
-  assert.ok(mastra, "ci.yml must define a mastra job");
-  const mastraScript = runs(mastra);
-  assert.match(mastraScript, /pnpm --filter @agent-interaction-kit\/mastra typecheck/);
-  assert.match(mastraScript, /pnpm build:mastra/);
-  assert.match(mastraScript, /node scripts\/release\/pack-inspect\.mjs packages\/mastra/);
-  assert.match(mastraScript, /node scripts\/release\/smoke-mastra\.mjs/);
-
-  const dotnet = ci.jobs.dotnet;
-  assert.ok(dotnet, "ci.yml must define a dotnet job");
-  assert.ok(dotnet.steps.some((step) => String(step.uses).startsWith("actions/setup-dotnet@")));
-  const dotnetScript = runs(dotnet);
-  assert.match(dotnetScript, /dotnet test AikToolsExport\.Tests/);
-  assert.match(dotnetScript, /dotnet run --project AikToolsExport -- fixtures\/tools\.json/);
-  assert.match(dotnetScript, /git diff --exit-code -- fixtures\/tools\.json/);
-
-  const required = ci.jobs.required;
-  assert.ok(required.needs.includes("mastra"));
-  assert.ok(required.needs.includes("dotnet"));
-  assert.match(runs(required), /needs\.mastra\.result|\$MASTRA/);
-  assert.match(runs(required), /\$DOTNET/);
-});
-
 test("release.yml skips release-please until RELEASE_APP_ID is configured", () => {
   const release = readWorkflow("release.yml").jobs.release;
   assert.match(release.if, /github\.event_name == 'push'/);
@@ -83,4 +58,39 @@ test("release.yml packs, inspects, smokes and publishes the mastra package", () 
 test("docs-health.yml runs only when SITE_URL is configured", () => {
   const health = readWorkflow("docs-health.yml").jobs.health;
   assert.match(health.if, /vars\.SITE_URL != ''/);
+});
+
+test("ci.yml covers the mastra package and the .NET exporter and requires both", () => {
+  const ci = readWorkflow("ci.yml");
+  const mastra = ci.jobs.mastra;
+  assert.ok(mastra, "ci.yml must define a mastra job");
+  const mastraScript = runs(mastra);
+  assert.match(mastraScript, /pnpm --filter @agent-interaction-kit\/mastra typecheck/);
+  assert.match(mastraScript, /pnpm build:mastra/);
+  assert.match(mastraScript, /node scripts\/release\/pack-inspect\.mjs packages\/mastra/);
+  assert.match(mastraScript, /node scripts\/release\/smoke-mastra\.mjs/);
+
+  const dotnet = ci.jobs.dotnet;
+  assert.ok(dotnet, "ci.yml must define a dotnet job");
+  assert.ok(dotnet.steps.some((step) => String(step.uses).startsWith("actions/setup-dotnet@")));
+  const dotnetScript = runs(dotnet);
+  assert.match(dotnetScript, /dotnet test AikToolsExport\.Tests/);
+  assert.match(dotnetScript, /dotnet run --project AikToolsExport -- fixtures\/tools\.json/);
+  assert.match(dotnetScript, /git diff --exit-code -- fixtures\/tools\.json/);
+
+  const required = ci.jobs.required;
+  assert.ok(required.needs.includes("mastra"));
+  assert.ok(required.needs.includes("dotnet"));
+  assert.match(runs(required), /needs\.mastra\.result|\$MASTRA/);
+  assert.match(runs(required), /\$DOTNET/);
+});
+
+test("published packages list types first in exports and declare sideEffects false", () => {
+  for (const file of ["packages/core/package.json", "packages/mastra/package.json"]) {
+    const pkg = readJson(file);
+    assert.equal(pkg.sideEffects, false, `${file} sideEffects`);
+    for (const [subpath, target] of Object.entries(pkg.exports)) {
+      assert.equal(Object.keys(target)[0], "types", `${file} exports["${subpath}"]`);
+    }
+  }
 });
