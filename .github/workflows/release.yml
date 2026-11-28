@@ -189,6 +189,8 @@ jobs:
           pnpm --filter @agent-interaction-kit/core typecheck
           pnpm test
           pnpm build:core
+          pnpm --filter @agent-interaction-kit/mastra typecheck
+          pnpm build:mastra
 
       - name: Inspect, pack, and smoke tarball
         id: pack
@@ -209,13 +211,29 @@ jobs:
           echo "Running smoke test on $TARBALL_PATH for version $VERSION..."
           node scripts/release/smoke-package.mjs "$TARBALL_PATH" "$VERSION"
 
-      - name: Attach or verify tarball in GitHub Release
+          # mastra is versioned in lockstep with core and depends on ^$VERSION.
+          node scripts/release/pack-inspect.mjs packages/mastra
+          pnpm --filter @agent-interaction-kit/mastra pack --pack-destination dist-package
+          MASTRA_TARBALL_NAME="agent-interaction-kit-mastra-$VERSION.tgz"
+          MASTRA_TARBALL_PATH="dist-package/$MASTRA_TARBALL_NAME"
+          MASTRA_INTEGRITY=$(node scripts/release/publish-decision.mjs sri-hash "$MASTRA_TARBALL_PATH")
+          echo "mastra_tarball_name=$MASTRA_TARBALL_NAME" >> "$GITHUB_OUTPUT"
+          echo "mastra_tarball_path=$MASTRA_TARBALL_PATH" >> "$GITHUB_OUTPUT"
+          echo "mastra_integrity=$MASTRA_INTEGRITY" >> "$GITHUB_OUTPUT"
+          node scripts/release/smoke-mastra.mjs "$MASTRA_TARBALL_PATH" "$TARBALL_PATH" "$VERSION"
+
+      - name: Attach or verify tarballs in GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-          TARBALL_PATH: ${{ steps.pack.outputs.tarball_path }}
-          TARBALL_NAME: ${{ steps.pack.outputs.tarball_name }}
-          LOCAL_INTEGRITY: ${{ steps.pack.outputs.integrity }}
+          CORE_TARBALL_PATH: ${{ steps.pack.outputs.tarball_path }}
+          CORE_TARBALL_NAME: ${{ steps.pack.outputs.tarball_name }}
+          CORE_INTEGRITY: ${{ steps.pack.outputs.integrity }}
+          MASTRA_TARBALL_PATH: ${{ steps.pack.outputs.mastra_tarball_path }}
+          MASTRA_TARBALL_NAME: ${{ steps.pack.outputs.mastra_tarball_name }}
+          MASTRA_INTEGRITY: ${{ steps.pack.outputs.mastra_integrity }}
         run: |
+          attach() {
+          TARBALL_PATH="$1"; TARBALL_NAME="$2"; LOCAL_INTEGRITY="$3"
           if gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name' | grep -qx "$TARBALL_NAME"; then
             echo "Tarball $TARBALL_NAME already present in release $RELEASE_TAG assets. Verifying integrity..."
             TMP_ASSET_DIR=$(mktemp -d)
@@ -231,6 +249,9 @@ jobs:
           else
             gh release upload "$RELEASE_TAG" "$TARBALL_PATH" --clobber=false
           fi
+          }
+          attach "$CORE_TARBALL_PATH" "$CORE_TARBALL_NAME" "$CORE_INTEGRITY"
+          attach "$MASTRA_TARBALL_PATH" "$MASTRA_TARBALL_NAME" "$MASTRA_INTEGRITY"
 
       - name: Bootstrap gate (record pending artifact)
         if: vars.NPM_PUBLISH_ENABLED != 'true'
@@ -240,6 +261,8 @@ jobs:
           TAG_SHA: ${{ steps.verify_release.outputs.sha }}
           INTEGRITY: ${{ steps.pack.outputs.integrity }}
           TARBALL_NAME: ${{ steps.pack.outputs.tarball_name }}
+          MASTRA_INTEGRITY: ${{ steps.pack.outputs.mastra_integrity }}
+          MASTRA_TARBALL_NAME: ${{ steps.pack.outputs.mastra_tarball_name }}
         run: |
           echo "NPM_PUBLISH_ENABLED is not 'true'."
           echo "Package is in bootstrap mode awaiting manual initial maintainer publish."
@@ -253,6 +276,10 @@ jobs:
               sha: process.env.TAG_SHA,
               integrity: process.env.INTEGRITY,
               tarball: process.env.TARBALL_NAME,
+              mastra: {
+                integrity: process.env.MASTRA_INTEGRITY,
+                tarball: process.env.MASTRA_TARBALL_NAME,
+              },
               createdAt: new Date().toISOString(),
             };
             fs.writeFileSync("publication-pending.json", JSON.stringify(pending, null, 2) + "\n");
@@ -323,6 +350,38 @@ jobs:
             fi
           fi
 
+      - name: Check registry and publish mastra with OIDC or verify integrity
+        if: vars.NPM_PUBLISH_ENABLED == 'true'
+        env:
+          VERSION: ${{ steps.verify_release.outputs.version }}
+          NPM_CHANNEL: ${{ steps.verify_release.outputs.channel }}
+          MASTRA_TARBALL_PATH: ${{ steps.pack.outputs.mastra_tarball_path }}
+          LOCAL_INTEGRITY: ${{ steps.pack.outputs.mastra_integrity }}
+        run: |
+          SPEC="@agent-interaction-kit/mastra@$VERSION"
+          echo "Checking registry for $SPEC..."
+
+          set +e
+          VIEW_OUTPUT=$(npm view "$SPEC" --json 2>&1)
+          VIEW_STATUS=$?
+          set -e
+
+          if [ $VIEW_STATUS -eq 0 ]; then
+            REG_INTEGRITY=$(node -e "const d = JSON.parse(process.argv[2] || process.argv[1]); console.log(d.dist?.integrity || '');" "$VIEW_OUTPUT")
+            if [ -z "$REG_INTEGRITY" ] || [ "$REG_INTEGRITY" != "$LOCAL_INTEGRITY" ]; then
+              echo "::error::Integrity mismatch for $SPEC (registry '$REG_INTEGRITY', local '$LOCAL_INTEGRITY')"
+              exit 1
+            fi
+            echo "Integrity verified ($LOCAL_INTEGRITY). Package already published."
+          elif echo "$VIEW_OUTPUT" | grep -qE "(E404|404 Not Found)"; then
+            echo "Version $VERSION not found in registry (404). Publishing with tag '$NPM_CHANNEL' via OIDC..."
+            npm publish "$MASTRA_TARBALL_PATH" --access public --tag "$NPM_CHANNEL"
+          else
+            echo "::error::Registry check failed with unexpected error (exit code $VIEW_STATUS):"
+            echo "$VIEW_OUTPUT"
+            exit 1
+          fi
+
       - name: Wait for registry availability and verify via smoke test
         if: vars.NPM_PUBLISH_ENABLED == 'true'
         env:
@@ -349,6 +408,18 @@ jobs:
           echo "Running smoke test on published spec $SPEC..."
           node scripts/release/smoke-package.mjs "$SPEC" "$VERSION"
 
+          MASTRA_SPEC="@agent-interaction-kit/mastra@$VERSION"
+          for i in {1..12}; do
+            if npm view "$MASTRA_SPEC" version >/dev/null 2>&1; then break; fi
+            if [ "$i" = 12 ]; then
+              echo "::error::Timed out waiting for $MASTRA_SPEC to appear in npm registry."
+              exit 1
+            fi
+            echo "Waiting for $MASTRA_SPEC in registry... ($i/12, sleeping 10s)"
+            sleep 10
+          done
+          node scripts/release/smoke-mastra.mjs "$MASTRA_SPEC" "$SPEC" "$VERSION"
+
       - name: Generate publication metadata
         if: vars.NPM_PUBLISH_ENABLED == 'true'
         id: meta
@@ -357,6 +428,7 @@ jobs:
           NPM_CHANNEL: ${{ steps.verify_release.outputs.channel }}
           TAG_SHA: ${{ steps.verify_release.outputs.sha }}
           INTEGRITY: ${{ steps.pack.outputs.integrity }}
+          MASTRA_INTEGRITY: ${{ steps.pack.outputs.mastra_integrity }}
           WORKFLOW_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           node -e '
@@ -367,6 +439,7 @@ jobs:
               tag: process.env.RELEASE_TAG,
               sha: process.env.TAG_SHA,
               integrity: process.env.INTEGRITY,
+              mastra: { integrity: process.env.MASTRA_INTEGRITY },
               verifiedAt: new Date().toISOString(),
               workflowRunUrl: process.env.WORKFLOW_RUN_URL,
             };

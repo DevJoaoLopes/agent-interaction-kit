@@ -14,6 +14,11 @@
         {
           "type": "generic",
           "path": "src/index.ts"
+        },
+        {
+          "type": "json",
+          "path": "/packages/mastra/package.json",
+          "jsonpath": "$.version"
         }
       ]
     }

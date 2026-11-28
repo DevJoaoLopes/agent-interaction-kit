@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { appendFileSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateTag } from "./policy.mjs";
@@ -28,6 +28,17 @@ export function verifyRelease(options = {}) {
     manifest.private,
     undefined,
     `Expected package to be public (manifest.private undefined), got ${manifest.private}`,
+  );
+
+  // @agent-interaction-kit/mastra is released in lockstep with core.
+  const mastraPath =
+    options.mastraManifestPath ?? path.resolve(cwd, "packages/mastra/package.json");
+  assert.ok(existsSync(mastraPath), `Expected the mastra package manifest at ${mastraPath}`);
+  const mastra = JSON.parse(readFileSync(mastraPath, "utf8"));
+  assert.equal(
+    mastra.version,
+    manifest.version,
+    `Expected @agent-interaction-kit/mastra version ${mastra.version} to equal core ${manifest.version}`,
   );
 
   const git =

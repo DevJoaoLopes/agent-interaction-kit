@@ -11,6 +11,19 @@ const readWorkflow = (name) =>
   YAML.parse(readFileSync(path.join(root, ".github/workflows", name), "utf8"));
 const runs = (job) => job.steps.map((step) => step.run ?? "").join("\n");
 
+test("release-please versions @agent-interaction-kit/mastra in lockstep with core", () => {
+  const config = readJson("release-please-config.json");
+  assert.deepEqual(Object.keys(config.packages), ["packages/core"]);
+  assert.deepEqual(config.packages["packages/core"]["extra-files"], [
+    { type: "generic", path: "src/index.ts" },
+    { type: "json", path: "/packages/mastra/package.json", jsonpath: "$.version" },
+  ]);
+  const core = readJson("packages/core/package.json");
+  const mastra = readJson("packages/mastra/package.json");
+  assert.equal(mastra.version, core.version);
+  assert.equal(mastra.dependencies["@agent-interaction-kit/core"], "workspace:^");
+});
+
 test("ci.yml covers the mastra package and the .NET exporter and requires both", () => {
   const ci = readWorkflow("ci.yml");
   const mastra = ci.jobs.mastra;
@@ -48,6 +61,23 @@ test("release.yml publish job does not restore a pnpm cache", () => {
   for (const step of publish.steps) {
     assert.equal(step.with?.cache, undefined, `step "${step.name ?? step.uses}" uses a cache`);
   }
+});
+
+test("release.yml packs, inspects, smokes and publishes the mastra package", () => {
+  const publish = readWorkflow("release.yml").jobs.publish;
+  const script = runs(publish);
+  assert.match(script, /pnpm build:mastra/);
+  assert.match(script, /pnpm --filter @agent-interaction-kit\/mastra typecheck/);
+  assert.match(script, /node scripts\/release\/pack-inspect\.mjs packages\/mastra/);
+  assert.match(script, /pnpm --filter @agent-interaction-kit\/mastra pack/);
+  assert.match(script, /node scripts\/release\/smoke-mastra\.mjs/);
+  assert.match(script, /@agent-interaction-kit\/mastra/);
+  assert.match(script, /npm publish "\$MASTRA_TARBALL_PATH" --access public --tag "\$NPM_CHANNEL"/);
+  // core is published before mastra, which depends on it
+  assert.ok(
+    script.indexOf('npm publish "$TARBALL_PATH"') <
+      script.indexOf('npm publish "$MASTRA_TARBALL_PATH"'),
+  );
 });
 
 test("docs-health.yml runs only when SITE_URL is configured", () => {

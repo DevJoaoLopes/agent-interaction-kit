@@ -153,6 +153,11 @@ test("release-please-config.json parses cleanly and matches expected schema keys
       type: "generic",
       path: "src/index.ts",
     },
+    {
+      type: "json",
+      path: "/packages/mastra/package.json",
+      jsonpath: "$.version",
+    },
   ]);
 
   // Verify bootstrap commit exists in git repository (skip in shallow CI clone)
