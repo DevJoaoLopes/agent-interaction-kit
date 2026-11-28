@@ -35,3 +35,14 @@ test("ci.yml covers the mastra package and the .NET exporter and requires both",
   assert.match(runs(required), /needs\.mastra\.result|\$MASTRA/);
   assert.match(runs(required), /\$DOTNET/);
 });
+
+test("release.yml skips release-please until RELEASE_APP_ID is configured", () => {
+  const release = readWorkflow("release.yml").jobs.release;
+  assert.match(release.if, /github\.event_name == 'push'/);
+  assert.match(release.if, /vars\.RELEASE_APP_ID != ''/);
+});
+
+test("docs-health.yml runs only when SITE_URL is configured", () => {
+  const health = readWorkflow("docs-health.yml").jobs.health;
+  assert.match(health.if, /vars\.SITE_URL != ''/);
+});

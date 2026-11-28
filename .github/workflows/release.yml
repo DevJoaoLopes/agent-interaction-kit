@@ -20,7 +20,8 @@ concurrency:
 
 jobs:
   release:
-    if: github.event_name == 'push'
+    # Skip until the release GitHub App is configured (Settings > Variables).
+    if: github.event_name == 'push' && vars.RELEASE_APP_ID != ''
     runs-on: ubuntu-latest
     outputs:
       created: ${{ steps.rp.outputs['packages/core--release_created'] }}
