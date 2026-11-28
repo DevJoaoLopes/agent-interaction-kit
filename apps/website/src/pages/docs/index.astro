@@ -137,17 +137,20 @@ createConsumerExpectations({ /* ... */ requires: [getWeather.requirement] });`}<
         <caption>Result and exit code with --strict</caption><thead>
           <tr><th>Result</th><th>Exit</th><th>Meaning</th></tr></thead
         ><tbody>
-          <tr><td>Pass</td><td>0</td><td>Compatible within the supported schema checks.</td></tr><tr
-            ><td>Fail</td><td>1</td><td>A breaking contract change was detected.</td></tr
-          ><tr
+          <tr
+            ><td>Pass</td><td>0</td><td
+              >Compatible within the supported schema checks. Warnings do not fail the check.</td
+            ></tr
+          ><tr><td>Fail</td><td>1</td><td>A breaking contract change was detected.</td></tr><tr
             ><td>Error</td><td>2</td><td
-              >Invalid input: missing manifest files, malformed JSON, or invalid arguments.</td
+              >Invalid input: missing or unreadable manifests, malformed JSON, a manifest the parser
+              rejects (unknown key, wrong type, <code>schemaVersion</code> major other than 1), an unknown
+              command or option, or an unsupported <code>--format</code>.</td
             ></tr
           ><tr
             ><td>Inconclusive (with --strict)</td><td>2</td><td
-              >Schema contains unsupported constructs (e.g. <code>AIK-SCHEMA-001</code>). Without <code
-                >--strict</code
-              >, exits 0.</td
+              >Schema contains constructs the checker does not compare (<code>AIK-SCHEMA-001</code
+              >). Without <code>--strict</code>, exits 0.</td
             ></tr
           ></tbody
         >
@@ -177,7 +180,8 @@ createConsumerExpectations({ /* ... */ requires: [getWeather.requirement] });`}<
         ><tbody
           ><tr
             ><td><code>AIK-TOOL-001</code></td><td>Error</td><td
-              >Required tool missing in provider manifest.</td
+              >Required tool missing in provider manifest (not reported with
+              <code>fallbackPolicy: "silent-ignore"</code>).</td
             ></tr
           ><tr
             ><td><code>AIK-TOOL-002</code></td><td>Error</td><td
@@ -185,21 +189,32 @@ createConsumerExpectations({ /* ... */ requires: [getWeather.requirement] });`}<
             ></tr
           ><tr
             ><td><code>AIK-CONTEXT-001</code></td><td>Error</td><td
-              >Provider and consumer manifests declare different <code>contextProfile</code> values.</td
+              >Provider and consumer manifests declare different <code>contextProfile</code> values, or
+              <code>--context</code> differs from them.</td
             ></tr
           ><tr
-            ><td><code>AIK-INPUT-001</code></td><td>Error</td><td
-              >Mandatory parameter requirement violation (covariance for backend tools, where the UI
-              reads arguments; contravariance for frontend tools).</td
+            ><td><code>AIK-PROTOCOL-001</code></td><td>Error</td><td
+              >Provider and consumer manifests declare different <code>protocolProfile</code> values.</td
+            ></tr
+          ><tr
+            ><td><code>AIK-APPROVAL-001</code></td><td>Error</td><td
+              >The consumer sets <code>expectedRequiresApproval</code> and the provider's
+              <code>requiresApproval</code> (default false) differs.</td
+            ></tr
+          ><tr
+            ><td><code>AIK-INPUT-001</code></td><td>Error / Warning</td><td
+              >The consumer requires an argument the provider does not guarantee. A warning for a
+              frontend tool whose provider declares the argument as optional.</td
             ></tr
           ><tr
             ><td><code>AIK-INPUT-002</code></td><td>Error</td><td
-              >Parameter enum restriction mismatch (contravariance).</td
+              >Parameter enum mismatch: every value the provider allows must be in the consumer's
+              enum.</td
             ></tr
           ><tr
             ><td><code>AIK-INPUT-003</code></td><td>Error</td><td
-              >Parameter scalar type mismatch (covariance for backend tools, where the UI reads
-              arguments; contravariance for frontend tools).</td
+              >Parameter scalar type mismatch (the provider's type must be assignable to the
+              consumer's).</td
             ></tr
           ><tr
             ><td><code>AIK-RESULT-001</code></td><td>Error</td><td
@@ -219,7 +234,9 @@ createConsumerExpectations({ /* ... */ requires: [getWeather.requirement] });`}<
             ></tr
           ><tr
             ><td><code>AIK-SCHEMA-001</code></td><td>Unknown</td><td
-              >Schema contains unsupported constructs (e.g. not, $ref).</td
+              >Schema contains unsupported constructs (e.g. not, $ref, if, tuples) or ones the
+              checker does not compare yet (nested object or array arguments, optional result
+              fields, result enums).</td
             ></tr
           ></tbody
         >
