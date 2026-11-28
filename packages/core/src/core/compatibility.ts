@@ -7,20 +7,31 @@ import { checkToolPresence } from "./rules/tools-presence.js";
 export function evaluateCompatibility(
   provider: ProviderManifest,
   consumer: ConsumerExpectations,
-  contextProfile = "default",
+  contextProfile?: string,
 ): CompatibilityReport {
   const allDiagnostics: Diagnostic[] = [];
   const checkedTools: string[] = [];
 
-  if (provider.contextProfile !== consumer.contextProfile) {
+  // Each manifest declares one context profile. A requested context (the CLI
+  // --context flag) must match both of them; without one, the manifests must
+  // agree with each other.
+  const expectedContext = contextProfile ?? consumer.contextProfile;
+  const profiles = new Set([provider.contextProfile, consumer.contextProfile, expectedContext]);
+  if (profiles.size > 1) {
+    const actual =
+      provider.contextProfile !== expectedContext
+        ? provider.contextProfile
+        : consumer.contextProfile;
+    const source = contextProfile === undefined ? "Consumer expects" : "Requested context is";
+    const side = provider.contextProfile !== expectedContext ? "provider" : "consumer";
     allDiagnostics.push({
       code: "AIK-CONTEXT-001",
       severity: "error",
       toolName: "(manifest)",
       path: "/contextProfile",
-      message: `Context profile mismatch. Consumer expects "${consumer.contextProfile}", but provider declares "${provider.contextProfile}".`,
-      expected: consumer.contextProfile,
-      actual: provider.contextProfile,
+      message: `Context profile mismatch. ${source} "${expectedContext}", but ${side} declares "${actual}".`,
+      expected: expectedContext,
+      actual,
     });
   }
 
@@ -59,7 +70,7 @@ export function evaluateCompatibility(
 
   return {
     status,
-    contextProfile,
+    contextProfile: expectedContext,
     producerBuild: provider.producer.buildId,
     consumerBuild: consumer.consumer.buildId,
     checkedTools,

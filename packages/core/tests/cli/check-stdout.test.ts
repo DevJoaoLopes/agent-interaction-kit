@@ -156,4 +156,39 @@ describe("aik check (built binary)", () => {
     expect(result.stderr).toContain("xml");
     expect(result.stdout).toBe("");
   });
+
+  it("evaluates under the manifests' context profile when --context is omitted", () => {
+    const productionProvider = path.join(dir, "provider-production.json");
+    const productionConsumer = path.join(dir, "consumer-production.json");
+    fs.writeFileSync(productionProvider, JSON.stringify(provider("production")));
+    fs.writeFileSync(
+      productionConsumer,
+      JSON.stringify(consumer([{ toolName: "ping", executionSide: "backend" }], "production")),
+    );
+    const omitted = run([
+      "check",
+      "-p",
+      productionProvider,
+      "-c",
+      productionConsumer,
+      "-f",
+      "json",
+    ]);
+    expect(omitted.status).toBe(0);
+    expect(JSON.parse(omitted.stdout).contextProfile).toBe("production");
+
+    const mismatch = run([
+      "check",
+      "-p",
+      productionProvider,
+      "-c",
+      productionConsumer,
+      "-f",
+      "json",
+      "--context",
+      "staging",
+    ]);
+    expect(mismatch.status).toBe(1);
+    expect(JSON.parse(mismatch.stdout).diagnostics[0].code).toBe("AIK-CONTEXT-001");
+  });
 });
