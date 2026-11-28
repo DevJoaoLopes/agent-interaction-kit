@@ -24,6 +24,18 @@ export function evaluateCompatibility(
     });
   }
 
+  if (provider.protocolProfile !== consumer.protocolProfile) {
+    allDiagnostics.push({
+      code: "AIK-PROTOCOL-001",
+      severity: "error",
+      toolName: "(manifest)",
+      path: "/protocolProfile",
+      message: `Protocol profile mismatch. Consumer expects "${consumer.protocolProfile}", but provider declares "${provider.protocolProfile}".`,
+      expected: consumer.protocolProfile,
+      actual: provider.protocolProfile,
+    });
+  }
+
   for (const req of consumer.requires) {
     checkedTools.push(req.toolName);
     const presence = checkToolPresence(req, provider);
