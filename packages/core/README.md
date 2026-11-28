@@ -73,6 +73,8 @@ pnpm dlx @agent-interaction-kit/core@1.0.0-beta.1 check \
   --provider aik.provider.json --consumer aik.consumer.json --strict
 ```
 
+For a complete walkthrough (Mastra or .NET backend, CopilotKit frontend, `aik check` in CI), see the [end-to-end guide](https://github.com/DevJoaoLopes/agent-interaction-kit/blob/main/docs/guides/end-to-end.md).
+
 ---
 
 ## 🔍 How It Works
