@@ -1,6 +1,8 @@
 # Release Operations and Recovery Runbook
 
-This document defines the release architecture, observable publication states, maintainer bootstrap procedures, recurring automated releases, stable version promotion, recovery runbooks, and security boundaries for `@agent-interaction-kit/core`.
+This document defines the release architecture, observable publication states, maintainer bootstrap procedures, recurring automated releases, stable version promotion, recovery runbooks, and security boundaries for `@agent-interaction-kit/core` and `@agent-interaction-kit/mastra`.
+
+The two packages are released together: release-please versions `packages/core` and writes the same version into `packages/mastra/package.json`, so one tag (`v<VERSION>`) and one Release PR cover both. The mastra tarball depends on `@agent-interaction-kit/core: ^<VERSION>`, so core is always published first.
 
 ---
 
@@ -92,7 +94,7 @@ sequenceDiagram
 1. **Verify merge of preparation PR**:
    Ensure all release infrastructure (scripts, workflows, configuration) is merged into `main`.
 2. **Configure GitHub App credentials**:
-   Confirm that repository variable `RELEASE_APP_ID` and secret `RELEASE_APP_PRIVATE_KEY` are configured as documented in [accounts.md](./accounts.md).
+   Confirm that repository variable `RELEASE_APP_ID` and secret `RELEASE_APP_PRIVATE_KEY` are configured as documented in [accounts.md](./accounts.md). Until `RELEASE_APP_ID` is set, the `release` job is skipped on every push to `main` (it no longer fails), so no Release PR is opened.
 3. **Confirm publish guard is disabled**:
    Initialize or verify that `NPM_PUBLISH_ENABLED` is set to `"false"`:
    ```bash
@@ -105,6 +107,7 @@ sequenceDiagram
 2. **Maintainer Inspection Checklist**:
    - Check PR title: `chore(main): release 1.0.0-beta.1`
    - Check package version in `packages/core/package.json`: `"version": "1.0.0-beta.1"`
+   - Check package version in `packages/mastra/package.json`: `"version": "1.0.0-beta.1"` (same as core)
    - Check changelog in `packages/core/CHANGELOG.md`: includes all initial features under `## 1.0.0-beta.1`
    - Check manifest in `.release-please-manifest.json`: `"packages/core": "1.0.0-beta.1"`
    - Check version marker in `packages/core/src/index.ts`: `AIK_VERSION = "1.0.0-beta.1"`
@@ -117,26 +120,28 @@ sequenceDiagram
 3. The `publish` job triggers:
    - Verifies the tag commit is an ancestor of `origin/main`.
    - Checks out the exact tag commit SHA and verifies CI status.
-   - Runs full quality gates: `pnpm check`, `pnpm knip`, `pnpm --filter @agent-interaction-kit/core typecheck`, `pnpm test`, `pnpm build:core`.
-   - Inspects and packages `@agent-interaction-kit/core` into `dist-package/agent-interaction-kit-core-1.0.0-beta.1.tgz`.
-   - Executes local smoke test on the tarball.
-   - Computes SRI sha512 integrity hash.
-   - Uploads `agent-interaction-kit-core-1.0.0-beta.1.tgz` to the GitHub Release assets.
+   - Runs full quality gates: `pnpm check`, `pnpm knip`, `pnpm --filter @agent-interaction-kit/core typecheck`, `pnpm test`, `pnpm build:core`, the mastra typecheck and `pnpm build:mastra`.
+   - Inspects and packages `@agent-interaction-kit/core` into `dist-package/agent-interaction-kit-core-1.0.0-beta.1.tgz` and `@agent-interaction-kit/mastra` into `dist-package/agent-interaction-kit-mastra-1.0.0-beta.1.tgz`.
+   - Executes local smoke tests on both tarballs (`smoke-package.mjs` and `smoke-mastra.mjs`).
+   - Computes the SRI sha512 integrity hash of each tarball.
+   - Uploads both tarballs to the GitHub Release assets.
    - Evaluates `NPM_PUBLISH_ENABLED`: detects `"false"`.
    - Generates `publication-pending.json`, uploads workflow artifact, and exits cleanly (`exit 0`).
 
 ### Phase 4: Maintainer Manual Bootstrap Publish
 
-1. **Download the verified tarball from GitHub Release**:
+1. **Download the verified tarballs from GitHub Release**:
    ```bash
    gh release download v1.0.0-beta.1 \
      -p "agent-interaction-kit-core-1.0.0-beta.1.tgz" \
+     -p "agent-interaction-kit-mastra-1.0.0-beta.1.tgz" \
      --repo DevJoaoLopes/agent-interaction-kit
    ```
 2. **Verify tarball integrity**:
-   Compute the SRI sha512 hash and verify it matches `publication-pending.json`:
+   Compute the SRI sha512 hashes and verify they match `publication-pending.json` (`integrity` for core, `mastra.integrity` for mastra):
    ```bash
    node scripts/release/publish-decision.mjs sri-hash agent-interaction-kit-core-1.0.0-beta.1.tgz
+   node scripts/release/publish-decision.mjs sri-hash agent-interaction-kit-mastra-1.0.0-beta.1.tgz
    ```
 3. **Authenticate maintainer session with npm**:
    ```bash
@@ -144,9 +149,10 @@ sequenceDiagram
    npm whoami --registry=https://registry.npmjs.org
    # Confirm output is DevJoaoLopes
    ```
-4. **Publish package to npm under `next` channel**:
+4. **Publish both packages to npm under `next` channel, core first**:
    ```bash
    npm publish agent-interaction-kit-core-1.0.0-beta.1.tgz --access public --tag next
+   npm publish agent-interaction-kit-mastra-1.0.0-beta.1.tgz --access public --tag next
    ```
 
 5. **Inspect and correct dist-tags**:
@@ -158,9 +164,10 @@ sequenceDiagram
    ```bash
    npm dist-tag ls @agent-interaction-kit/core
    ```
-   If `latest: 1.0.0-beta.1` is present, immediately remove or fix it:
+   If `latest: 1.0.0-beta.1` is present, immediately remove or fix it (and repeat the check for `@agent-interaction-kit/mastra`):
    ```bash
    npm dist-tag rm @agent-interaction-kit/core latest
+   npm dist-tag ls @agent-interaction-kit/mastra
    ```
    Confirm that only `next` remains:
    ```bash
@@ -175,15 +182,26 @@ sequenceDiagram
 
 ### Phase 5: Register Trusted Publisher (OIDC) on npm
 
-1. Open [`https://www.npmjs.com/package/@agent-interaction-kit/core/access`](https://www.npmjs.com/package/@agent-interaction-kit/core/access) in your browser.
-2. Under **Publishing Access** / **Trusted Publishers**, click **Add a new GitHub Actions publisher**.
+> [!WARNING]
+> **A new trusted publisher expires after 2 days unless it publishes.**
+> npm requires the first successful publish through a newly created trusted publisher within 2 days (48 hours). That publish validates the configuration and binds it to the repository. If it does not happen in time, the configuration expires and can no longer be used or edited: delete it, create a new one, and publish within 2 days.
+>
+> The reconciliation run in Phase 6 does **not** publish (the version already exists), so it does not validate the configuration. The first OIDC publish is the next real release (Phase 7, `1.0.0-beta.2`). Register the trusted publishers only when that Release PR is ready to merge, and merge it within 2 days.
+
+Repeat for `@agent-interaction-kit/core` and `@agent-interaction-kit/mastra`:
+
+1. Open the package settings on npmjs.com (for example [`https://www.npmjs.com/package/@agent-interaction-kit/core/access`](https://www.npmjs.com/package/@agent-interaction-kit/core/access)).
+2. Under **Trusted Publisher**, select **GitHub Actions**.
 3. Configure the exact publisher fields:
-   - **GitHub organization or user**: `DevJoaoLopes`
-   - **Repository name**: `agent-interaction-kit`
+   - **Organization or user**: `DevJoaoLopes`
+   - **Repository**: `agent-interaction-kit`
    - **Workflow filename**: `release.yml`
    - **Environment name**: `npm`
-4. Click **Add publisher**.
-5. Confirm that GitHub Actions publisher is listed and active.
+   - **Allowed actions**: enable **Allow npm publish**. Without it, a new configuration only allows `npm stage publish`, and the workflow's `npm publish` is rejected.
+4. Save the publisher. npm does not check the fields when you save them; a mistake shows up only at publish time.
+5. Confirm that the GitHub Actions publisher is listed for both packages.
+
+Trusted publishing needs npm CLI 11.5.1 or later and Node 22.14.0 or later; the publish job runs on Node 24.
 
 ### Phase 6: Enable Automated Publishing & Test Reconciliation
 
@@ -209,14 +227,14 @@ sequenceDiagram
 
 ### Phase 7: Prove Recurring OIDC Automation with `1.0.0-beta.2`
 
-To prove the automated OIDC publishing flow without publishing dummy code:
+To prove the automated OIDC publishing flow without publishing dummy code (within 2 days of Phase 5):
 1. Implement a genuine improvement or bugfix identified during validation.
 2. Commit with Conventional Commits (e.g., `fix(core): ...` or `feat(core): ...`).
 3. Release bot opens Release PR proposing `1.0.0-beta.2`.
 4. Maintainer reviews and squash-merges PR.
 5. `release.yml` executes autonomously:
    - Detects absent version in registry (`404 Not Found`).
-   - Publishes directly to npm with `--access public --tag next` via OIDC (`id-token: write`).
+   - Publishes core, then mastra, directly to npm with `--access public --tag next` via OIDC (`id-token: write`). This first OIDC publish validates both trusted publishers.
    - Verifies publication and produces `publication.json`.
 
 ---
@@ -242,8 +260,8 @@ Release Workflow (release.yml)
        │
        ├─► Creates Git tag (v<VERSION>) & GitHub Release
        ├─► Validates tag ancestry and commit status
-       ├─► Builds, packs, and smokes package tarball
-       ├─► Publishes to npm via OIDC Trusted Publishing (channel: next or latest)
+       ├─► Builds, packs, and smokes the core and mastra tarballs
+       ├─► Publishes core, then mastra, to npm via OIDC Trusted Publishing (channel: next or latest)
        ├─► Installs from npm registry & executes smoke test
        └─► Generates and attaches publication.json to GitHub Release
                │
