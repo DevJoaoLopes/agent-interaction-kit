@@ -297,7 +297,7 @@ describe("Compatibility Engine", () => {
     },
   );
 
-  it("fails with AIK-INPUT-002 when consumer allows enum values not accepted by provider", () => {
+  it("passes when the consumer accepts more enum values than the provider can send", () => {
     const providerWithEnum: ProviderManifest = {
       ...baseProvider,
       tools: [
@@ -334,10 +334,8 @@ describe("Compatibility Engine", () => {
     };
 
     const report = evaluateCompatibility(providerWithEnum, consumerWithBroaderEnum);
-    expect(report.status).toBe("fail");
-    const diag = report.diagnostics.find((d) => d.code === "AIK-INPUT-002");
-    expect(diag).toBeDefined();
-    expect(diag?.message).toContain("pending");
+    expect(report.status).toBe("pass");
+    expect(report.diagnostics.find((d) => d.code === "AIK-INPUT-002")).toBeUndefined();
   });
 
   it("evaluates frontend tool argument contravariance in reverse direction", () => {
