@@ -9,6 +9,10 @@ export function checkToolPresence(
   const found = provider.tools.find((t) => t.name === req.toolName);
 
   if (!found) {
+    // silent-ignore: the consumer has a fallback for a missing tool.
+    if (req.fallbackPolicy === "silent-ignore") {
+      return { diagnostics };
+    }
     diagnostics.push({
       code: "AIK-TOOL-001",
       severity: "error",
