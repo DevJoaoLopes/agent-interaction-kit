@@ -30,12 +30,13 @@ Install the packages and the tools this guide uses (Zod 4 or any Standard JSON S
 npm install --save-dev @agent-interaction-kit/core @agent-interaction-kit/mastra
 ```
 
-*Not run: the packages are not on npm yet (`1.0.0-beta.1` is in preparation).* Until the first release, build the tarballs from this repository and install them. These two blocks are run as written by the guide test, with `AIK_REPO` pointing at a checkout and `AIK_PACK_DIR` at an empty directory:
+*Not run: the packages are not on npm yet (`1.0.0-beta.1` is in preparation).* Until the first release, build the tarballs from this repository into a `vendor/aik/` folder in your project and install them from there. These two blocks are run as written by the guide test, with `AIK_REPO` pointing at a checkout of this repository and `AIK_PACK_DIR` at your project's `vendor/aik` folder (for example `export AIK_PACK_DIR="$PWD/vendor/aik"` from the project):
 
 ```bash setup
 cd "$AIK_REPO"
 pnpm install --frozen-lockfile
 pnpm build:core && pnpm build:mastra
+mkdir -p "$AIK_PACK_DIR"
 pnpm --filter @agent-interaction-kit/core pack --pack-destination "$AIK_PACK_DIR"
 pnpm --filter @agent-interaction-kit/mastra pack --pack-destination "$AIK_PACK_DIR"
 ```
@@ -43,9 +44,11 @@ pnpm --filter @agent-interaction-kit/mastra pack --pack-destination "$AIK_PACK_D
 Then, in your project:
 
 ```bash run
-npm install --save-dev "$AIK_PACK_DIR"/agent-interaction-kit-core-*.tgz "$AIK_PACK_DIR"/agent-interaction-kit-mastra-*.tgz
+npm install --save-dev ./vendor/aik/agent-interaction-kit-core-*.tgz ./vendor/aik/agent-interaction-kit-mastra-*.tgz
 npm install --save-dev @mastra/core@^1.29.0 zod@^4 typescript tsx @types/node@^22
 ```
+
+`package-lock.json` now points at `vendor/aik/`. Commit `vendor/aik/` together with `package.json` and `package-lock.json`, so `npm ci` works in a fresh checkout and in CI (section 6). Once `1.0.0-beta.1` is on npm, install the registry versions instead and delete `vendor/aik/`.
 
 Add a minimal `tsconfig.json`:
 
@@ -352,7 +355,7 @@ jobs:
       - run: npm run test:contracts
 ```
 
-The guide test parses this file and checks that every `run:` step is `npm ci` or a script above. If the backend and the frontend live in two repositories, each side generates its own manifest in its own CI; the check needs both files, so publish one of them (for example as a build artifact or a file in a shared repository) and run `aik check` where both are available. A shared-repository setup is not covered here.
+`npm ci` installs `@agent-interaction-kit/core` and `@agent-interaction-kit/mastra` from the `vendor/aik/` tarballs committed in section 1; without them, it fails before the check runs. The guide test parses this file and checks that every `run:` step is `npm ci` or a script above, and it runs `npm ci` and `npm run test:contracts` on a fresh copy of the project with an empty npm cache. If the backend and the frontend live in two repositories, each side generates its own manifest in its own CI; the check needs both files, so publish one of them (for example as a build artifact or a file in a shared repository) and run `aik check` where both are available. A shared-repository setup is not covered here.
 
 ### See it fail
 

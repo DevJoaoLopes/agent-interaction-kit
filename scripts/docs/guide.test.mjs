@@ -80,8 +80,8 @@ describe("end-to-end guide (docs/guides/end-to-end.md)", () => {
   let checkoutRoot;
 
   before(() => {
-    packDir = mkdtempSync(path.join(os.tmpdir(), "aik-guide-pack-"));
     project = mkdtempSync(path.join(os.tmpdir(), "aik-guide-project-"));
+    packDir = path.join(project, "vendor", "aik");
     copilotkitProject = mkdtempSync(path.join(os.tmpdir(), "aik-guide-copilotkit-"));
     writeFileSync(
       path.join(project, "package.json"),
@@ -90,7 +90,7 @@ describe("end-to-end guide (docs/guides/end-to-end.md)", () => {
   });
 
   after(() => {
-    for (const dir of [packDir, project, copilotkitProject, checkoutRoot]) {
+    for (const dir of [project, copilotkitProject, checkoutRoot]) {
       if (process.env.AIK_GUIDE_KEEP === "1") console.log(`kept ${dir}`);
       else if (dir) rmSync(dir, { recursive: true, force: true });
     }
