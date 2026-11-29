@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
   copyFileSync,
+  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -76,6 +77,7 @@ describe("end-to-end guide (docs/guides/end-to-end.md)", () => {
   let packDir;
   let project;
   let copilotkitProject;
+  let checkoutRoot;
 
   before(() => {
     packDir = mkdtempSync(path.join(os.tmpdir(), "aik-guide-pack-"));
@@ -88,7 +90,7 @@ describe("end-to-end guide (docs/guides/end-to-end.md)", () => {
   });
 
   after(() => {
-    for (const dir of [packDir, project, copilotkitProject]) {
+    for (const dir of [packDir, project, copilotkitProject, checkoutRoot]) {
       if (process.env.AIK_GUIDE_KEEP === "1") console.log(`kept ${dir}`);
       else if (dir) rmSync(dir, { recursive: true, force: true });
     }
@@ -182,6 +184,25 @@ describe("end-to-end guide (docs/guides/end-to-end.md)", () => {
         `unexpected CI command: ${command}`,
       );
     }
+  });
+
+  test("a fresh checkout of the project passes with npm ci and test:contracts", () => {
+    // CI starts from the committed files only: no node_modules and nothing outside the project.
+    // The copy sits two levels deeper than the project, so a path outside it cannot resolve by chance.
+    checkoutRoot = mkdtempSync(path.join(os.tmpdir(), "aik-guide-checkout-"));
+    const checkout = path.join(checkoutRoot, "ci", "project");
+    cpSync(project, checkout, {
+      recursive: true,
+      filter: (source) => path.basename(source) !== "node_modules",
+    });
+    // An empty npm cache, like a new CI runner: a cached tarball would hide a missing file.
+    const install = sh("npm ci --no-audit --no-fund", {
+      cwd: checkout,
+      env: { npm_config_cache: path.join(checkoutRoot, "npm-cache") },
+    });
+    assert.equal(install.status, 0, `npm ci failed:\n${install.stdout}\n${install.stderr}`);
+    const check = sh("npm run test:contracts", { cwd: checkout, env: {} });
+    assert.equal(check.status, 0, `test:contracts failed:\n${check.stdout}\n${check.stderr}`);
   });
 
   test(
