@@ -21,6 +21,10 @@ function scalarsIncompatible(readerType: unknown, producerType: unknown): boolea
   return readerType !== producerType && !(readerType === "number" && producerType === "integer");
 }
 
+function isSchemaObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 function checkSchemaPair(
   cSchema: Record<string, unknown>,
   pSchema: Record<string, unknown>,
@@ -58,16 +62,30 @@ function checkSchemaPair(
     }
   }
 
+  // Every value the provider can return must be one the consumer's enum accepts.
+  // A provider const is a one-value enum; a provider without either can return anything.
   if (Array.isArray(cSchema.enum)) {
-    diagnostics.push({
-      code: "AIK-SCHEMA-001",
-      severity: "unknown",
-      toolName,
-      path: `${basePath}/enum`,
-      message: fieldName
-        ? `Tool "${toolName}": result field "${fieldName}" has an enum, which the checker does not compare yet.`
-        : `Tool "${toolName}": result schema has an enum, which the checker does not compare yet.`,
-    });
+    const consumerEnum = cSchema.enum;
+    const providerValues = Array.isArray(pSchema.enum)
+      ? (pSchema.enum as unknown[])
+      : Object.hasOwn(pSchema, "const")
+        ? [pSchema.const]
+        : undefined;
+    const label = fieldName ? `result field "${fieldName}"` : "result";
+    const unaccepted = providerValues?.filter((value) => !consumerEnum.includes(value));
+    if (!providerValues || (unaccepted && unaccepted.length > 0)) {
+      diagnostics.push({
+        code: "AIK-RESULT-003",
+        severity: "error",
+        toolName,
+        path: `${basePath}/enum`,
+        message: providerValues
+          ? `Tool "${toolName}": ${label} enum mismatch. Provider can return value(s) the consumer does not accept: ${unaccepted?.map((v) => JSON.stringify(v)).join(", ")}.`
+          : `Tool "${toolName}": ${label} enum mismatch. Consumer accepts only [${consumerEnum.map((v) => JSON.stringify(v)).join(", ")}], but provider does not restrict the values.`,
+        expected: consumerEnum,
+        ...(providerValues ? { actual: providerValues } : {}),
+      });
+    }
   }
 
   if (!readerConstIsGuaranteed(cSchema, pSchema)) {
@@ -89,17 +107,21 @@ function checkSchemaPair(
     const pRequired = new Set((pSchema.required as string[]) || []);
     const pProps = (pSchema.properties as Record<string, unknown>) || {};
     const cProps = (cSchema.properties as Record<string, Record<string, unknown>>) || {};
-    for (const optionalProp of Object.keys(cProps)) {
-      if (cRequired.includes(optionalProp) || !(optionalProp in pProps)) {
+    // A field the consumer reads as optional may be absent, but when the provider
+    // declares it, its schema must still be compatible.
+    for (const [optionalProp, cField] of Object.entries(cProps)) {
+      const pField = pProps[optionalProp];
+      if (cRequired.includes(optionalProp) || !isSchemaObject(pField) || !isSchemaObject(cField)) {
         continue;
       }
-      diagnostics.push({
-        code: "AIK-SCHEMA-001",
-        severity: "unknown",
+      checkSchemaPair(
+        cField,
+        pField,
+        `${basePath}/properties/${pointerSegment(optionalProp)}`,
         toolName,
-        path: `${basePath}/properties/${pointerSegment(optionalProp)}`,
-        message: `Tool "${toolName}": optional result field "${optionalProp}" is not compared yet.`,
-      });
+        diagnostics,
+        optionalProp,
+      );
     }
     for (const reqProp of cRequired) {
       const segment = pointerSegment(reqProp);

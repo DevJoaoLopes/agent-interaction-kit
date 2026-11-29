@@ -126,42 +126,4 @@ describe("uncompared schema constructs", () => {
       "AIK-SCHEMA-001",
     ]);
   });
-
-  it("reports an optional result field present on both sides as AIK-SCHEMA-001", () => {
-    const report = withReturns(
-      { type: "object", properties: { count: { type: "string" } } },
-      { type: "object", properties: { count: { type: "integer" } } },
-    );
-    expectUnknownAt(report, "/returns/schema/properties/count");
-  });
-
-  it("ignores an optional result field that only the consumer declares", () => {
-    const report = withReturns(
-      { type: "object", properties: {} },
-      { type: "object", properties: { count: { type: "integer" } } },
-    );
-    expect(report.status).toBe("pass");
-    expect(report.diagnostics).toEqual([]);
-  });
-
-  it("reports a result enum as AIK-SCHEMA-001", () => {
-    const report = withReturns(
-      { type: "object", properties: { state: { type: "string" } }, required: ["state"] },
-      {
-        type: "object",
-        properties: { state: { type: "string", enum: ["open", "closed"] } },
-        required: ["state"],
-      },
-    );
-    expectUnknownAt(report, "/returns/schema/properties/state/enum");
-  });
-
-  it("reports an identical result enum as AIK-SCHEMA-001 too (not compared yet)", () => {
-    const schema = {
-      type: "object",
-      properties: { state: { type: "string", enum: ["open", "closed"] } },
-      required: ["state"],
-    };
-    expectUnknownAt(withReturns(schema, schema), "/returns/schema/properties/state/enum");
-  });
 });

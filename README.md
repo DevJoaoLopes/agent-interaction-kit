@@ -366,9 +366,9 @@ See [`packages/mastra`](packages/mastra/README.md) for how tools are mapped.
 | **`AIK-INPUT-003`** | `error` | Parameter scalar type mismatch (the provider's type must be assignable to the consumer's, e.g. `integer` to `number`). |
 | **`AIK-RESULT-001`** | `error` | Result root type mismatch or missing structured return schema (covariance). |
 | **`AIK-RESULT-002`** | `error` | Required result property missing from provider return schema (covariance). |
-| **`AIK-RESULT-003`** | `error` | Required result property scalar type incompatible with consumer expectation (covariance). |
+| **`AIK-RESULT-003`** | `error` | Result property scalar type or enum incompatible with consumer expectation (covariance): every value the provider can return must be accepted. Optional properties are compared when the provider declares them. |
 | **`AIK-RESULT-004`** | `error` | Result format mismatch (e.g. json vs text). |
-| **`AIK-SCHEMA-001`** | `unknown` | Schema contains a construct outside the safe subset (e.g., `not`, `$ref`, `if`, tuples), or one the checker does not compare yet: nested object or array arguments, optional result fields present on both sides, and result enums. |
+| **`AIK-SCHEMA-001`** | `unknown` | Schema contains a construct outside the safe subset (e.g., `not`, `$ref`, `if`, tuples), or one the checker does not compare yet: nested object or array arguments. |
 
 A consumer requirement can also set `fallbackPolicy` (`"fail-fast"`, the default, or `"silent-ignore"`, which accepts a missing tool but not an incompatible one) and `expectedRequiresApproval` (a boolean compared with the provider's `requiresApproval`; omit it to skip the check). `defineToolContract` accepts `requiresApproval` and writes it as `expectedRequiresApproval`.
 

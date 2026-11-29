@@ -226,7 +226,8 @@ createConsumerExpectations({ /* ... */ requires: [getWeather.requirement] });`}<
             ></tr
           ><tr
             ><td><code>AIK-RESULT-003</code></td><td>Error</td><td
-              >Required result field scalar type is incompatible.</td
+              >Result field scalar type or enum is incompatible (optional fields are compared when
+              the provider declares them).</td
             ></tr
           ><tr
             ><td><code>AIK-RESULT-004</code></td><td>Error</td><td
@@ -235,8 +236,7 @@ createConsumerExpectations({ /* ... */ requires: [getWeather.requirement] });`}<
           ><tr
             ><td><code>AIK-SCHEMA-001</code></td><td>Unknown</td><td
               >Schema contains unsupported constructs (e.g. not, $ref, if, tuples) or ones the
-              checker does not compare yet (nested object or array arguments, optional result
-              fields, result enums).</td
+              checker does not compare yet (nested object or array arguments).</td
             ></tr
           ></tbody
         >

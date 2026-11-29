@@ -51,13 +51,8 @@ describe("const, $schema and draft 2020-12 annotations", () => {
   it("evaluates a real Zod 4.6.7 JSON Schema fixture without a false positive", () => {
     const { provider, consumer } = pairWithResultSchema(zodOutputSchema);
     const report = evaluateCompatibility(provider, consumer);
-    // No error. The enum and the optional field are not compared yet, so they
-    // are reported as unknown rather than passing silently.
-    expect(report.status).toBe("unknown");
-    expect(report.diagnostics.map((d) => [d.code, d.path])).toEqual([
-      ["AIK-SCHEMA-001", "/returns/schema/properties/tags"],
-      ["AIK-SCHEMA-001", "/returns/schema/properties/units/enum"],
-    ]);
+    expect(report.status).toBe("pass");
+    expect(report.diagnostics).toEqual([]);
   });
 
   it("allows $schema and draft 2020-12 annotations without AIK-SCHEMA-001", () => {

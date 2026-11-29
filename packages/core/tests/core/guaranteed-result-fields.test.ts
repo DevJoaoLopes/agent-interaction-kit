@@ -82,11 +82,7 @@ describe("guaranteed result fields", () => {
       }),
       consumer,
     );
-    // The required field passes; the consumer's optional "unit" is present on
-    // both sides and is not compared yet, so it is reported as unknown.
-    expect(report.status).toBe("unknown");
-    expect(report.diagnostics.map((d) => [d.code, d.path])).toEqual([
-      ["AIK-SCHEMA-001", "/returns/schema/properties/unit"],
-    ]);
+    expect(report.status).toBe("pass");
+    expect(report.diagnostics).toEqual([]);
   });
 });
