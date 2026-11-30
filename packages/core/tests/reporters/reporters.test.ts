@@ -100,4 +100,21 @@ describe("Reporters", () => {
     expect(output).toContain("[AIK-RESULT-001]");
     expect(output).toContain("searchDocuments");
   });
+
+  it("reports a pass with warnings in the terminal header", () => {
+    const text = formatTerminalReport({
+      ...sampleReport,
+      status: "pass",
+      diagnostics: [
+        {
+          code: "AIK-INPUT-001",
+          severity: "warning",
+          toolName: "showWeather",
+          message: "optional",
+        },
+      ],
+    });
+    expect(text).toContain("Passed with 1 warning(s)");
+    expect(text).not.toContain("Failed");
+  });
 });

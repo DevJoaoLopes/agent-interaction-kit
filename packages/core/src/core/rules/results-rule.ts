@@ -1,6 +1,12 @@
 import type { ToolDescriptor, ToolReturnDescriptor } from "../../contracts/types.js";
 import type { Diagnostic } from "../diagnostics.js";
-import { readerConstIsGuaranteed, schemaHasType, schemaTypesEqual } from "../schema-types.js";
+import {
+  producerAllowedValues,
+  readerConstIsGuaranteed,
+  schemaHasType,
+  schemaTypesEqual,
+  valuesNotAccepted,
+} from "../schema-types.js";
 import { findUnsupportedConstruct } from "./schema-safety.js";
 
 const ROOT_PATH = "/returns/schema";
@@ -19,6 +25,10 @@ function scalarsIncompatible(readerType: unknown, producerType: unknown): boolea
     return false;
   }
   return readerType !== producerType && !(readerType === "number" && producerType === "integer");
+}
+
+function isSchemaObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function checkSchemaPair(
@@ -58,6 +68,28 @@ function checkSchemaPair(
     }
   }
 
+  // Every value the provider can return must be one the consumer's enum accepts.
+  // A provider const is a one-value enum; a provider without either can return anything.
+  if (Array.isArray(cSchema.enum)) {
+    const consumerEnum = cSchema.enum;
+    const providerValues = producerAllowedValues(pSchema);
+    const label = fieldName ? `result field "${fieldName}"` : "result";
+    const unaccepted = providerValues && valuesNotAccepted(providerValues, consumerEnum);
+    if (!providerValues || (unaccepted && unaccepted.length > 0)) {
+      diagnostics.push({
+        code: "AIK-RESULT-003",
+        severity: "error",
+        toolName,
+        path: `${basePath}/enum`,
+        message: providerValues
+          ? `Tool "${toolName}": ${label} enum mismatch. Provider can return value(s) the consumer does not accept: ${unaccepted?.map((v) => JSON.stringify(v)).join(", ")}.`
+          : `Tool "${toolName}": ${label} enum mismatch. Consumer accepts only [${consumerEnum.map((v) => JSON.stringify(v)).join(", ")}], but provider does not restrict the values.`,
+        expected: consumerEnum,
+        ...(providerValues ? { actual: providerValues } : {}),
+      });
+    }
+  }
+
   if (!readerConstIsGuaranteed(cSchema, pSchema)) {
     diagnostics.push({
       code: "AIK-RESULT-001",
@@ -77,6 +109,22 @@ function checkSchemaPair(
     const pRequired = new Set((pSchema.required as string[]) || []);
     const pProps = (pSchema.properties as Record<string, unknown>) || {};
     const cProps = (cSchema.properties as Record<string, Record<string, unknown>>) || {};
+    // A field the consumer reads as optional may be absent, but when the provider
+    // declares it, its schema must still be compatible.
+    for (const [optionalProp, cField] of Object.entries(cProps)) {
+      const pField = pProps[optionalProp];
+      if (cRequired.includes(optionalProp) || !isSchemaObject(pField) || !isSchemaObject(cField)) {
+        continue;
+      }
+      checkSchemaPair(
+        cField,
+        pField,
+        `${basePath}/properties/${pointerSegment(optionalProp)}`,
+        toolName,
+        diagnostics,
+        optionalProp,
+      );
+    }
     for (const reqProp of cRequired) {
       const segment = pointerSegment(reqProp);
       const fieldPath = `${basePath}/properties/${segment}`;

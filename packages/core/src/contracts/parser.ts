@@ -11,7 +11,11 @@ const validateConsumer = ajv.compile(consumerExpectationsSchema);
 
 function formatValidationError(subject: string, error: ErrorObject): string {
   const location = error.instancePath || "(root)";
-  return `${subject}: Validation error at ${location}: ${error.message}`;
+  const extra =
+    error.keyword === "additionalProperties"
+      ? `: "${(error.params as { additionalProperty: string }).additionalProperty}"`
+      : "";
+  return `${subject}: Validation error at ${location}: ${error.message}${extra}`;
 }
 
 function formatCustomError(subject: string, message: string): string {
@@ -46,6 +50,32 @@ function collectProviderToolErrors(parsed: object): string[] {
           formatCustomError(
             "Provider manifest",
             `Validation error at /tools/${index}/parameters/type: must be equal to "object"`,
+          ),
+        );
+      }
+    }
+  }
+  return errors;
+}
+
+function collectConsumerRequirementErrors(parsed: object): string[] {
+  const requires = (parsed as { requires?: unknown }).requires;
+  if (!Array.isArray(requires)) {
+    return [];
+  }
+  const errors: string[] = [];
+  for (const [index, requirement] of requires.entries()) {
+    if (!requirement || typeof requirement !== "object") {
+      continue;
+    }
+    const expected = (requirement as { expectedParameters?: unknown }).expectedParameters;
+    if (expected && typeof expected === "object") {
+      const type = (expected as { type?: unknown }).type;
+      if (type !== undefined && type !== "object") {
+        errors.push(
+          formatCustomError(
+            "Consumer expectations",
+            `Validation error at /requires/${index}/expectedParameters/type: must be equal to "object"`,
           ),
         );
       }
@@ -93,13 +123,19 @@ export function parseConsumerExpectations(input: string | object): Result<Consum
   }
 
   const valid = validateConsumer(parsed);
+  const errors: string[] = [];
   if (!valid) {
-    return {
-      ok: false,
-      errors: (validateConsumer.errors || []).map((error: ErrorObject) =>
+    errors.push(
+      ...(validateConsumer.errors || []).map((error: ErrorObject) =>
         formatValidationError("Consumer expectations", error),
       ),
-    };
+    );
+  }
+  if (parsed && typeof parsed === "object") {
+    errors.push(...collectConsumerRequirementErrors(parsed));
+  }
+  if (errors.length > 0) {
+    return { ok: false, errors };
   }
 
   return { ok: true, data: parsed as ConsumerExpectations };

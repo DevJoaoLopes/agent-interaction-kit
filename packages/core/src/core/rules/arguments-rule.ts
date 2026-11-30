@@ -1,5 +1,6 @@
 import type { ToolDescriptor, ToolParameterSchema } from "../../contracts/types.js";
 import type { Diagnostic } from "../diagnostics.js";
+import { producerAllowedValues, schemaHasType, valuesNotAccepted } from "../schema-types.js";
 import { findUnsupportedConstruct } from "./schema-safety.js";
 
 const SCALAR_TYPES = new Set(["string", "number", "integer", "boolean", "null"]);
@@ -46,6 +47,35 @@ export function checkArguments(
     return diagnostics;
   }
 
+  // Nested object and array arguments are not compared yet. Report them as
+  // unknown and keep comparing the other arguments.
+  const consumerArgProps = (consumerExpectedParams.properties || {}) as Record<
+    string,
+    { type?: unknown }
+  >;
+  const providerArgProps = (providerTool.parameters.properties || {}) as Record<
+    string,
+    { type?: unknown }
+  >;
+  for (const [propName, consumerProp] of Object.entries(consumerArgProps)) {
+    const providerProp = providerArgProps[propName];
+    if (!providerProp) {
+      continue;
+    }
+    const nested = [consumerProp, providerProp].some(
+      (prop) => prop && (schemaHasType(prop.type, "object") || schemaHasType(prop.type, "array")),
+    );
+    if (nested) {
+      diagnostics.push({
+        code: "AIK-SCHEMA-001",
+        severity: "unknown",
+        toolName,
+        path: `/parameters/properties/${pointerSegment(propName)}`,
+        message: `Tool "${toolName}": argument "${propName}" is a nested object or array, which the checker does not compare yet.`,
+      });
+    }
+  }
+
   // Directional evaluation:
   // When executionSide === "backend", the caller/emitter is the consumer (frontend),
   // and the callee/receptor is the provider (backend).
@@ -87,54 +117,76 @@ export function checkArguments(
     const emitterRequired = emitterParams.required || [];
 
     for (const reqField of receptorRequired) {
-      if (!emitterProperties.includes(reqField) && !emitterRequired.includes(reqField)) {
+      if (emitterRequired.includes(reqField)) {
+        continue;
+      }
+      if (emitterProperties.includes(reqField)) {
+        // The caller declares the argument but may omit it: a warning, not a failure.
         diagnostics.push({
           code: "AIK-INPUT-001",
-          severity: "error",
+          severity: "warning",
           toolName,
           path: `/parameters/required/${reqField}`,
-          message: `Tool "${toolName}": ${receptorSide} requires mandatory argument "${reqField}", which ${emitterSide} does not declare.`,
+          message: `Tool "${toolName}": ${receptorSide} requires argument "${reqField}", but ${emitterSide} declares it as optional.`,
         });
+        continue;
       }
+      diagnostics.push({
+        code: "AIK-INPUT-001",
+        severity: "error",
+        toolName,
+        path: `/parameters/required/${reqField}`,
+        message: `Tool "${toolName}": ${receptorSide} requires mandatory argument "${reqField}", which ${emitterSide} does not declare.`,
+      });
     }
   }
 
-  // 2. Enum Contravariance (AIK-INPUT-002)
-  // Caller/emitter must not supply an enum value that is unaccepted by callee/receptor.
-  const emitterProps = (emitterParams.properties || {}) as Record<
+  // 2. Enums (AIK-INPUT-002)
+  // The value flows from the provider schema to the consumer schema on both
+  // execution sides (as for AIK-INPUT-003), so every value the provider allows
+  // must be accepted by the consumer. A consumer without an enum accepts any
+  // value; a provider without an enum or const can send any value.
+  const consumerEnumProps = (consumerExpectedParams.properties || {}) as Record<
     string,
-    { enum?: unknown[]; type?: string }
+    { enum?: unknown[] }
   >;
-  const receptorProps = (receptorParams.properties || {}) as Record<
+  const providerEnumProps = (providerTool.parameters.properties || {}) as Record<
     string,
-    { enum?: unknown[]; type?: string }
+    { enum?: unknown[]; const?: unknown }
   >;
 
-  for (const [propName, receptorProp] of Object.entries(receptorProps)) {
-    if (Array.isArray(receptorProp.enum)) {
-      const emitterProp = emitterProps[propName];
-      if (emitterProp && Array.isArray(emitterProp.enum)) {
-        const unacceptedValues = emitterProp.enum.filter(
-          (val) => !receptorProp.enum?.includes(val),
-        );
-        if (unacceptedValues.length > 0) {
-          diagnostics.push({
-            code: "AIK-INPUT-002",
-            severity: "error",
-            toolName,
-            path: `/parameters/properties/${propName}/enum`,
-            message: `Tool "${toolName}": argument "${propName}" enum mismatch. ${emitterSide} allows unaccepted value(s): ${unacceptedValues.map((v) => JSON.stringify(v)).join(", ")}.`,
-          });
-        }
-      } else if (emitterProp && emitterProp.type === "string" && !emitterProp.enum) {
-        diagnostics.push({
-          code: "AIK-INPUT-002",
-          severity: "error",
-          toolName,
-          path: `/parameters/properties/${propName}/enum`,
-          message: `Tool "${toolName}": argument "${propName}" enum mismatch. ${receptorSide} restricts to enum [${receptorProp.enum.map((v) => JSON.stringify(v)).join(", ")}], but ${emitterSide} does not restrict allowed values.`,
-        });
-      }
+  for (const [propName, consumerProp] of Object.entries(consumerEnumProps)) {
+    if (!Array.isArray(consumerProp.enum)) {
+      continue;
+    }
+    const providerProp = providerEnumProps[propName];
+    if (!providerProp) {
+      continue;
+    }
+    const providerValues = producerAllowedValues(providerProp);
+    const path = `/parameters/properties/${pointerSegment(propName)}/enum`;
+    if (!providerValues) {
+      diagnostics.push({
+        code: "AIK-INPUT-002",
+        severity: "error",
+        toolName,
+        path,
+        message: `Tool "${toolName}": argument "${propName}" enum mismatch. Consumer restricts to enum [${consumerProp.enum.map((v) => JSON.stringify(v)).join(", ")}], but provider does not restrict allowed values.`,
+        expected: consumerProp.enum,
+      });
+      continue;
+    }
+    const unaccepted = valuesNotAccepted(providerValues, consumerProp.enum);
+    if (unaccepted.length > 0) {
+      diagnostics.push({
+        code: "AIK-INPUT-002",
+        severity: "error",
+        toolName,
+        path,
+        message: `Tool "${toolName}": argument "${propName}" enum mismatch. Provider allows value(s) the consumer does not accept: ${unaccepted.map((v) => JSON.stringify(v)).join(", ")}.`,
+        expected: consumerProp.enum,
+        actual: providerValues,
+      });
     }
   }
 

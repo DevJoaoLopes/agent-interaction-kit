@@ -9,6 +9,10 @@ export function checkToolPresence(
   const found = provider.tools.find((t) => t.name === req.toolName);
 
   if (!found) {
+    // silent-ignore: the consumer has a fallback for a missing tool.
+    if (req.fallbackPolicy === "silent-ignore") {
+      return { diagnostics };
+    }
     diagnostics.push({
       code: "AIK-TOOL-001",
       severity: "error",
@@ -27,6 +31,21 @@ export function checkToolPresence(
       expected: req.executionSide,
       actual: found.executionSide,
     });
+  }
+
+  if (req.expectedRequiresApproval !== undefined) {
+    const actual = found.requiresApproval ?? false;
+    if (actual !== req.expectedRequiresApproval) {
+      diagnostics.push({
+        code: "AIK-APPROVAL-001",
+        severity: "error",
+        toolName: req.toolName,
+        path: "/requiresApproval",
+        message: `Tool "${req.toolName}" approval mismatch: consumer expects requiresApproval ${req.expectedRequiresApproval}, provider declares ${actual}.`,
+        expected: req.expectedRequiresApproval,
+        actual,
+      });
+    }
   }
 
   return { matchedTool: found, diagnostics };

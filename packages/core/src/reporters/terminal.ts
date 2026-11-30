@@ -4,7 +4,14 @@ import type { CompatibilityReport } from "../core/diagnostics.js";
 export function formatTerminalReport(report: CompatibilityReport): string {
   const lines: string[] = [];
 
-  if (report.status === "pass") {
+  const warnings = report.diagnostics.filter((d) => d.severity === "warning").length;
+  if (report.status === "pass" && warnings > 0) {
+    lines.push(
+      chalk.green.bold(
+        `✔ AIK Check Passed with ${warnings} warning(s) (context: "${report.contextProfile}")`,
+      ),
+    );
+  } else if (report.status === "pass") {
     lines.push(
       chalk.green.bold(
         `✔ AIK Check Passed: all tools compatible (context: "${report.contextProfile}")`,

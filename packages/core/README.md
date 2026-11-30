@@ -100,7 +100,7 @@ AIK decouples teams through two lightweight, version-controlled JSON manifests:
 2. **`aik.consumer.json`**: Published by the frontend to declare required tools, expected parameters, and expected return structures.
 3. **`aik check`**: Evaluates directional compatibility:
    - **Tool Presence**: Verifies required tools exist.
-   - **Arguments Contravariance**: Ensures the caller satisfies all mandatory arguments and enum restrictions. Supports reverse polarity for frontend-side tools (`executionSide: "frontend"`).
+   - **Arguments**: Argument values flow from the provider schema to the consumer schema for both execution sides: every argument the consumer requires must be guaranteed, every enum value the provider allows must be accepted, and scalar types must be assignable. For a frontend tool (`executionSide: "frontend"`), an argument the provider declares but marks optional is a warning.
    - **Return Covariance**: Ensures the producer provides all fields expected by the UI.
 
 > 💡 **Tip:** Use the [generate-contracts skill](https://github.com/DevJoaoLopes/agent-interaction-kit/blob/main/skills/generate-contracts/SKILL.md) to help extract contracts from your code.
@@ -139,10 +139,12 @@ Or run directly using the installed binary with `--strict`:
 
 | Exit Code | Status | Meaning |
 | :---: | :--- | :--- |
-| **`0`** | `PASS` | All tools and schemas are fully compatible within supported checks. |
+| **`0`** | `PASS` | All tools and schemas are fully compatible within supported checks (warnings allowed). |
 | **`1`** | `FAIL` | Breaking contract change detected (CI build should fail). |
-| **`2`** | `ERROR` | Invalid input: missing manifest files, malformed JSON, or invalid arguments. |
-| **`2`** | `INCONCLUSIVE` | Schema contains unsupported constructs (e.g., `AIK-SCHEMA-001`) under `--strict`. Without `--strict`, exits 0. |
+| **`2`** | `ERROR` | Invalid input: missing or unreadable manifest files, malformed JSON, a manifest the parser rejects (unknown key, wrong type, `schemaVersion` major other than `1`), an unknown command or option, an unsupported `--format`, or a report that cannot be written. |
+| **`2`** | `INCONCLUSIVE` | Schema contains constructs the checker does not compare (`AIK-SCHEMA-001`) under `--strict`. Without `--strict`, exits 0. |
+
+Warnings never fail the check, with or without `--strict`: a report with only warnings exits `0`.
 
 ---
 
@@ -156,7 +158,7 @@ aik check --provider <path> --consumer <path> [options]
 | :--- | :--- | :--- |
 | `-p, --provider <path>` | Path to provider manifest (`aik.provider.json`) | *required* |
 | `-c, --consumer <path>` | Path to consumer expectations (`aik.consumer.json`) | *required* |
-| `--context <profile>` | Context profile to evaluate | `"default"` |
+| `--context <profile>` | Context profile to evaluate. When set, it must equal the `contextProfile` of both manifests | the manifests' `contextProfile` |
 | `-f, --format <format>` | Output format: `terminal`, `json`, `junit` | `terminal` |
 | `-o, --output <path>` | Write report to file (creates directories automatically) | stdout |
 | `--strict` | Treat unknown/inconclusive schemas as failure (exit code 2) | `false` |
@@ -339,17 +341,21 @@ See [`packages/mastra`](https://github.com/DevJoaoLopes/agent-interaction-kit/bl
 
 | Code | Severity | Description |
 | :--- | :--- | :--- |
-| **`AIK-TOOL-001`** | `error` | Required tool is missing from the provider manifest. |
+| **`AIK-TOOL-001`** | `error` | Required tool is missing from the provider manifest (not reported when the requirement sets `fallbackPolicy: "silent-ignore"`). |
 | **`AIK-TOOL-002`** | `error` | Tool execution side mismatch (e.g., backend vs frontend). |
-| **`AIK-CONTEXT-001`** | `error` | Provider and consumer manifests declare different `contextProfile` values. |
-| **`AIK-INPUT-001`** | `error` | Mandatory parameter requirement violation (covariance for backend tools, where the UI reads arguments; contravariance for frontend tools). |
-| **`AIK-INPUT-002`** | `error` | Parameter enum restriction mismatch (contravariance). |
-| **`AIK-INPUT-003`** | `error` | Parameter scalar type mismatch (covariance for backend tools, where the UI reads arguments; contravariance for frontend tools). |
+| **`AIK-CONTEXT-001`** | `error` | Provider and consumer manifests declare different `contextProfile` values, or `--context` differs from them. |
+| **`AIK-PROTOCOL-001`** | `error` | Provider and consumer manifests declare different `protocolProfile` values. |
+| **`AIK-APPROVAL-001`** | `error` | The consumer sets `expectedRequiresApproval` and the provider's `requiresApproval` (default `false`) differs. |
+| **`AIK-INPUT-001`** | `error` / `warning` | The consumer requires an argument the provider does not guarantee. For a frontend tool whose provider declares the argument as optional, this is a `warning`. |
+| **`AIK-INPUT-002`** | `error` | Parameter enum mismatch: every value the provider allows must be in the consumer's enum. |
+| **`AIK-INPUT-003`** | `error` | Parameter scalar type mismatch (the provider's type must be assignable to the consumer's, e.g. `integer` to `number`). |
 | **`AIK-RESULT-001`** | `error` | Result root type mismatch or missing structured return schema (covariance). |
 | **`AIK-RESULT-002`** | `error` | Required result property missing from provider return schema (covariance). |
-| **`AIK-RESULT-003`** | `error` | Required result property scalar type incompatible with consumer expectation (covariance). |
+| **`AIK-RESULT-003`** | `error` | Result property scalar type or enum incompatible with consumer expectation (covariance): every value the provider can return must be accepted. Optional properties are compared when the provider declares them. |
 | **`AIK-RESULT-004`** | `error` | Result format mismatch (e.g. json vs text). |
-| **`AIK-SCHEMA-001`** | `unknown` | Schema contains unsupported constructs outside the safe subset (e.g., `not`, `$ref`). |
+| **`AIK-SCHEMA-001`** | `unknown` | Schema contains a construct outside the safe subset (e.g., `not`, `$ref`, `if`, tuples), or one the checker does not compare yet: nested object or array arguments. |
+
+A consumer requirement can also set `fallbackPolicy` (`"fail-fast"`, the default, or `"silent-ignore"`, which accepts a missing tool but not an incompatible one) and `expectedRequiresApproval` (a boolean compared with the provider's `requiresApproval`; omit it to skip the check). `defineToolContract` accepts `requiresApproval` and writes it as `expectedRequiresApproval`.
 
 ---
 

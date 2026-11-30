@@ -17,9 +17,13 @@ export interface CheckCommandOptions {
   strict?: boolean;
 }
 
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
 export async function runCheck(options: CheckCommandOptions): Promise<number> {
   const format = options.format || "terminal";
-  const context = options.context || "default";
+  const context = options.context ? options.context : undefined;
 
   if (!fs.existsSync(options.provider) || !fs.existsSync(options.consumer)) {
     console.error(
@@ -28,8 +32,15 @@ export async function runCheck(options: CheckCommandOptions): Promise<number> {
     return 2;
   }
 
-  const pContent = fs.readFileSync(options.provider, "utf-8");
-  const cContent = fs.readFileSync(options.consumer, "utf-8");
+  let pContent: string;
+  let cContent: string;
+  try {
+    pContent = fs.readFileSync(options.provider, "utf-8");
+    cContent = fs.readFileSync(options.consumer, "utf-8");
+  } catch (error) {
+    console.error(`[AIK-ERROR] Failed to read manifest file(s): ${errorMessage(error)}`);
+    return 2;
+  }
 
   const pResult = parseProviderManifest(pContent);
   if (!pResult.ok) {
@@ -57,11 +68,15 @@ export async function runCheck(options: CheckCommandOptions): Promise<number> {
   }
 
   if (options.output) {
-    const outputDir = path.dirname(options.output);
-    if (!fs.existsSync(outputDir)) {
-      fs.mkdirSync(outputDir, { recursive: true });
+    try {
+      fs.mkdirSync(path.dirname(options.output), { recursive: true });
+      fs.writeFileSync(options.output, formatted, "utf-8");
+    } catch (error) {
+      console.error(
+        `[AIK-ERROR] Failed to write report to "${options.output}": ${errorMessage(error)}`,
+      );
+      return 2;
     }
-    fs.writeFileSync(options.output, formatted, "utf-8");
   } else {
     console.log(formatted);
   }
