@@ -72,3 +72,24 @@ export function readerConstIsGuaranteed(
   }
   return jsonValuesEqual(readerSchema.const, producerSchema.const);
 }
+
+/**
+ * The values a producer schema allows when it restricts them with `enum` and/or
+ * `const`, or `undefined` when it does not restrict them. With both, only the
+ * const is allowed (and nothing, when the const is not in the enum).
+ */
+export function producerAllowedValues(schema: Record<string, unknown>): unknown[] | undefined {
+  const hasConst = Object.hasOwn(schema, "const");
+  if (Array.isArray(schema.enum)) {
+    if (!hasConst) {
+      return schema.enum;
+    }
+    return schema.enum.some((value) => jsonValuesEqual(value, schema.const)) ? [schema.const] : [];
+  }
+  return hasConst ? [schema.const] : undefined;
+}
+
+/** The values that are not in `accepted`, compared as JSON values. */
+export function valuesNotAccepted(values: unknown[], accepted: unknown[]): unknown[] {
+  return values.filter((value) => !accepted.some((item) => jsonValuesEqual(item, value)));
+}

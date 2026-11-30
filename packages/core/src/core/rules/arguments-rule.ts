@@ -1,6 +1,6 @@
 import type { ToolDescriptor, ToolParameterSchema } from "../../contracts/types.js";
 import type { Diagnostic } from "../diagnostics.js";
-import { schemaHasType } from "../schema-types.js";
+import { producerAllowedValues, schemaHasType, valuesNotAccepted } from "../schema-types.js";
 import { findUnsupportedConstruct } from "./schema-safety.js";
 
 const SCALAR_TYPES = new Set(["string", "number", "integer", "boolean", "null"]);
@@ -163,11 +163,7 @@ export function checkArguments(
     if (!providerProp) {
       continue;
     }
-    const providerValues = Array.isArray(providerProp.enum)
-      ? providerProp.enum
-      : Object.hasOwn(providerProp, "const")
-        ? [providerProp.const]
-        : undefined;
+    const providerValues = producerAllowedValues(providerProp);
     const path = `/parameters/properties/${pointerSegment(propName)}/enum`;
     if (!providerValues) {
       diagnostics.push({
@@ -180,7 +176,7 @@ export function checkArguments(
       });
       continue;
     }
-    const unaccepted = providerValues.filter((value) => !consumerProp.enum?.includes(value));
+    const unaccepted = valuesNotAccepted(providerValues, consumerProp.enum);
     if (unaccepted.length > 0) {
       diagnostics.push({
         code: "AIK-INPUT-002",

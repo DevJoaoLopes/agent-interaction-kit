@@ -109,3 +109,48 @@ describe.each(["backend", "frontend"] as const)("argument enums (%s tool)", (sid
     expect(report.diagnostics.find((d) => d.code === "AIK-INPUT-002")?.message).toContain('"z"');
   });
 });
+
+describe.each(["backend", "frontend"] as const)("argument enum values (%s tool)", (side) => {
+  it("compares structured enum members by value, not by reference", () => {
+    const status = { enum: [{ code: 1, tags: ["a"] }] };
+    const { provider, consumer } = pair(side, structuredClone(status), structuredClone(status));
+    const report = evaluateCompatibility(provider, consumer);
+    expect(report.diagnostics.filter((d) => d.code === "AIK-INPUT-002")).toEqual([]);
+    expect(report.status).toBe("pass");
+  });
+
+  it("still fails when a structured enum member differs", () => {
+    const { provider, consumer } = pair(
+      side,
+      { enum: [{ code: 1 }, { code: 2 }] },
+      { enum: [{ code: 1 }] },
+    );
+    const report = evaluateCompatibility(provider, consumer);
+    expect(report.status).toBe("fail");
+    expect(report.diagnostics.map((d) => [d.code, d.actual])).toEqual([
+      ["AIK-INPUT-002", [{ code: 1 }, { code: 2 }]],
+    ]);
+  });
+
+  it("uses the provider const when the provider declares both enum and const", () => {
+    const { provider, consumer } = pair(
+      side,
+      { type: "string", enum: ["a", "b"], const: "a" },
+      { type: "string", enum: ["a"] },
+    );
+    const report = evaluateCompatibility(provider, consumer);
+    expect(report.status).toBe("pass");
+    expect(report.diagnostics).toEqual([]);
+  });
+
+  it("fails when the provider const with an enum is not in the consumer's enum", () => {
+    const { provider, consumer } = pair(
+      side,
+      { type: "string", enum: ["a", "b"], const: "b" },
+      { type: "string", enum: ["a"] },
+    );
+    const report = evaluateCompatibility(provider, consumer);
+    expect(report.status).toBe("fail");
+    expect(report.diagnostics.map((d) => [d.code, d.actual])).toEqual([["AIK-INPUT-002", ["b"]]]);
+  });
+});

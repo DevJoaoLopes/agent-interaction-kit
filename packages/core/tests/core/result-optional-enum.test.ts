@@ -153,4 +153,45 @@ describe("result enums", () => {
       ["AIK-RESULT-003", "/returns/schema/properties/unit/enum"],
     ]);
   });
+
+  it("compares structured enum members by value, not by reference", () => {
+    const schema = object({ point: { type: "object", enum: [{ x: 1, y: [2, 3] }] } }, ["point"]);
+    // Parsed separately, as two manifests are, so no member is the same object.
+    const report = withReturns(structuredClone(schema), structuredClone(schema));
+    expect(report.status).toBe("pass");
+    expect(report.diagnostics).toEqual([]);
+  });
+
+  it("still fails when a structured enum member differs", () => {
+    const report = withReturns(
+      object({ point: { type: "object", enum: [{ x: 1 }, { x: 2 }] } }, ["point"]),
+      object({ point: { type: "object", enum: [{ x: 1 }] } }, ["point"]),
+    );
+    expect(report.status).toBe("fail");
+    expect(report.diagnostics.map((d) => [d.code, d.actual])).toEqual([
+      ["AIK-RESULT-003", [{ x: 1 }, { x: 2 }]],
+    ]);
+  });
+
+  it("uses the provider const when the provider declares both enum and const", () => {
+    const report = withReturns(
+      object({ state: { type: "string", enum: ["open", "archived"], const: "open" } }, ["state"]),
+      object({ state: { type: "string", enum: ["open"] } }, ["state"]),
+    );
+    expect(report.status).toBe("pass");
+    expect(report.diagnostics).toEqual([]);
+  });
+
+  it("fails when the provider const with an enum is not in the consumer's enum", () => {
+    const report = withReturns(
+      object({ state: { type: "string", enum: ["open", "archived"], const: "archived" } }, [
+        "state",
+      ]),
+      object({ state: { type: "string", enum: ["open"] } }, ["state"]),
+    );
+    expect(report.status).toBe("fail");
+    expect(report.diagnostics.map((d) => [d.code, d.actual])).toEqual([
+      ["AIK-RESULT-003", ["archived"]],
+    ]);
+  });
 });

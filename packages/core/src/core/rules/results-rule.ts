@@ -1,6 +1,12 @@
 import type { ToolDescriptor, ToolReturnDescriptor } from "../../contracts/types.js";
 import type { Diagnostic } from "../diagnostics.js";
-import { readerConstIsGuaranteed, schemaHasType, schemaTypesEqual } from "../schema-types.js";
+import {
+  producerAllowedValues,
+  readerConstIsGuaranteed,
+  schemaHasType,
+  schemaTypesEqual,
+  valuesNotAccepted,
+} from "../schema-types.js";
 import { findUnsupportedConstruct } from "./schema-safety.js";
 
 const ROOT_PATH = "/returns/schema";
@@ -66,13 +72,9 @@ function checkSchemaPair(
   // A provider const is a one-value enum; a provider without either can return anything.
   if (Array.isArray(cSchema.enum)) {
     const consumerEnum = cSchema.enum;
-    const providerValues = Array.isArray(pSchema.enum)
-      ? (pSchema.enum as unknown[])
-      : Object.hasOwn(pSchema, "const")
-        ? [pSchema.const]
-        : undefined;
+    const providerValues = producerAllowedValues(pSchema);
     const label = fieldName ? `result field "${fieldName}"` : "result";
-    const unaccepted = providerValues?.filter((value) => !consumerEnum.includes(value));
+    const unaccepted = providerValues && valuesNotAccepted(providerValues, consumerEnum);
     if (!providerValues || (unaccepted && unaccepted.length > 0)) {
       diagnostics.push({
         code: "AIK-RESULT-003",
