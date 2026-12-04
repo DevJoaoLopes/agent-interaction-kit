@@ -6,26 +6,14 @@
       "project": ["scripts/**/*.mjs"]
     },
     "packages/core": {
-      "entry": [
-        "src/index.ts!",
-        "src/contracts/index.ts!",
-        "src/core/index.ts!",
-        "src/reporters/index.ts!",
-        "src/builders/index.ts!",
-        "src/standard-schema/index.ts!",
-        "src/ag-ui/index.ts!",
-        "bin/aik.ts!"
-      ],
       "project": ["src/**/*.ts!", "tests/**/*.ts"]
     },
     "packages/mastra": {
-      "entry": ["src/index.ts!"],
       "project": ["src/**/*.ts!", "tests/**/*.ts"]
     },
     "apps/website": {
       "entry": ["src/pages/**/*.{astro,ts,tsx}!"],
-      "project": ["src/**/*.{astro,ts,tsx}!"],
-      "ignoreDependencies": ["tailwindcss"]
+      "project": ["src/**/*.{astro,ts,tsx,css}!"]
     }
   }
 }

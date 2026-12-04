@@ -122,10 +122,57 @@ jobs:
           VERSION=$(node -p "JSON.parse(fs.readFileSync('./packages/core/package.json', 'utf8')).version")
           node scripts/release/smoke-package.mjs "$TARBALL_PATH" "$VERSION"
 
+  mastra:
+    name: Mastra package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: "pnpm"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:core
+      - run: pnpm --filter @agent-interaction-kit/mastra typecheck
+      - run: pnpm --filter @agent-interaction-kit/mastra test
+      - run: pnpm build:mastra
+      - name: Pack and smoke mastra package
+        run: |
+          TMP_DIR=$(mktemp -d)
+          trap 'rm -rf "$TMP_DIR"' EXIT
+          node scripts/release/pack-inspect.mjs packages/mastra
+          pnpm --filter @agent-interaction-kit/core pack --pack-destination "$TMP_DIR"
+          pnpm --filter @agent-interaction-kit/mastra pack --pack-destination "$TMP_DIR"
+          VERSION=$(node -p "JSON.parse(fs.readFileSync('./packages/mastra/package.json', 'utf8')).version")
+          node scripts/release/smoke-mastra.mjs \
+            "$TMP_DIR/agent-interaction-kit-mastra-$VERSION.tgz" \
+            "$TMP_DIR/agent-interaction-kit-core-$VERSION.tgz" \
+            "$VERSION"
+
+  dotnet:
+    name: MAF .NET exporter
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/maf-dotnet
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "10.0.x"
+      - run: dotnet test AikToolsExport.Tests
+      - name: Regenerate the fixture and require no diff
+        run: |
+          dotnet run --project AikToolsExport -- fixtures/tools.json
+          git diff --exit-code -- fixtures/tools.json
+
   required:
     name: CI required
     if: ${{ always() }}
-    needs: [lint, core-matrix, website, deploy-tests, package-smoke]
+    needs: [lint, core-matrix, website, deploy-tests, package-smoke, mastra, dotnet]
     runs-on: ubuntu-latest
     steps:
       - name: Require every test group
@@ -135,9 +182,13 @@ jobs:
           WEBSITE: ${{ needs.website.result }}
           DEPLOY: ${{ needs.deploy-tests.result }}
           SMOKE: ${{ needs.package-smoke.result }}
+          MASTRA: ${{ needs.mastra.result }}
+          DOTNET: ${{ needs.dotnet.result }}
         run: |
           test "$LINT" = success
           test "$CORE" = success
           test "$WEBSITE" = success
           test "$DEPLOY" = success
           test "$SMOKE" = success
+          test "$MASTRA" = success
+          test "$DOTNET" = success

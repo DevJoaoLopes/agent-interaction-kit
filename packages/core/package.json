@@ -27,37 +27,38 @@
     "access": "public"
   },
   "type": "module",
+  "sideEffects": false,
   "bin": {
     "aik": "./dist/bin/aik.js"
   },
   "exports": {
     ".": {
-      "import": "./dist/index.js",
-      "types": "./dist/index.d.ts"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
     },
     "./contracts": {
-      "import": "./dist/contracts/index.js",
-      "types": "./dist/contracts/index.d.ts"
+      "types": "./dist/contracts/index.d.ts",
+      "import": "./dist/contracts/index.js"
     },
     "./core": {
-      "import": "./dist/core/index.js",
-      "types": "./dist/core/index.d.ts"
+      "types": "./dist/core/index.d.ts",
+      "import": "./dist/core/index.js"
     },
     "./reporters": {
-      "import": "./dist/reporters/index.js",
-      "types": "./dist/reporters/index.d.ts"
+      "types": "./dist/reporters/index.d.ts",
+      "import": "./dist/reporters/index.js"
     },
     "./builders": {
-      "import": "./dist/builders/index.js",
-      "types": "./dist/builders/index.d.ts"
+      "types": "./dist/builders/index.d.ts",
+      "import": "./dist/builders/index.js"
     },
     "./standard-schema": {
-      "import": "./dist/standard-schema/index.js",
-      "types": "./dist/standard-schema/index.d.ts"
+      "types": "./dist/standard-schema/index.d.ts",
+      "import": "./dist/standard-schema/index.js"
     },
     "./ag-ui": {
-      "import": "./dist/ag-ui/index.js",
-      "types": "./dist/ag-ui/index.d.ts"
+      "types": "./dist/ag-ui/index.d.ts",
+      "import": "./dist/ag-ui/index.js"
     }
   },
   "engines": {

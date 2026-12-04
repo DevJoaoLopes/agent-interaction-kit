@@ -14,6 +14,8 @@ concurrency:
 
 jobs:
   health:
+    # Skip until the site is deployed and SITE_URL is set (Settings > Variables).
+    if: vars.SITE_URL != ''
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository

@@ -16,6 +16,7 @@ function setupTestRepo(options = {}) {
     packageName = "@agent-interaction-kit/core",
     isPrivate = undefined,
     branchName = "main",
+    mastraVersion = version,
   } = options;
 
   const tmpDir = mkdtempSync(path.join(os.tmpdir(), "verify-release-test-"));
@@ -35,6 +36,13 @@ function setupTestRepo(options = {}) {
     pkgJson.private = isPrivate;
   }
   writeFileSync(path.join(tmpDir, "packages/core/package.json"), JSON.stringify(pkgJson, null, 2));
+  if (mastraVersion !== null) {
+    mkdirSync(path.join(tmpDir, "packages/mastra"), { recursive: true });
+    writeFileSync(
+      path.join(tmpDir, "packages/mastra/package.json"),
+      JSON.stringify({ name: "@agent-interaction-kit/mastra", version: mastraVersion }, null, 2),
+    );
+  }
 
   git("add", ".");
   git("commit", "-m", `chore: release ${version}`);
@@ -250,6 +258,35 @@ test("verifyRelease fails when package is private", () => {
         message: /Expected package to be public/,
       },
     );
+  } finally {
+    rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("verifyRelease fails when the mastra version is not the core version", () => {
+  const { tmpDir, git, commitSha } = setupTestRepo({
+    version: "1.0.0-beta.1",
+    mastraVersion: "0.1.0",
+  });
+  try {
+    git("tag", "v1.0.0-beta.1", commitSha);
+    assert.throws(
+      () => verifyRelease({ tag: "v1.0.0-beta.1", cwd: tmpDir, env: {} }),
+      /mastra.*0\.1\.0.*1\.0\.0-beta\.1/,
+    );
+  } finally {
+    rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("verifyRelease fails when the mastra package is missing", () => {
+  const { tmpDir, git, commitSha } = setupTestRepo({
+    version: "1.0.0-beta.1",
+    mastraVersion: null,
+  });
+  try {
+    git("tag", "v1.0.0-beta.1", commitSha);
+    assert.throws(() => verifyRelease({ tag: "v1.0.0-beta.1", cwd: tmpDir, env: {} }), /mastra/);
   } finally {
     rmSync(tmpDir, { recursive: true, force: true });
   }
