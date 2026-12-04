@@ -16,7 +16,7 @@ Please report vulnerabilities privately via **GitHub Security Advisories**:
 
 To help us triage and investigate the issue efficiently, please include:
 
-- The affected version of `@agent-interaction-kit/core` or related tooling.
+- The affected package (`@agent-interaction-kit/core` or `@agent-interaction-kit/mastra`) and version, or the related tooling.
 - A clear description of the vulnerability and its potential impact.
 - Minimal, reproducible steps or CLI commands demonstrating the behavior.
 - Sanitized manifest examples (`aik.provider.json` / `aik.consumer.json`) with all proprietary, confidential, or private application data removed.
@@ -26,11 +26,13 @@ To help us triage and investigate the issue efficiently, please include:
 
 ## Supported Versions & Policy
 
+This policy covers `@agent-interaction-kit/core` (library and `aik` CLI) and `@agent-interaction-kit/mastra`, which are released together with the same version.
+
 | Version | Supported | Notes |
 | :--- | :---: | :--- |
-| `0.x` (Beta) | Experimental | Pre-1.0 releases are experimental; fixes are released in upcoming versions. |
-| `>= 1.0.0` | Latest Stable | Once 1.0 is released, security fixes will target the latest stable release. |
-| `< 1.0.0` | Best-effort | Older minor/patch versions will not receive backported security patches. |
+| `1.0.0-beta.x` (npm `next`) | Latest beta only | Fixes ship in the next beta. Older betas do not receive patches. |
+| `>= 1.0.0` (npm `latest`) | Latest stable | Once 1.0 is released, security fixes target the latest stable release. |
+| Older stable versions | Best-effort | Older minor/patch versions do not receive backported security patches. |
 
 ### Maintenance Model
 

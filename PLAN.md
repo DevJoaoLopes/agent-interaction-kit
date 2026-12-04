@@ -2,13 +2,15 @@
 
 > Tool and interaction contract testing for AG-UI applications.
 
-## Plano vigente — revisão 2
+> **Plano histórico.** Este é o plano original (revisão 2, 06/09/2026), mantido como registro das decisões. A implementação já existe: o estado atual do produto está no [README](README.md), o guia de release em [`docs/operations/releases.md`](docs/operations/releases.md) e as mudanças em cada pull request. Onde este plano e o código divergem, vale o código.
+
+## Plano original — revisão 2
 
 Data: 06/09/2026. Planejamento em pt-BR; código, APIs, mensagens, exemplos e documentação pública em inglês. Nome provisório, com disponibilidade pública ainda não verificada.
 
 Este plano incorpora a prioridade aceita pelo autor: **detectar divergências entre ferramentas e expectativas do backend/frontend antes que apareçam nas respostas do chat**. Os dois primeiros runtimes candidatos são **Microsoft Agent Framework em .NET** e **Mastra em TypeScript**. CopilotKit é o primeiro cliente de integração, sem ser uma dependência obrigatória do núcleo.
 
-A [pesquisa inicial](RESEARCH.md) preserva fontes, métricas e alternativas consideradas. As prioridades e os marcos deste documento substituem os daquela pesquisa. Ainda não há implementação. Este é um plano de execução; não uma promessa de compatibilidade já testada.
+A [pesquisa inicial](RESEARCH.md) preserva fontes, métricas e alternativas consideradas. As prioridades e os marcos deste documento substituem os daquela pesquisa. Na data do plano ainda não havia implementação; ele era um plano de execução, não uma promessa de compatibilidade já testada.
 
 ## 1. Problema e resultado esperado
 

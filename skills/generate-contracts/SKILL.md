@@ -1,40 +1,81 @@
 ---
 name: generate-contracts
-description: Analyzes backend (.NET MAF / Mastra) and frontend (React / CopilotKit) code to generate or update AIK Consumer-Driven Contract manifests (aik.provider.json and aik.consumer.json).
+description: Generates or updates AIK contract manifests (aik.provider.json and aik.consumer.json) for .NET MAF or Mastra backends and React / CopilotKit frontends, preferring the AIK generators over hand-written JSON.
 ---
 
 # Generate AIK Contracts
 
-This skill instructs an AI coding agent on how to inspect an application codebase and extract accurate, canonical Agent Interaction Kit (AIK) manifests.
+This skill tells an AI coding agent how to produce accurate Agent Interaction Kit (AIK) manifests for an application. Generate the manifests from code whenever a generator exists; write JSON by hand only as a last resort.
 
 ## 1. When to Use
 - When introducing a new tool in the backend agent.
 - When changing parameters or return types of an existing tool.
-- When building frontend UI components that consume tool call results or register frontend actions.
-- Before committing or opening a PR, to ensure contracts are in sync with code.
+- When building frontend UI components that register frontend tools or render tool results.
+- Before committing or opening a PR, to keep the contracts in sync with the code.
 
-## 2. Extraction Guidelines
+## 2. Provider manifest (backend)
 
-### Backend (.NET / Microsoft Agent Framework)
-1. Search for classes decorating tools with `[AIFunction]`, `[Description]`, or Semantic Kernel plugins.
-2. Inspect method parameters:
-   - Parameter names, types, and XML comments.
-   - Mark required vs optional (nullability or default values).
-3. Inspect method return types:
-   - Extract the return DTO / class properties and their types.
-4. Output to `aik.provider.json` under `tools[]` with `executionSide: "backend"`.
+### Mastra (TypeScript)
+Use `exportProviderManifest` from `@agent-interaction-kit/mastra`. It reads the agent's tools: a tool with `execute` becomes a `backend` tool, a tool without `execute` becomes a `frontend` tool, and `requireApproval` becomes `requiresApproval`.
 
-### Frontend (React / CopilotKit / AG-UI)
-1. Search for client tool registrations, such as CopilotKit v2 `useFrontendTool` (`@copilotkit/react-core/v2`):
-   - Extract `name`, `parameters`, and whether the handler executes in the browser (`executionSide: "frontend"`).
-2. Search for components rendering tool outputs, such as CopilotKit v2 `useRenderTool` or the `render` option of `useFrontendTool`:
-   - Identify which properties of the result are accessed (e.g. `result.map(item => item.title)` requires `title`).
-   - CopilotKit passes `result` to `render` as a string. Follow the `JSON.parse` to find the fields the component reads.
-3. Output to `aik.consumer.json` under `requires[]`.
+```typescript
+import { exportProviderManifest } from "@agent-interaction-kit/mastra";
 
-## 3. Validation
-After generating the manifests, run:
-```bash
-npx --no-install aik check --provider ./path/to/aik.provider.json --consumer ./path/to/aik.consumer.json
+const manifest = await exportProviderManifest({
+  agent,
+  producer: { name: "backend", version: "1.0.0", buildId: process.env.GIT_SHA || "local" },
+  protocolProfile: "ag-ui@0.1",
+  contextProfile: "default",
+});
 ```
-Ensure exit code is 0 before committing.
+
+Write `manifest` to `aik.provider.json` from a script that CI runs.
+
+### Microsoft Agent Framework (.NET)
+Tools are `AIFunction`s created with `AIFunctionFactory.Create` (or other `AIFunctionDeclaration`s). Do not hand-copy their schemas. Follow [`examples/maf-dotnet`](../../examples/maf-dotnet): the exporter writes each tool's name, description, argument JSON Schema and return JSON Schema to a tools-json file, and the CLI turns it into a manifest:
+
+```bash
+aik manifest --from tools-json tools.json \
+  --producer-name booking-agent --producer-version 1.0.0 --build-id "$GIT_SHA" \
+  -o aik.provider.json
+```
+
+### Any other stack
+Export the tool list as tools-json (an array of `{ name, description?, executionSide, parameters, returns?, requiresApproval? }`) and run `aik manifest --from tools-json`. To check what the frontend really sends, capture an AG-UI `RunAgentInput` and run `aik manifest --from ag-ui`.
+
+## 3. Consumer expectations (frontend)
+
+### React / CopilotKit
+Declare each tool once with `defineToolContract` from `@agent-interaction-kit/core/builders`. Spread `tool` into CopilotKit v2 `useFrontendTool` (or `useRenderTool` for a backend tool the UI renders, with `executionSide: "backend"`), and collect `requirement` with `createConsumerExpectations`:
+
+```typescript
+import { createConsumerExpectations, defineToolContract } from "@agent-interaction-kit/core/builders";
+import { z } from "zod";
+
+export const getWeather = defineToolContract({
+  name: "getWeather",
+  parameters: z.object({ city: z.string() }),
+  returns: z.object({ temperature: z.number() }),
+});
+
+export const consumer = createConsumerExpectations({
+  consumer: { name: "web", version: "1.0.0", buildId: process.env.GIT_SHA || "local" },
+  protocolProfile: "ag-ui@0.1",
+  contextProfile: "default",
+  requires: [getWeather.requirement],
+});
+```
+
+Write `consumer` to `aik.consumer.json` from a script that CI runs.
+
+### When a tool has no schema in code
+Only then write the requirement by hand. Read the component that renders the result to find the fields it reads (CopilotKit passes `result` to `render` as a string; follow the `JSON.parse`), and list only those fields under `expectedReturns.schema.required`.
+
+## 4. Validation
+After generating the manifests, run:
+
+```bash
+npx --no-install aik check --provider ./path/to/aik.provider.json --consumer ./path/to/aik.consumer.json --strict
+```
+
+Exit code `0` means compatible. `1` is a breaking change; fix the code or the contract. `2` is invalid input or, with `--strict`, a schema AIK cannot compare (`AIK-SCHEMA-001`). Do not drop `--strict` to make the check pass.
