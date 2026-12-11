@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using Microsoft.Extensions.AI;
 
-namespace AikToolsExport;
+namespace ToolseamToolsExport;
 
 public enum TemperatureUnit
 {

@@ -1,7 +1,7 @@
 {
-  "name": "@agent-interaction-kit/mastra",
+  "name": "@toolseam/mastra",
   "version": "0.1.0",
-  "description": "Export Agent Interaction Kit provider manifests from Mastra agents",
+  "description": "Export Toolseam provider manifests from Mastra agents",
   "license": "MIT",
   "author": "João Victor Lopes (https://github.com/DevJoaoLopes)",
   "repository": {
@@ -36,7 +36,7 @@
     "check": "biome check ."
   },
   "dependencies": {
-    "@agent-interaction-kit/core": "workspace:^"
+    "@toolseam/core": "workspace:^"
   },
   "peerDependencies": {
     "@mastra/core": "^1.29.0"

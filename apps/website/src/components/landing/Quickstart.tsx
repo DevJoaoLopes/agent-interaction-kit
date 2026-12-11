@@ -3,16 +3,16 @@ import { useState } from "react";
 const localInstall =
   "git clone https://github.com/DevJoaoLopes/agent-interaction-kit.git\ncd agent-interaction-kit\npnpm install --frozen-lockfile\npnpm build:core";
 const localCheck =
-  "pnpm --filter @agent-interaction-kit/core aik check \\\n  --provider aik.provider.json \\\n  --consumer aik.consumer.json --strict";
+  "pnpm --filter @toolseam/core toolseam check \\\n  --provider toolseam.provider.json \\\n  --consumer toolseam.consumer.json --strict";
 
 export default function Quickstart({ version }: { version: string }) {
   const isUnreleased = version === "unreleased";
   const install = isUnreleased
     ? localInstall
-    : `npm install --save-dev --save-exact @agent-interaction-kit/core@${version}`;
+    : `npm install --save-dev --save-exact @toolseam/core@${version}`;
   const check = isUnreleased
     ? localCheck
-    : "npx --no-install aik check \\\n  --provider aik.provider.json \\\n  --consumer aik.consumer.json --strict";
+    : "npx --no-install toolseam check \\\n  --provider toolseam.provider.json \\\n  --consumer toolseam.consumer.json --strict";
 
   const [tab, setTab] = useState("install");
   const [message, setMessage] = useState("");

@@ -23,7 +23,7 @@ describe("runManifest", () => {
   let errors: string[];
 
   beforeEach(() => {
-    dir = fs.mkdtempSync(path.join(os.tmpdir(), "aik-manifest-"));
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), "toolseam-manifest-"));
     errors = [];
     vi.spyOn(console, "error").mockImplementation((message: unknown) => {
       errors.push(String(message));
@@ -42,7 +42,7 @@ describe("runManifest", () => {
   }
 
   it("generates a provider manifest from a tools-json file", async () => {
-    const output = path.join(dir, "out", "aik.provider.json");
+    const output = path.join(dir, "out", "toolseam.provider.json");
 
     const code = await runManifest({
       from: "tools-json",
@@ -207,7 +207,7 @@ describe("runManifest", () => {
     expect(parseProviderManifest(printed).ok).toBe(true);
   });
 
-  it("produces a manifest that aik check accepts against a consumer", async () => {
+  it("produces a manifest that toolseam check accepts against a consumer", async () => {
     const output = path.join(dir, "provider.json");
 
     const generated = await runManifest({
@@ -243,7 +243,7 @@ describe("runManifest", () => {
     it("reports a missing input file", async () => {
       await expectFailure(
         { from: "tools-json", input: path.join(dir, "missing.json") },
-        /\[AIK-ERROR\].*not found.*missing\.json/,
+        /\[SEAM-ERROR\].*not found.*missing\.json/,
       );
     });
 
@@ -255,7 +255,7 @@ describe("runManifest", () => {
           ...producerFlags,
           executionSide: "backend",
         },
-        /\[AIK-ERROR\].*not valid JSON/,
+        /\[SEAM-ERROR\].*not valid JSON/,
       );
     });
 
@@ -345,7 +345,7 @@ describe("runManifest", () => {
   });
 });
 
-describe("aik manifest command", () => {
+describe("toolseam manifest command", () => {
   it("is registered with its options", () => {
     const manifest = createCli().commands.find((command) => command.name() === "manifest");
 

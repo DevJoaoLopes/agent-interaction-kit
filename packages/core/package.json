@@ -1,5 +1,5 @@
 {
-  "name": "@agent-interaction-kit/core",
+  "name": "@toolseam/core",
   "version": "0.1.0",
   "description": "Tool and interaction contract testing for AG-UI applications",
   "license": "MIT",
@@ -29,7 +29,7 @@
   "type": "module",
   "sideEffects": false,
   "bin": {
-    "aik": "./dist/bin/aik.js"
+    "toolseam": "./dist/bin/toolseam.js"
   },
   "exports": {
     ".": {
@@ -66,7 +66,7 @@
   },
   "files": ["dist"],
   "scripts": {
-    "aik": "node dist/bin/aik.js",
+    "toolseam": "node dist/bin/toolseam.js",
     "build": "tsup",
     "test": "vitest run",
     "test:watch": "vitest",

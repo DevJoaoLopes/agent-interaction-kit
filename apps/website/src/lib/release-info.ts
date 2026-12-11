@@ -1,7 +1,7 @@
-const version = import.meta.env.PUBLIC_AIK_VERSION || "unreleased";
+const version = import.meta.env.PUBLIC_TOOLSEAM_VERSION || "unreleased";
 const production = import.meta.env.VERCEL_ENV === "production";
 const siteSha = import.meta.env.PUBLIC_SITE_SHA || "local";
-const releaseTag = import.meta.env.PUBLIC_AIK_RELEASE_TAG || "";
+const releaseTag = import.meta.env.PUBLIC_TOOLSEAM_RELEASE_TAG || "";
 const channel = version.includes("-beta.") ? "next" : "latest";
 
 if (

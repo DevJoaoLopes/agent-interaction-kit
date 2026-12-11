@@ -34,10 +34,10 @@ function pair(providerType: string, consumerType: string) {
 }
 
 describe("root result type mismatch", () => {
-  it("keeps AIK-RESULT-001 when the root scalar types differ", () => {
+  it("keeps SEAM-RESULT-001 when the root scalar types differ", () => {
     const report = pair("string", "number");
     expect(report.status).toBe("fail");
-    expect(report.diagnostics.map((item) => item.code)).toEqual(["AIK-RESULT-001"]);
+    expect(report.diagnostics.map((item) => item.code)).toEqual(["SEAM-RESULT-001"]);
     expect(report.diagnostics[0]?.path).toBe("/returns/schema/type");
   });
 });

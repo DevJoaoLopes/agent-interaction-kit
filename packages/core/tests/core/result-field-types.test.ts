@@ -22,7 +22,7 @@ describe("Result field scalar types", () => {
     );
     expect(diagnostics).toContainEqual(
       expect.objectContaining({
-        code: "AIK-RESULT-003",
+        code: "SEAM-RESULT-003",
         path: "/returns/schema/properties/temperature/type",
         expected: "number",
         actual: "string",
@@ -56,7 +56,7 @@ describe("Result field scalar types", () => {
     );
     expect(diagnostics).toContainEqual(
       expect.objectContaining({
-        code: "AIK-RESULT-003",
+        code: "SEAM-RESULT-003",
         path: "/returns/schema/properties/temperature/type",
         expected: "integer",
         actual: "number",
@@ -101,7 +101,7 @@ describe("Result field scalar types", () => {
 
     expect(diagnostics).toContainEqual(
       expect.objectContaining({
-        code: "AIK-RESULT-003",
+        code: "SEAM-RESULT-003",
         path: "/returns/schema/properties/station~1temp~0raw/type",
         message: `Tool "getWeather": result field "${fieldName}" type is incompatible.`,
         expected: "number",
@@ -172,7 +172,7 @@ describe("Result field scalar types", () => {
     expect(report.status).toBe("fail");
     expect(report.diagnostics).toContainEqual(
       expect.objectContaining({
-        code: "AIK-RESULT-003",
+        code: "SEAM-RESULT-003",
         path: "/returns/schema/properties/temperature/type",
         toolName: "getWeather",
         expected: "number",

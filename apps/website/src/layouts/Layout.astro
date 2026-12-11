@@ -10,8 +10,8 @@ interface Props {
   description?: string;
 }
 const {
-  title = "AIK — Keep your agent and UI in sync",
-  description = "Catch breaking tool contracts between AI agents and frontend apps in CI, before deployment. Open-source contract testing with Agent Interaction Kit.",
+  title = "Toolseam — Keep your agent and UI in sync",
+  description = "Catch breaking tool contracts between AI agents and frontend apps in CI, before deployment. Open-source contract testing with Toolseam.",
 } = Astro.props;
 const production = import.meta.env.VERCEL_ENV === "production" && !!Astro.site;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
@@ -38,9 +38,9 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefin
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header shell">
-      <a class="wordmark" href="/" aria-label="Agent Interaction Kit home"
-        ><span class="symbol">[↔]</span> aik<span class="wordmark-detail"
-          >agent interaction kit</span
+      <a class="wordmark" href="/" aria-label="Toolseam home"
+        ><span class="symbol">[↔]</span> toolseam<span class="wordmark-detail"
+          >tool contract testing</span
         ></a
       >
       <nav aria-label="Main navigation">
@@ -51,7 +51,9 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefin
     </header>
     <main id="main"><slot /></main>
     <footer class="site-footer shell">
-      <a class="wordmark" href="/">[↔] aik</a><span>Small contracts. Better conversations.</span>
+      <a class="wordmark" href="/">[↔] toolseam</a><span
+        >Small contracts. Better conversations.</span
+      >
       <p data-testid="release-version" class="release-indicator">
         {releaseInfo.experimental ? "Experimental beta" : "Version"}: {releaseInfo.version}
       </p>

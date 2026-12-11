@@ -60,7 +60,7 @@ describe("nullable result types", () => {
       consumer({ type: ["object", "null"], properties: {} }),
     );
     expect(report.status).toBe("fail");
-    const diag = report.diagnostics.find((item) => item.code === "AIK-RESULT-001");
+    const diag = report.diagnostics.find((item) => item.code === "SEAM-RESULT-001");
     expect(diag).toBeDefined();
     expect(diag?.path).toBe("/returns/schema/type");
   });
@@ -75,7 +75,7 @@ describe("nullable result types", () => {
       }),
     );
     expect(report.status).toBe("fail");
-    const diag = report.diagnostics.find((item) => item.code === "AIK-RESULT-002");
+    const diag = report.diagnostics.find((item) => item.code === "SEAM-RESULT-002");
     expect(diag).toBeDefined();
     expect(diag?.path).toBe("/returns/schema/properties/temperature");
   });
@@ -94,7 +94,7 @@ describe("nullable result types", () => {
       }),
     );
     expect(report.status).toBe("fail");
-    const diag = report.diagnostics.find((item) => item.code === "AIK-RESULT-003");
+    const diag = report.diagnostics.find((item) => item.code === "SEAM-RESULT-003");
     expect(diag).toBeDefined();
     expect(diag?.path).toBe("/returns/schema/properties/temperature/type");
   });
@@ -115,7 +115,7 @@ describe("nullable result types", () => {
       }),
     );
     expect(report.status).toBe("fail");
-    const diag = report.diagnostics.find((item) => item.code === "AIK-RESULT-002");
+    const diag = report.diagnostics.find((item) => item.code === "SEAM-RESULT-002");
     expect(diag).toBeDefined();
     expect(diag?.path).toBe("/returns/schema/items/properties/id");
   });

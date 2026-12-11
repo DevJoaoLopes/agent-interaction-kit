@@ -1,6 +1,6 @@
 // Manifest-level objects reject unknown keys. Parameter and return schemas are
 // JSON Schema documents, so they keep `additionalProperties` open and only the
-// keywords AIK reads (`required`, `properties`) are type-checked.
+// keywords Toolseam reads (`required`, `properties`) are type-checked.
 const SCHEMA_VERSION_PATTERN = "^1(?:\\.\\d+)*$";
 
 const jsonSchemaObject = {

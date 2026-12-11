@@ -57,7 +57,7 @@ Production promotion happens strictly through automated GitHub Actions workflows
 
 1. **`deploy-website.yml` (Reusable Promotion Workflow)**:
    - Runs in the isolated `vercel-production` environment with strict `contents: read` permissions.
-   - Enforces concurrency locking (`aik-site-production`, `cancel-in-progress: false`).
+   - Enforces concurrency locking (`toolseam-site-production`, `cancel-in-progress: false`).
    - Requires verified inputs: `site-sha` (40-hex Git SHA), `release-tag`, `package-version`, and promotion `reason` (`release`, `website`, or `recovery`).
    - Verifies that `site-sha` is an ancestor of `origin/main`.
    - Runs candidate quality gates (`pnpm check`, `pnpm knip`, `pnpm typecheck`, `pnpm test`).
@@ -74,11 +74,11 @@ Production promotion happens strictly through automated GitHub Actions workflows
    - If changes include core or shared packages, promotion is skipped and deferred to the formal release workflow.
 
 3. **`release.yml` (Release Promotion)**:
-   - Upon successful npm publication of `@agent-interaction-kit/core` and GitHub release creation, verifies `publication.json` on the npm registry and triggers `deploy-website.yml`.
+   - Upon successful npm publication of `@toolseam/core` and GitHub release creation, verifies `publication.json` on the npm registry and triggers `deploy-website.yml`.
 
 ## Production origin and hostnames
 
-- **Canonical Origin**: `SITE_URL` repository variable is set to `https://agent-interaction-kit.vercel.app`.
+- **Canonical Origin**: `SITE_URL` repository variable is set to `https://toolseam.vercel.app`.
 - Preview and local builds emit `noindex` and disallow crawling; no fake canonical is generated.
 - Custom domain purchases (e.g. `agentinteractionkit.dev`) are deferred to future operational milestones.
 
@@ -93,7 +93,7 @@ The continuous health of the published documentation and live website is monitor
   - Manual: `workflow_dispatch` for on-demand verification.
 - **Security**: Strictly read-only permissions (`contents: read`).
 - **Health Verification**:
-  1. Queries live `/version.json` from the production site (`${{ vars.SITE_URL }}` or `https://agent-interaction-kit.vercel.app`).
+  1. Queries live `/version.json` from the production site (`${{ vars.SITE_URL }}` or `https://toolseam.vercel.app`).
   2. Parses published `version` and `siteSha`.
   3. Executes `node scripts/docs/verify-published.mjs "$TARGET_URL" --expected-version "$VERSION" --expected-site-sha "$SHA"`, which downloads the public example manifests and runs consumer onboarding commands in an isolated environment against the live published npm package.
   4. Executes Playwright browser tests against the live site (`SITE_TEST_URL="$TARGET_URL" pnpm test:web`).
@@ -101,4 +101,4 @@ The continuous health of the published documentation and live website is monitor
 
 ## Packaging
 
-Build with `pnpm build:core`, then `pnpm --filter @agent-interaction-kit/core pack --pack-destination <directory>`. Inspect the tarball before release: no website, fixtures, or tests are included. Only `@agent-interaction-kit/core` is published to npm.
+Build with `pnpm build:core`, then `pnpm --filter @toolseam/core pack --pack-destination <directory>`. Inspect the tarball before release: no website, fixtures, or tests are included. Only `@toolseam/core` is published to npm.

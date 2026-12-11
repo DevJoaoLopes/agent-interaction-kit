@@ -19,7 +19,7 @@ export default defineConfig([
   },
   {
     entry: {
-      "bin/aik": "bin/aik.ts",
+      "bin/toolseam": "bin/toolseam.ts",
     },
     format: ["esm"],
     dts: false,

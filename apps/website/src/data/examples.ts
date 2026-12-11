@@ -1,4 +1,4 @@
-import type { ConsumerExpectations, ProviderManifest } from "@agent-interaction-kit/core/contracts";
+import type { ConsumerExpectations, ProviderManifest } from "@toolseam/core/contracts";
 export const provider: ProviderManifest = {
   schemaVersion: "1.0.0",
   producer: { name: "store-agent", version: "1.0.0", buildId: "backend-1042" },

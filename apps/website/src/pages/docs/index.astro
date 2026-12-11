@@ -9,17 +9,17 @@ const displayVersion = isUnreleased ? "1.0.0-beta.1" : releaseInfo.version;
 ---
 
 <Layout
-  title="Quickstart — Agent Interaction Kit"
-  description="Build AIK, describe your provider and consumer contracts, and catch incompatible tool changes in CI."
+  title="Quickstart — Toolseam"
+  description="Build Toolseam, describe your provider and consumer contracts, and catch incompatible tool changes in CI."
 >
   <article class="docs shell">
-    <a class="text-link" href="/">← Back to AIK</a><span class="eyebrow">QUICKSTART</span>
+    <a class="text-link" href="/">← Back to Toolseam</a><span class="eyebrow">QUICKSTART</span>
     <h1>Make the agreement<br /><em>explicit.</em></h1>
     <p class="docs-lead">
-      Two JSON manifests describe the tool contract between your agent and your interface. AIK
+      Two JSON manifests describe the tool contract between your agent and your interface. Toolseam
       checks whether they agree.
     </p>
-    <h2>{isUnreleased ? "01 / Build AIK" : "01 / Install AIK"}</h2>
+    <h2>{isUnreleased ? "01 / Build Toolseam" : "01 / Install Toolseam"}</h2>
     {
       isUnreleased ? (
         <p>
@@ -28,9 +28,9 @@ const displayVersion = isUnreleased ? "1.0.0-beta.1" : releaseInfo.version;
         </p>
       ) : (
         <p>
-          Install <code>@agent-interaction-kit/core</code> in your project with{" "}
+          Install <code>@toolseam/core</code> in your project with{" "}
           <code data-doc-command="docs-install">
-            npm install --save-dev --save-exact @agent-interaction-kit/core@{releaseInfo.version}
+            npm install --save-dev --save-exact @toolseam/core@{releaseInfo.version}
           </code>
           .
         </p>
@@ -39,23 +39,24 @@ const displayVersion = isUnreleased ? "1.0.0-beta.1" : releaseInfo.version;
     <Quickstart client:load version={releaseInfo.version} />
     <h2>02 / Describe both sides</h2>
     <p>
-      Save two manifests in your project: <code>aik.provider.json</code> (what the agent provides) and
-      <code>aik.consumer.json</code> (what the UI expects). Below are two complete, minimal manifests
+      Save two manifests in your project: <code>toolseam.provider.json</code> (what the agent provides)
+      and
+      <code>toolseam.consumer.json</code> (what the UI expects). Below are two complete, minimal manifests
       from the verified fixtures:
     </p>
     <div class="manifest-downloads">
-      <a class="button secondary" href="/examples/provider.json" download="aik.provider.json"
+      <a class="button secondary" href="/examples/provider.json" download="toolseam.provider.json"
         >Download provider ↓</a
-      ><a class="button secondary" href="/examples/consumer.json" download="aik.consumer.json"
+      ><a class="button secondary" href="/examples/consumer.json" download="toolseam.consumer.json"
         >Download consumer ↓</a
       >
     </div>
     <details>
-      <summary>aik.provider.json · what the agent provides</summary><pre
+      <summary>toolseam.provider.json · what the agent provides</summary><pre
         class="code-block"><code>{JSON.stringify(provider, null, 2)}</code></pre>
     </details>
     <details>
-      <summary>aik.consumer.json · what the UI expects</summary><pre
+      <summary>toolseam.consumer.json · what the UI expects</summary><pre
         class="code-block"><code>{JSON.stringify(consumer, null, 2)}</code></pre>
     </details>
     <p>
@@ -67,24 +68,25 @@ const displayVersion = isUnreleased ? "1.0.0-beta.1" : releaseInfo.version;
         >generate-contracts skill</a
       > to assist in extracting manifests from your codebase. You can also build the same manifests in
       TypeScript with <code>createProviderManifest</code>, <code>createConsumerExpectations</code>
-      and <code>toolFromJsonSchema</code> from <code>@agent-interaction-kit/core/builders</code>. To
-      turn a Standard JSON Schema value (for example a Zod 4 schema) into draft-07 JSON Schema, use
-      <code>toJsonSchema</code> from <code>@agent-interaction-kit/core/standard-schema</code>, with
+      and <code>toolFromJsonSchema</code> from <code>@toolseam/core/builders</code>. To turn a
+      Standard JSON Schema value (for example a Zod 4 schema) into draft-07 JSON Schema, use
+      <code>toJsonSchema</code> from <code>@toolseam/core/standard-schema</code>, with
       <code>io: "input"</code> or <code>"output"</code>. Conversion failures are returned as an
       error result, not thrown. To describe the tools of an AG-UI <code>RunAgentInput</code>, use
-      <code>fromAgUiTools</code> from <code>@agent-interaction-kit/core/ag-ui</code>. For a Mastra
-      agent, <code>exportProviderManifest</code> from <code>@agent-interaction-kit/mastra</code> builds
-      <code>aik.provider.json</code> from the agent's tools (peer dependency <code
+      <code>fromAgUiTools</code> from <code>@toolseam/core/ag-ui</code>. For a Mastra agent, <code
+        >exportProviderManifest</code
+      > from <code>@toolseam/mastra</code> builds
+      <code>toolseam.provider.json</code> from the agent's tools (peer dependency <code
         >@mastra/core ^1.29</code
       >). To generate a provider manifest from a JSON file of tools (a generic tools list or an
       AG-UI
       <code>RunAgentInput</code>) without writing code, run <code
-        >aik manifest --from tools-json</code
-      > or <code>aik manifest --from ag-ui</code>.
+        >toolseam manifest --from tools-json</code
+      > or <code>toolseam manifest --from ag-ui</code>.
     </p>
     <p>
       For a React frontend, declare each tool once with <code>defineToolContract</code> from <code
-        >@agent-interaction-kit/core/builders</code
+        >@toolseam/core/builders</code
       >. Spread <code>tool</code> into CopilotKit v2 <code>useFrontendTool</code> (or <code
         >useRenderTool</code
       >) and add <code>requirement</code> to <code>requires</code> in your consumer manifest:
@@ -102,15 +104,15 @@ createConsumerExpectations({ /* ... */ requires: [getWeather.requirement] });`}<
     <h2>03 / Check the contract</h2>
     <p>Run the check using the installed package binary:</p>
     <pre
-      class="code-block"><code data-doc-command="docs-check">npx --no-install aik check \
-  --provider aik.provider.json \
-  --consumer aik.consumer.json --strict</code></pre>
+      class="code-block"><code data-doc-command="docs-check">npx --no-install toolseam check \
+  --provider toolseam.provider.json \
+  --consumer toolseam.consumer.json --strict</code></pre>
     <p>For ad-hoc execution without installing the package locally:</p>
     <pre
-      class="code-block"><code data-doc-command="docs-dlx">{`pnpm dlx @agent-interaction-kit/core@${displayVersion} check \\\n  --provider aik.provider.json \\\n  --consumer aik.consumer.json --strict`}</code></pre>
+      class="code-block"><code data-doc-command="docs-dlx">{`pnpm dlx @toolseam/core@${displayVersion} check \\\n  --provider toolseam.provider.json \\\n  --consumer toolseam.consumer.json --strict`}</code></pre>
     <p>
       Rename <code>total</code> to <code>amount</code> in the provider's return schema, including its
-      required list. Run again: AIK reports <code>AIK-RESULT-002</code> and exits with code 1. Restore
+      required list. Run again: Toolseam reports <code>SEAM-RESULT-002</code> and exits with code 1. Restore
       the field to pass.
     </p>
     <h2>04 / Use it in CI</h2>
@@ -118,9 +120,10 @@ createConsumerExpectations({ /* ... */ requires: [getWeather.requirement] });`}<
       Add a contract test script to your <code>package.json</code>:
     </p>
     <pre
-      class="code-block"><code data-doc-command="docs-script">{`{
+      class="code-block"
+      tabindex="0"><code data-doc-command="docs-script">{`{
   "scripts": {
-    "test:contracts": "aik check --provider aik.provider.json --consumer aik.consumer.json --strict"
+    "test:contracts": "toolseam check --provider toolseam.provider.json --consumer toolseam.consumer.json --strict"
   }
 }`}</code></pre>
     <p>
@@ -149,7 +152,7 @@ createConsumerExpectations({ /* ... */ requires: [getWeather.requirement] });`}<
             ></tr
           ><tr
             ><td>Inconclusive (with --strict)</td><td>2</td><td
-              >Schema contains constructs the checker does not compare (<code>AIK-SCHEMA-001</code
+              >Schema contains constructs the checker does not compare (<code>SEAM-SCHEMA-001</code
               >). Without <code>--strict</code>, exits 0.</td
             ></tr
           ></tbody
@@ -160,81 +163,81 @@ createConsumerExpectations({ /* ... */ requires: [getWeather.requirement] });`}<
       <strong>Inconclusive is not a pass.</strong> Without <code>--strict</code>, an inconclusive or
       unknown report exits 0. Keep strict mode enabled in CI. For example, a return schema with <code
         >not</code
-      > or <code>$ref</code> is inconclusive and emits <code>AIK-SCHEMA-001</code>, causing exit
+      > or <code>$ref</code> is inconclusive and emits <code>SEAM-SCHEMA-001</code>, causing exit
       code 2 when <code>--strict</code> is enabled.
     </p>
     <p>
-      AIK compares the manifests you supply. It does not validate live traffic, automatically repair
-      code, or prove that the implementation matches its manifest. Keep contracts reviewed and
-      updated alongside code.
+      Toolseam compares the manifests you supply. It does not validate live traffic, automatically
+      repair code, or prove that the implementation matches its manifest. Keep contracts reviewed
+      and updated alongside code.
     </p>
     <h2>05 / Diagnostic codes</h2>
     <p>
-      AIK emits standardized diagnostic codes to report breaking schema drifts, missing
+      Toolseam emits standardized diagnostic codes to report breaking schema drifts, missing
       capabilities, or unsupported constructs:
     </p>
     <div class="table-scroll">
       <table>
-        <caption>Diagnostic codes emitted by aik check</caption><thead
+        <caption>Diagnostic codes emitted by toolseam check</caption><thead
           ><tr><th>Code</th><th>Severity</th><th>Description</th></tr></thead
         ><tbody
           ><tr
-            ><td><code>AIK-TOOL-001</code></td><td>Error</td><td
+            ><td><code>SEAM-TOOL-001</code></td><td>Error</td><td
               >Required tool missing in provider manifest (not reported with
               <code>fallbackPolicy: "silent-ignore"</code>).</td
             ></tr
           ><tr
-            ><td><code>AIK-TOOL-002</code></td><td>Error</td><td
+            ><td><code>SEAM-TOOL-002</code></td><td>Error</td><td
               >Execution side mismatch (e.g. backend vs frontend).</td
             ></tr
           ><tr
-            ><td><code>AIK-CONTEXT-001</code></td><td>Error</td><td
+            ><td><code>SEAM-CONTEXT-001</code></td><td>Error</td><td
               >Provider and consumer manifests declare different <code>contextProfile</code> values, or
               <code>--context</code> differs from them.</td
             ></tr
           ><tr
-            ><td><code>AIK-PROTOCOL-001</code></td><td>Error</td><td
+            ><td><code>SEAM-PROTOCOL-001</code></td><td>Error</td><td
               >Provider and consumer manifests declare different <code>protocolProfile</code> values.</td
             ></tr
           ><tr
-            ><td><code>AIK-APPROVAL-001</code></td><td>Error</td><td
+            ><td><code>SEAM-APPROVAL-001</code></td><td>Error</td><td
               >The consumer sets <code>expectedRequiresApproval</code> and the provider's
               <code>requiresApproval</code> (default false) differs.</td
             ></tr
           ><tr
-            ><td><code>AIK-INPUT-001</code></td><td>Error / Warning</td><td
+            ><td><code>SEAM-INPUT-001</code></td><td>Error / Warning</td><td
               >The consumer requires an argument the provider does not guarantee. A warning for a
               frontend tool whose provider declares the argument as optional.</td
             ></tr
           ><tr
-            ><td><code>AIK-INPUT-002</code></td><td>Error</td><td
+            ><td><code>SEAM-INPUT-002</code></td><td>Error</td><td
               >Parameter enum mismatch: every value the provider allows must be in the consumer's
               enum.</td
             ></tr
           ><tr
-            ><td><code>AIK-INPUT-003</code></td><td>Error</td><td
+            ><td><code>SEAM-INPUT-003</code></td><td>Error</td><td
               >Parameter scalar type mismatch (the provider's type must be assignable to the
               consumer's).</td
             ></tr
           ><tr
-            ><td><code>AIK-RESULT-001</code></td><td>Error</td><td
+            ><td><code>SEAM-RESULT-001</code></td><td>Error</td><td
               >Result root type mismatch or missing return schema.</td
             ></tr
           ><tr
-            ><td><code>AIK-RESULT-002</code></td><td>Error</td><td
+            ><td><code>SEAM-RESULT-002</code></td><td>Error</td><td
               >Required result field is missing from provider return schema.</td
             ></tr
           ><tr
-            ><td><code>AIK-RESULT-003</code></td><td>Error</td><td
+            ><td><code>SEAM-RESULT-003</code></td><td>Error</td><td
               >Result field scalar type or enum is incompatible (optional fields are compared when
               the provider declares them).</td
             ></tr
           ><tr
-            ><td><code>AIK-RESULT-004</code></td><td>Error</td><td
+            ><td><code>SEAM-RESULT-004</code></td><td>Error</td><td
               >Result format mismatch (e.g. json vs text).</td
             ></tr
           ><tr
-            ><td><code>AIK-SCHEMA-001</code></td><td>Unknown</td><td
+            ><td><code>SEAM-SCHEMA-001</code></td><td>Unknown</td><td
               >Schema contains unsupported constructs (e.g. not, $ref, if, tuples) or ones the
               checker does not compare yet (nested object or array arguments).</td
             ></tr

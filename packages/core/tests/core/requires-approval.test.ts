@@ -46,13 +46,13 @@ describe("requiresApproval compatibility", () => {
     expect(report.diagnostics).toEqual([]);
   });
 
-  it("fails with AIK-APPROVAL-001 when the consumer expects approval and the provider omits the flag", () => {
+  it("fails with SEAM-APPROVAL-001 when the consumer expects approval and the provider omits the flag", () => {
     const { provider, consumer } = pair(undefined, true);
     const report = evaluateCompatibility(provider, consumer);
     expect(report.status).toBe("fail");
     expect(report.diagnostics).toEqual([
       expect.objectContaining({
-        code: "AIK-APPROVAL-001",
+        code: "SEAM-APPROVAL-001",
         severity: "error",
         toolName: "deleteFile",
         path: "/requiresApproval",
@@ -62,11 +62,11 @@ describe("requiresApproval compatibility", () => {
     ]);
   });
 
-  it("fails with AIK-APPROVAL-001 when the provider requires approval and the consumer does not", () => {
+  it("fails with SEAM-APPROVAL-001 when the provider requires approval and the consumer does not", () => {
     const { provider, consumer } = pair(true, false);
     const report = evaluateCompatibility(provider, consumer);
     expect(report.status).toBe("fail");
-    expect(report.diagnostics.map((d) => d.code)).toEqual(["AIK-APPROVAL-001"]);
+    expect(report.diagnostics.map((d) => d.code)).toEqual(["SEAM-APPROVAL-001"]);
   });
 
   it.each([

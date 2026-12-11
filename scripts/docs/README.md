@@ -4,7 +4,7 @@
 
 ```sh
 node scripts/docs/verify-published.mjs "$SITE_TEST_URL" \
-  --expected-version "$PUBLIC_AIK_VERSION" \
+  --expected-version "$PUBLIC_TOOLSEAM_VERSION" \
   --expected-site-sha "$PUBLIC_SITE_SHA"
 ```
 
@@ -19,11 +19,11 @@ The verifier checks HTTP 200 and
 JSON, release metadata consistency, and the actual public manifests and marked
 documentation snippets. Missing/unreleased versions fail.
 
-By default it installs **only** `@agent-interaction-kit/core@<site version>` in a
+By default it installs **only** `@toolseam/core@<site version>` in a
 temporary consumer, checks the installed package identity and CLI version, and
 executes the documented checks with `--strict`. An unavailable npm version is a
 failure; it never falls back to the workspace, a dist-tag, or the registry package
-`aik`.
+`toolseam`.
 
 CLI success exits 0 and prints a JSON report to stdout; failure exits 1 and prints
 a diagnostic to stderr. Unknown, duplicate, and valueless flags fail.
@@ -32,7 +32,7 @@ a diagnostic to stderr. Unknown, duplicate, and valueless flags fail.
 
 ```sh
 node scripts/docs/verify-published.mjs "$SITE_TEST_URL" \
-  --expected-version "$PUBLIC_AIK_VERSION" \
+  --expected-version "$PUBLIC_TOOLSEAM_VERSION" \
   --expected-site-sha "$PUBLIC_SITE_SHA" \
   --test-tarball /absolute/path/to/core-candidate.tgz
 ```
@@ -85,7 +85,7 @@ requirement applies to the docs verifier API/CLI, not the shared smoke helper.
 - `pnpm test:release` includes the docs tests.
 - After building the website, `pnpm test:web` uses Playwright's local preview.
   Setting `SITE_TEST_URL` instead disables `webServer` and targets that URL for
-  the whole browser suite, including no-JS. Set `PUBLIC_AIK_VERSION` and
+  the whole browser suite, including no-JS. Set `PUBLIC_TOOLSEAM_VERSION` and
   `PUBLIC_SITE_SHA` to assert candidate identity. Without those expectations,
   remote mode validates the served metadata; local mode expects `unreleased`
   and `local`.
@@ -103,8 +103,8 @@ declares how it is verified in its info string: `file=<path>` (written into the 
 project file), `output` (lines that must appear in the output of the previous `run` block) or
 `notest` (not executed; the guide says why). A block with no marker fails the test.
 
-Until the packages are on npm, the test installs the `@agent-interaction-kit/core` and
-`@agent-interaction-kit/mastra` tarballs produced by the guide's own `setup` block. It installs
+Until the packages are on npm, the test installs the `@toolseam/core` and
+`@toolseam/mastra` tarballs produced by the guide's own `setup` block. It installs
 `@mastra/core`, Zod, TypeScript and `tsx` from npm, and type-checks the CopilotKit snippet in a
-second project with `@copilotkit/react-core@1.90.2`. Set `AIK_GUIDE_SKIP_COPILOTKIT=1` to skip that
-last step offline, and `AIK_GUIDE_KEEP=1` to keep the temporary projects for debugging.
+second project with `@copilotkit/react-core@1.90.2`. Set `TOOLSEAM_GUIDE_SKIP_COPILOTKIT=1` to skip that
+last step offline, and `TOOLSEAM_GUIDE_KEEP=1` to keep the temporary projects for debugging.

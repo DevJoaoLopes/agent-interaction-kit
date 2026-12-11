@@ -8,25 +8,25 @@ export function formatTerminalReport(report: CompatibilityReport): string {
   if (report.status === "pass" && warnings > 0) {
     lines.push(
       chalk.green.bold(
-        `✔ AIK Check Passed with ${warnings} warning(s) (context: "${report.contextProfile}")`,
+        `✔ Toolseam Check Passed with ${warnings} warning(s) (context: "${report.contextProfile}")`,
       ),
     );
   } else if (report.status === "pass") {
     lines.push(
       chalk.green.bold(
-        `✔ AIK Check Passed: all tools compatible (context: "${report.contextProfile}")`,
+        `✔ Toolseam Check Passed: all tools compatible (context: "${report.contextProfile}")`,
       ),
     );
   } else if (report.status === "fail") {
     lines.push(
       chalk.red.bold(
-        `✖ AIK Check Failed: ${report.diagnostics.length} issue(s) detected (context: "${report.contextProfile}")`,
+        `✖ Toolseam Check Failed: ${report.diagnostics.length} issue(s) detected (context: "${report.contextProfile}")`,
       ),
     );
   } else {
     lines.push(
       chalk.yellow.bold(
-        `⚠ AIK Check Inconclusive (UNKNOWN): requires review (context: "${report.contextProfile}")`,
+        `⚠ Toolseam Check Inconclusive (UNKNOWN): requires review (context: "${report.contextProfile}")`,
       ),
     );
   }

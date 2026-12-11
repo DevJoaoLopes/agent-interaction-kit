@@ -20,7 +20,7 @@ export function formatJunitReport(report: CompatibilityReport): string {
     const toolDiags = report.diagnostics.filter((d) => d.toolName === tool);
 
     if (toolDiags.length === 0) {
-      testCasesXml += `    <testcase classname="AIK.${escapedTool}" name="ContractCompatibility" time="0.001" />\n`;
+      testCasesXml += `    <testcase classname="toolseam.${escapedTool}" name="ContractCompatibility" time="0.001" />\n`;
       testsCount += 1;
     } else {
       for (const diag of toolDiags) {
@@ -28,7 +28,7 @@ export function formatJunitReport(report: CompatibilityReport): string {
         const escapedCode = escapeXml(diag.code);
         const escapedMsg = escapeXml(diag.message);
 
-        testCasesXml += `    <testcase classname="AIK.${escapedTool}" name="${escapedCode}" time="0.001">\n`;
+        testCasesXml += `    <testcase classname="toolseam.${escapedTool}" name="${escapedCode}" time="0.001">\n`;
         if (diag.severity === "error") {
           testCasesXml += `      <failure message="${escapedMsg}" type="${escapedCode}">\n`;
           testCasesXml += `        ${escapedMsg}\n`;
@@ -55,7 +55,7 @@ export function formatJunitReport(report: CompatibilityReport): string {
     const escapedCode = escapeXml(diag.code);
     const escapedMsg = escapeXml(diag.message);
     const tag = diag.severity === "error" ? "failure" : "warning";
-    testCasesXml += `    <testcase classname="AIK.${escapedTool}" name="${escapedCode}" time="0.001">\n`;
+    testCasesXml += `    <testcase classname="toolseam.${escapedTool}" name="${escapedCode}" time="0.001">\n`;
     testCasesXml += `      <${tag} message="${escapedMsg}" type="${escapedCode}">\n`;
     testCasesXml += `        ${escapedMsg}\n`;
     testCasesXml += `      </${tag}>\n`;
@@ -63,13 +63,14 @@ export function formatJunitReport(report: CompatibilityReport): string {
   }
 
   if (testsCount === 0) {
-    testCasesXml = '    <testcase classname="AIK" name="ContractCompatibility" time="0.001" />\n';
+    testCasesXml =
+      '    <testcase classname="Toolseam" name="ContractCompatibility" time="0.001" />\n';
     testsCount = 1;
   }
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<testsuites name="AIK Compatibility Checks" tests="${testsCount}" failures="${failuresCount}" errors="0" time="0.01">
-  <testsuite name="aik-contract-checks" tests="${testsCount}" failures="${failuresCount}" errors="0" time="0.01">
+<testsuites name="Toolseam Compatibility Checks" tests="${testsCount}" failures="${failuresCount}" errors="0" time="0.01">
+  <testsuite name="toolseam-contract-checks" tests="${testsCount}" failures="${failuresCount}" errors="0" time="0.01">
 ${testCasesXml}  </testsuite>
 </testsuites>`;
 }

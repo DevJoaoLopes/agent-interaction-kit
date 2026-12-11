@@ -154,7 +154,7 @@ describe("Compatibility Engine", () => {
         expect(report.status).toBe("unknown");
         expect(report.diagnostics).toContainEqual(
           expect.objectContaining({
-            code: "AIK-SCHEMA-001",
+            code: "SEAM-SCHEMA-001",
             path: `${location === "parameters" ? "/parameters" : "/returns/schema"}${path}`,
           }),
         );
@@ -168,17 +168,17 @@ describe("Compatibility Engine", () => {
     });
   });
 
-  it("fails with AIK-TOOL-001 when required tool is missing", () => {
+  it("fails with SEAM-TOOL-001 when required tool is missing", () => {
     const consumerWithExtraTool: ConsumerExpectations = {
       ...baseConsumer,
       requires: [...baseConsumer.requires, { toolName: "missingTool", executionSide: "backend" }],
     };
     const report = evaluateCompatibility(baseProvider, consumerWithExtraTool);
     expect(report.status).toBe("fail");
-    expect(report.diagnostics.some((d) => d.code === "AIK-TOOL-001")).toBe(true);
+    expect(report.diagnostics.some((d) => d.code === "SEAM-TOOL-001")).toBe(true);
   });
 
-  it("fails with AIK-RESULT-001 when result root type diverges (array -> object)", () => {
+  it("fails with SEAM-RESULT-001 when result root type diverges (array -> object)", () => {
     const providerWithObjectResult: ProviderManifest = {
       ...baseProvider,
       tools: [
@@ -200,7 +200,7 @@ describe("Compatibility Engine", () => {
     };
     const report = evaluateCompatibility(providerWithObjectResult, baseConsumer);
     expect(report.status).toBe("fail");
-    const diag = report.diagnostics.find((d) => d.code === "AIK-RESULT-001");
+    const diag = report.diagnostics.find((d) => d.code === "SEAM-RESULT-001");
     expect(diag).toBeDefined();
     expect(diag?.toolName).toBe("searchDocuments");
   });
@@ -227,7 +227,7 @@ describe("Compatibility Engine", () => {
     expect(report.diagnostics).toEqual([]);
   });
 
-  it("returns status unknown with AIK-SCHEMA-001 when schema contains unsupported construct", () => {
+  it("returns status unknown with SEAM-SCHEMA-001 when schema contains unsupported construct", () => {
     const providerWithComplexSchema: ProviderManifest = {
       ...baseProvider,
       tools: [
@@ -242,7 +242,7 @@ describe("Compatibility Engine", () => {
     };
     const report = evaluateCompatibility(providerWithComplexSchema, baseConsumer);
     expect(report.status).toBe("unknown");
-    expect(report.diagnostics.some((d) => d.code === "AIK-SCHEMA-001")).toBe(true);
+    expect(report.diagnostics.some((d) => d.code === "SEAM-SCHEMA-001")).toBe(true);
   });
 
   it.each(unsupportedKeywords)(
@@ -259,7 +259,7 @@ describe("Compatibility Engine", () => {
       };
 
       const report = evaluateCompatibility(providerWithComplexSchema, baseConsumer);
-      const diagnostic = report.diagnostics.find((item) => item.code === "AIK-SCHEMA-001");
+      const diagnostic = report.diagnostics.find((item) => item.code === "SEAM-SCHEMA-001");
 
       expect(report.status).toBe("unknown");
       expect(diagnostic?.path).toBe(
@@ -288,7 +288,7 @@ describe("Compatibility Engine", () => {
       };
 
       const report = evaluateCompatibility(providerWithComplexSchema, baseConsumer);
-      const diagnostic = report.diagnostics.find((item) => item.code === "AIK-SCHEMA-001");
+      const diagnostic = report.diagnostics.find((item) => item.code === "SEAM-SCHEMA-001");
 
       expect(report.status).toBe("unknown");
       expect(diagnostic?.path).toBe(
@@ -335,7 +335,7 @@ describe("Compatibility Engine", () => {
 
     const report = evaluateCompatibility(providerWithEnum, consumerWithBroaderEnum);
     expect(report.status).toBe("pass");
-    expect(report.diagnostics.find((d) => d.code === "AIK-INPUT-002")).toBeUndefined();
+    expect(report.diagnostics.find((d) => d.code === "SEAM-INPUT-002")).toBeUndefined();
   });
 
   it("evaluates frontend tool argument contravariance in reverse direction", () => {
@@ -377,12 +377,12 @@ describe("Compatibility Engine", () => {
     // Consumer (frontend) requires confirmButtonText, but provider (backend emitter) does not declare it
     const report = evaluateCompatibility(frontendProvider, frontendConsumerWithRequired);
     expect(report.status).toBe("fail");
-    const diag = report.diagnostics.find((d) => d.code === "AIK-INPUT-001");
+    const diag = report.diagnostics.find((d) => d.code === "SEAM-INPUT-001");
     expect(diag).toBeDefined();
     expect(diag?.message).toContain('consumer requires mandatory argument "confirmButtonText"');
   });
 
-  it("warns with AIK-INPUT-001 when a frontend tool's provider declares a required argument as optional", () => {
+  it("warns with SEAM-INPUT-001 when a frontend tool's provider declares a required argument as optional", () => {
     const frontendProvider: ProviderManifest = {
       ...baseProvider,
       tools: [
@@ -413,7 +413,7 @@ describe("Compatibility Engine", () => {
     expect(report.status).toBe("pass");
     expect(report.diagnostics).toHaveLength(1);
     expect(report.diagnostics[0]).toMatchObject({
-      code: "AIK-INPUT-001",
+      code: "SEAM-INPUT-001",
       severity: "warning",
       path: "/parameters/required/city",
     });

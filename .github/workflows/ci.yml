@@ -47,7 +47,7 @@ jobs:
           node-version: ${{ matrix.node-version }}
           cache: "pnpm"
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @agent-interaction-kit/core typecheck
+      - run: pnpm --filter @toolseam/core typecheck
       - run: pnpm test
       - run: pnpm build:core
 
@@ -65,8 +65,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build:core
       - run: pnpm build:web
-      - run: pnpm --filter @agent-interaction-kit/website typecheck
-      - run: pnpm --filter @agent-interaction-kit/website exec playwright install --with-deps chromium
+      - run: pnpm --filter @toolseam/website typecheck
+      - run: pnpm --filter @toolseam/website exec playwright install --with-deps chromium
       - run: pnpm test:docs
       - run: pnpm test:web
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -136,20 +136,20 @@ jobs:
           cache: "pnpm"
       - run: pnpm install --frozen-lockfile
       - run: pnpm build:core
-      - run: pnpm --filter @agent-interaction-kit/mastra typecheck
-      - run: pnpm --filter @agent-interaction-kit/mastra test
+      - run: pnpm --filter @toolseam/mastra typecheck
+      - run: pnpm --filter @toolseam/mastra test
       - run: pnpm build:mastra
       - name: Pack and smoke mastra package
         run: |
           TMP_DIR=$(mktemp -d)
           trap 'rm -rf "$TMP_DIR"' EXIT
           node scripts/release/pack-inspect.mjs packages/mastra
-          pnpm --filter @agent-interaction-kit/core pack --pack-destination "$TMP_DIR"
-          pnpm --filter @agent-interaction-kit/mastra pack --pack-destination "$TMP_DIR"
+          pnpm --filter @toolseam/core pack --pack-destination "$TMP_DIR"
+          pnpm --filter @toolseam/mastra pack --pack-destination "$TMP_DIR"
           VERSION=$(node -p "JSON.parse(fs.readFileSync('./packages/mastra/package.json', 'utf8')).version")
           node scripts/release/smoke-mastra.mjs \
-            "$TMP_DIR/agent-interaction-kit-mastra-$VERSION.tgz" \
-            "$TMP_DIR/agent-interaction-kit-core-$VERSION.tgz" \
+            "$TMP_DIR/toolseam-mastra-$VERSION.tgz" \
+            "$TMP_DIR/toolseam-core-$VERSION.tgz" \
             "$VERSION"
 
   dotnet:
@@ -163,10 +163,10 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: "10.0.x"
-      - run: dotnet test AikToolsExport.Tests
+      - run: dotnet test ToolseamToolsExport.Tests
       - name: Regenerate the fixture and require no diff
         run: |
-          dotnet run --project AikToolsExport -- fixtures/tools.json
+          dotnet run --project ToolseamToolsExport -- fixtures/tools.json
           git diff --exit-code -- fixtures/tools.json
 
   required:

@@ -40,10 +40,10 @@ const consumer: ConsumerExpectations = {
 };
 
 describe("backend tool argument covariance", () => {
-  it("fails with AIK-INPUT-001 when the UI reads a required argument the provider marks optional", () => {
+  it("fails with SEAM-INPUT-001 when the UI reads a required argument the provider marks optional", () => {
     const report = evaluateCompatibility(provider, consumer);
     expect(report.status).toBe("fail");
-    const diag = report.diagnostics.find((item) => item.code === "AIK-INPUT-001");
+    const diag = report.diagnostics.find((item) => item.code === "SEAM-INPUT-001");
     expect(diag).toBeDefined();
     expect(diag?.message).toMatch(/city/);
   });
