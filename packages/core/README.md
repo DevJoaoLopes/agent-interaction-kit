@@ -1,7 +1,7 @@
 # @toolseam/core
 
-> **Contract testing for tool calls between backend AI agents and frontend web apps.**
-> Catch agent-frontend schema drifts in CI before they break chat conversations in production.
+> **Consumer-driven contract tests for the tools between an AI agent and the UI that executes or renders them.**
+> Runs in CI and works for agents written in any language or framework.
 
 [![CI](https://github.com/DevJoaoLopes/agent-interaction-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/DevJoaoLopes/agent-interaction-kit/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/DevJoaoLopes/agent-interaction-kit/blob/main/LICENSE)
@@ -32,6 +32,8 @@ Requires Node.js 22.12 or later.
 npx --no-install toolseam check --provider toolseam.provider.json --consumer toolseam.consumer.json --strict
 ```
 
+Keep `--no-install`: without it, if this package is not installed, `npx` fetches the unscoped `toolseam` package from npm, which this project does not publish.
+
 ```text
 ✔ Toolseam Check Passed: all tools compatible (context: "default")
 ```
@@ -52,6 +54,7 @@ For a complete walkthrough (Mastra or .NET backend, CopilotKit frontend, `toolse
 
 ## Reference
 
+- [Who it is for, when not to use it, and limits](https://github.com/DevJoaoLopes/agent-interaction-kit#-who-it-is-for)
 - [CLI reference and exit codes](https://github.com/DevJoaoLopes/agent-interaction-kit#%EF%B8%8F-cli-reference)
 - [Diagnostic codes](https://github.com/DevJoaoLopes/agent-interaction-kit#-diagnostic-codes)
 - [Programmatic API](https://github.com/DevJoaoLopes/agent-interaction-kit#-programmatic-api)

@@ -1,11 +1,9 @@
 # Toolseam
 
-> **Contract testing for tool calls between backend AI agents and frontend web apps.**  
-> Catch agent-frontend schema drifts in CI before they break chat conversations in production.
+> **Consumer-driven contract tests for the tools between an AI agent and the UI that executes or renders them.**
+> Runs in CI and works for agents written in any language or framework.
 
 [![CI Matrix: Node 22, 24](https://github.com/DevJoaoLopes/agent-interaction-kit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/DevJoaoLopes/agent-interaction-kit/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/%40toolseam%2Fcore?logo=npm)](https://www.npmjs.com/package/@toolseam/core)
-[![npm downloads](https://img.shields.io/npm/dm/%40toolseam%2Fcore?logo=npm)](https://www.npmjs.com/package/@toolseam/core)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
@@ -13,14 +11,38 @@
 
 ## 💡 Why Toolseam?
 
-In modern agentic applications (using frameworks like **Mastra**, **Microsoft Agent Framework**, or **LangGraph** paired with UI protocols like **AG-UI** or **CopilotKit**), the backend agent and frontend web client evolve independently.
+The agent backend and the frontend evolve independently. A tool change can break the UI with no error anywhere: a renamed result field, a dropped property or a new required argument. The AG-UI stream still answers HTTP 200 and no network error is thrown, but the UI breaks: a widget renders empty, a frontend tool cannot run, an approval step never appears.
 
-When a tool schema changes—such as renaming a return field, dropping a required property, or adding a mandatory argument:
-- The streaming connection remains HTTP 200 OK.
-- No network error is thrown.
-- **The frontend silently breaks** (e.g. blank UI widgets, failed client-side action execution, or incoherent chat turns).
+Toolseam applies **consumer-driven contracts** to these tools. The backend publishes what it provides, the frontend publishes what it needs, and `toolseam check` compares the two JSON manifests in CI, before deployment.
 
-**Toolseam** solves this by applying **Consumer-Driven Contracts (CDC)** to agent tool interactions, catching incompatibilities statically in CI before deployment.
+## 🎯 Who it is for
+
+- Teams whose agent and UI live in different languages, repositories or deploy pipelines, where shared TypeScript types cannot help. For example, a .NET (Microsoft Agent Framework) or Python agent with a TypeScript frontend.
+- UIs that render the results of backend tools (for example CopilotKit `useRenderTool`) and depend on the result shape.
+- Frontend tools the agent relies on by name, execution side and approval flag (`useFrontendTool`, `requiresApproval`).
+
+## 🧩 Supported today
+
+| Source | How the manifest is produced |
+| :--- | :--- |
+| Mastra agent | [`@toolseam/mastra`](packages/mastra/README.md) (`exportProviderManifest`) |
+| Microsoft Agent Framework (.NET) | C# exporter in [`examples/maf-dotnet`](examples/maf-dotnet) and `toolseam manifest --from tools-json` |
+| Any other backend | Export the tools as JSON, then `toolseam manifest --from tools-json` |
+| AG-UI `RunAgentInput` or `Tool[]` | `toolseam manifest --from ag-ui` |
+| CopilotKit v2 frontend | `defineToolContract` from `@toolseam/core/builders` (Zod 4 or any Standard JSON Schema) |
+
+There is no dedicated exporter for other frameworks yet (LangGraph, Pydantic AI, Google ADK, OpenAI Agents SDK and others). They work through `--from tools-json` if you can export their tools' JSON Schemas.
+
+## 🚫 When not to use it
+
+- **The agent and the UI share one TypeScript codebase with the Vercel AI SDK.** [`InferUITools`](https://sdk.vercel.ai/docs/reference/ai-sdk-ui/infer-ui-tools) already types tool inputs and outputs end to end.
+- **You need to check that an endpoint implements the AG-UI protocol correctly.** Use [ag-ui-validate](https://github.com/langport-dev/ag-ui-validate).
+- **You only need to detect changes in an MCP server's tool schemas, with no consumer side.** Use a producer snapshot tool such as [mcp-contracts](https://github.com/mcp-contracts/mcp-contracts).
+
+## ⚠️ Limits
+
+- Nested object and array **arguments** are not compared yet. They are reported as `SEAM-SCHEMA-001` (`unknown`), as are `$ref`, `not`, `if` and tuples. With `--strict`, this exits `2`.
+- Toolseam compares the manifests you supply. It does not validate live traffic or prove that the code matches its manifest. Generate the manifests from code (see [Supported today](#-supported-today)) instead of writing them by hand.
 
 ---
 
@@ -65,7 +87,7 @@ Run the check:
 npm run test:contracts
 ```
 
-Or run directly using `npx`:
+Or run the installed binary with `npx`:
 
 ```bash
 npx --no-install toolseam check --provider toolseam.provider.json --consumer toolseam.consumer.json --strict
@@ -78,6 +100,9 @@ Output:
 
 Summary: 3 tools checked, 0 diagnostics.
 ```
+
+> [!WARNING]
+> Keep `--no-install`. Without it, if `@toolseam/core` is not installed, `npx` downloads and runs the unscoped `toolseam` package from npm, which this project does not publish. For one-off runs, use the scoped `pnpm dlx` command below.
 
 ### Ad-hoc Execution
 
@@ -118,7 +143,7 @@ Toolseam decouples teams through two lightweight, version-controlled JSON manife
    - **Arguments**: Argument values flow from the provider schema to the consumer schema for both execution sides: every argument the consumer requires must be guaranteed, every enum value the provider allows must be accepted, and scalar types must be assignable. For a frontend tool (`executionSide: "frontend"`), an argument the provider declares but marks optional is a warning.
    - **Return Covariance**: Ensures the producer provides all fields expected by the UI.
 
-> 💡 **Tip:** You don't have to write these manifests by hand! Use our ready-to-use Agent Skill at [`skills/generate-contracts/SKILL.md`](skills/generate-contracts/SKILL.md) to let your AI coding assistant (Cursor, Antigravity, Copilot) extract contracts directly from your C# and TypeScript code.
+> 💡 **Tip:** Generate the manifests from code with the exporters listed in [Supported today](#-supported-today). To have an AI coding assistant extract them from C# or TypeScript code, use the agent skill at [`skills/generate-contracts/SKILL.md`](skills/generate-contracts/SKILL.md).
 
 ---
 

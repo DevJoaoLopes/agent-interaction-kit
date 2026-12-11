@@ -13,7 +13,14 @@
     "url": "https://github.com/DevJoaoLopes/agent-interaction-kit/issues"
   },
   "homepage": "https://github.com/DevJoaoLopes/agent-interaction-kit#readme",
-  "keywords": ["agent", "contract-testing", "mastra", "ag-ui", "ai-tools"],
+  "keywords": [
+    "ai-agents",
+    "tool-calling",
+    "contract-testing",
+    "consumer-driven-contracts",
+    "mastra",
+    "ag-ui"
+  ],
   "publishConfig": {
     "access": "public"
   },
