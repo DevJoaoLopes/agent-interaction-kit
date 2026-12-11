@@ -1,12 +1,12 @@
 # Repository Governance and Branch Protection Guide
 
-This document defines the repository governance architecture, branch protection rulesets, merge policies, status check integrations, and administrative recovery runbooks for `agent-interaction-kit`.
+This document defines the repository governance architecture, branch protection rulesets, merge policies, status check integrations, and administrative recovery runbooks for Toolseam.
 
 ---
 
 ## 1. Governance Architecture Overview
 
-The repository governance model is designed for open-source sustainability under a solo maintainer (`DevJoaoLopes`) with automated bot operations (`AIK Release Bot`). It establishes immutable quality gates without introducing bottlenecks that would block solo development or automated releases:
+The repository governance model is designed for open-source sustainability under a solo maintainer (`DevJoaoLopes`) with automated bot operations (`Toolseam Release Bot`). It establishes immutable quality gates without introducing bottlenecks that would block solo development or automated releases:
 
 - **Zero-Bypass Architecture**: Neither the maintainer nor automated bots have bypass permissions (`bypass_actors: []`). All changes destined for `main` must pass through the pull request workflow and satisfy all CI gates.
 - **Linear Squash History**: Merge commits and rebase merges are disabled. Every PR is merged via squash merge, converting the PR into a single atomic commit with Conventional Commits semantics on `main`.
@@ -144,7 +144,7 @@ Defined in [`.github/rulesets/release-tags.json`](../../.github/rulesets/release
 1. **Target**: Applies to all tags matching the pattern `refs/tags/v*` (e.g., `v1.0.0`, `v1.0.0-beta.1`).
 2. **`deletion`**: Prohibits deleting release tags once pushed.
 3. **`update`**: Prohibits updating, moving, or advancing existing release tags to any other commit.
-4. **No `creation` rule**: Tag creation is deliberately unconstrained by ruleset creation blockers so that the automated release workflow (`AIK Release Bot` or maintainer) can push new tags upon release PR merges.
+4. **No `creation` rule**: Tag creation is deliberately unconstrained by ruleset creation blockers so that the automated release workflow (`Toolseam Release Bot` or maintainer) can push new tags upon release PR merges.
 
 ---
 
@@ -211,7 +211,7 @@ Workflows execute on `pull_request` triggers using read-only tokens (`contents: 
   2. The branch is up-to-date with `refs/heads/main`.
   3. All review comment threads are marked resolved.
 
-### Bot Role (`AIK Release Bot`):
+### Bot Role (`Toolseam Release Bot`):
 - GitHub App created with least-privilege permissions.
 - Opens and updates release pull requests via `release-please`.
 - Pushes release tags (`v*`) upon release PR merge.

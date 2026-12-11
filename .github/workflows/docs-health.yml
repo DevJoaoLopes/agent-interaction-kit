@@ -39,13 +39,13 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Install Playwright browser dependencies
-        run: pnpm --filter @agent-interaction-kit/website exec playwright install --with-deps chromium
+        run: pnpm --filter @toolseam/website exec playwright install --with-deps chromium
 
       - name: Query live site metadata and verify documentation health
         env:
           SITE_URL: ${{ vars.SITE_URL }}
         run: |
-          TARGET_URL="${SITE_URL:-https://agent-interaction-kit.vercel.app}"
+          TARGET_URL="${SITE_URL:-https://toolseam.vercel.app}"
           TARGET_URL="${TARGET_URL%/}"
           echo "Querying live site metadata from $TARGET_URL/version.json..."
           VERSION_JSON=$(curl -fsSL "$TARGET_URL/version.json")

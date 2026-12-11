@@ -4,7 +4,7 @@
   "packages": {
     "packages/core": {
       "release-type": "node",
-      "package-name": "@agent-interaction-kit/core",
+      "package-name": "@toolseam/core",
       "include-component-in-tag": false,
       "include-v-in-tag": true,
       "versioning": "prerelease",

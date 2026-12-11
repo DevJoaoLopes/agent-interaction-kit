@@ -1,17 +1,17 @@
 export type DiagnosticCode =
-  | "AIK-CONTEXT-001"
-  | "AIK-PROTOCOL-001"
-  | "AIK-APPROVAL-001"
-  | "AIK-TOOL-001"
-  | "AIK-TOOL-002"
-  | "AIK-INPUT-001"
-  | "AIK-INPUT-002"
-  | "AIK-INPUT-003"
-  | "AIK-RESULT-001"
-  | "AIK-RESULT-002"
-  | "AIK-RESULT-003"
-  | "AIK-RESULT-004"
-  | "AIK-SCHEMA-001";
+  | "SEAM-CONTEXT-001"
+  | "SEAM-PROTOCOL-001"
+  | "SEAM-APPROVAL-001"
+  | "SEAM-TOOL-001"
+  | "SEAM-TOOL-002"
+  | "SEAM-INPUT-001"
+  | "SEAM-INPUT-002"
+  | "SEAM-INPUT-003"
+  | "SEAM-RESULT-001"
+  | "SEAM-RESULT-002"
+  | "SEAM-RESULT-003"
+  | "SEAM-RESULT-004"
+  | "SEAM-SCHEMA-001";
 
 export interface Diagnostic {
   code: DiagnosticCode;

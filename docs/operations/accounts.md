@@ -1,6 +1,6 @@
 # Accounts and bot identity inventory
 
-This document defines the registry accounts, bot identity, environments, configuration variables, and secrets required to operate and automate releases and deployments for `agent-interaction-kit`.
+This document defines the registry accounts, bot identity, environments, configuration variables, and secrets required to operate and automate releases and deployments for Toolseam.
 
 ## Zero secrets policy
 
@@ -15,14 +15,14 @@ This document defines the registry accounts, bot identity, environments, configu
 
 | Provider | Resource / Account | Target Identifier | Access Model | Purpose |
 | --- | --- | --- | --- | --- |
-| **npm** | Scope / Organization | `@agent-interaction-kit` | Maintainer account + GitHub OIDC | Publishes `@agent-interaction-kit/core`. Root and website workspaces remain private. |
+| **npm** | Scope / Organization | `@toolseam` | Maintainer account + GitHub OIDC | Publishes `@toolseam/core`. Root and website workspaces remain private. |
 | **GitHub** | Repository | `DevJoaoLopes/agent-interaction-kit` | Repository Admin (`DevJoaoLopes`) | Source repository, CI/CD runners, rulesets, and environments. |
-| **GitHub** | GitHub App (Bot) | `AIK Release Bot` | Installed on repository only | Automates `release-please` PRs, releases, changelog generation, and tag creation. |
-| **Vercel** | Project / Team | `agent-interaction-kit` | Maintainer account + Vercel Token | Hosts documentation and website (`apps/website`) with preview and production deploys. |
+| **GitHub** | GitHub App (Bot) | `Toolseam Release Bot` | Installed on repository only | Automates `release-please` PRs, releases, changelog generation, and tag creation. |
+| **Vercel** | Project / Team | `toolseam` | Maintainer account + Vercel Token | Hosts documentation and website (`apps/website`) with preview and production deploys. |
 
 ### Current account status
 
-- **npm**: Currently unauthenticated (`npm whoami` returned `ENEEDAUTH`). The scope `@agent-interaction-kit` is not yet claimed (`404 Scope not found`). The package must not be renamed silently if the scope cannot be obtained; maintainer action is required.
+- **npm**: Currently unauthenticated (`npm whoami` returned `ENEEDAUTH`). The scope `@toolseam` is not yet claimed (`404 Scope not found`). The package must not be renamed silently if the scope cannot be obtained; maintainer action is required.
 - **GitHub App**: Pending creation by maintainer under Developer settings.
 - **Vercel**: Pending project registration and hostname attribution under maintainer account.
 
@@ -47,13 +47,13 @@ NPM_TOKEN: not required for recurring publication
 
 | Name | Type | Scope | Current Status | Description & Usage |
 | --- | --- | --- | --- | --- |
-| `RELEASE_APP_ID` | Actions Variable | Repository | Pending App creation | Numeric App ID of `AIK Release Bot`. Used by Actions to generate short-lived installation tokens for `release-please`. |
-| `RELEASE_APP_PRIVATE_KEY` | Actions Secret | Repository | Pending App creation | PEM private key of `AIK Release Bot`. Stored directly in GitHub Secrets; never committed or logged. |
+| `RELEASE_APP_ID` | Actions Variable | Repository | Pending App creation | Numeric App ID of `Toolseam Release Bot`. Used by Actions to generate short-lived installation tokens for `release-please`. |
+| `RELEASE_APP_PRIVATE_KEY` | Actions Secret | Repository | Pending App creation | PEM private key of `Toolseam Release Bot`. Stored directly in GitHub Secrets; never committed or logged. |
 | `NPM_PUBLISH_ENABLED` | Actions Variable | Repository | Initialized (`false`) | Guard variable gating automated npm publishing. Initialized to `false` via `gh variable set`. Enabled after bootstrap. |
 | `VERCEL_ORG_ID` | Actions Variable | Repository | Pending Vercel project | Vercel team/account ID, found in Vercel project settings. Required by Vercel CLI deployments. |
-| `VERCEL_PROJECT_ID` | Actions Variable | Repository | Pending Vercel project | Vercel project ID for `agent-interaction-kit`. Required by Vercel CLI deployments. |
+| `VERCEL_PROJECT_ID` | Actions Variable | Repository | Pending Vercel project | Vercel project ID for `toolseam`. Required by Vercel CLI deployments. |
 | `VERCEL_TOKEN` | Actions Secret | Environment (`vercel-production`) | Pending Vercel project | Access token created in Vercel account settings with deploy scope. Isolated in `vercel-production`. |
-| `SITE_URL` | Actions Variable | Repository | Pending hostname assignment | Canonical HTTPS production origin (e.g., `https://agent-interaction-kit.vercel.app`). Set after hostname confirmation. |
+| `SITE_URL` | Actions Variable | Repository | Pending hostname assignment | Canonical HTTPS production origin (e.g., `https://toolseam.vercel.app`). Set after hostname confirmation. |
 | `NPM_TOKEN` | *None* | *None* | Not required | **Not required for recurring publication**. Recurring publishes use GitHub OIDC Trusted Publishing (`id-token: write`). |
 
 ---
@@ -78,14 +78,14 @@ NPM_TOKEN: not required for recurring publication
   - Generates initial bootstrap publication (`1.0.0-beta.1`) via authenticated maintainer session.
   - Enters credentials and secrets into GitHub settings.
   - Reviews and merges PRs (including bot release PRs); triggers production promotions.
-- **Bot Identity (`AIK Release Bot`)**:
+- **Bot Identity (`Toolseam Release Bot`)**:
   - GitHub App scoped specifically to automate releases.
   - Generates and updates Release PRs with version bumps and changelogs (`release-please`).
   - Creates Git tags (`v*`) and GitHub Releases upon merge of a release PR.
   - Operates under strict least-privilege: cannot bypass branch rules, cannot modify workflows, cannot administer repository.
 - **Automated CI/CD Workflows**:
   - Validates PRs (commitlint, build, unit tests, end-to-end tests, bundle smoke).
-  - Publishes `@agent-interaction-kit/core` to npm via OIDC Trusted Publishing upon release tag.
+  - Publishes `@toolseam/core` to npm via OIDC Trusted Publishing upon release tag.
   - Deploys website to Vercel upon release or documentation changes to `main`.
 
 ---
@@ -128,19 +128,19 @@ The repository defines two GitHub deployment environments with restricted deploy
    If not logged in, execute `npm login --registry=https://registry.npmjs.org` (or `npm adduser`).
 2. **Check scope**:
    ```bash
-   npm org ls agent-interaction-kit --json
+   npm org ls toolseam --json
    ```
-   If the scope does not exist, create the free public organization `agent-interaction-kit` at [`https://www.npmjs.com/org/create`](https://www.npmjs.com/org/create).
+   If the scope does not exist, create the free public organization `toolseam` at [`https://www.npmjs.com/org/create`](https://www.npmjs.com/org/create).
    *Note: If the scope name is unavailable, do not silently rename the package in code; coordinate scope selection with the maintainer.*
 3. **Bootstrap first release (`1.0.0-beta.1`)**:
    - npm requires that a package exists before configuring Trusted Publishers.
    - For the authoritative end-to-end bootstrap procedure using verified CI tarballs, publication guards, and reconciliation testing, follow the [Release Operations and Recovery Runbook](./releases.md#2-maintainer-bootstrap-guide-first-release-100-beta1).
-   - *Summary*: The maintainer merges the initial Release PR with `NPM_PUBLISH_ENABLED=false`, downloads the verified CI tarball (`agent-interaction-kit-core-1.0.0-beta.1.tgz`) from GitHub Release assets, verifies its SRI sha512 checksum, and publishes it via `npm publish <tarball> --access public --tag next`. Ensure accidental default `latest` dist-tag is removed if assigned by npm.
+   - *Summary*: The maintainer merges the initial Release PR with `NPM_PUBLISH_ENABLED=false`, downloads the verified CI tarball (`toolseam-core-1.0.0-beta.1.tgz`) from GitHub Release assets, verifies its SRI sha512 checksum, and publishes it via `npm publish <tarball> --access public --tag next`. Ensure accidental default `latest` dist-tag is removed if assigned by npm.
 4. **Configure npm Trusted Publisher**:
-   - Go to `https://www.npmjs.com/package/@agent-interaction-kit/core/access`.
+   - Go to `https://www.npmjs.com/package/@toolseam/core/access`.
    - Under **Trusted Publishers**, click **Add Trusted Publisher** -> **GitHub Actions**.
    - Set Owner: `DevJoaoLopes`
-   - Set Repository: `agent-interaction-kit`
+   - Set Repository: the current GitHub repository name (`agent-interaction-kit`; use the new name if the repository is renamed)
    - Set Workflow filename: `release.yml`
    - Set Environment: `npm`
 5. **Enable automated publishing**:
@@ -148,12 +148,12 @@ The repository defines two GitHub deployment environments with restricted deploy
    gh variable set NPM_PUBLISH_ENABLED --body "true" --repo DevJoaoLopes/agent-interaction-kit
    ```
 
-### Step 2: GitHub App creation (`AIK Release Bot`)
+### Step 2: GitHub App creation (`Toolseam Release Bot`)
 
 1. **Navigate to App creation**:
    Open [`https://github.com/settings/apps/new`](https://github.com/settings/apps/new).
 2. **Fill basic information**:
-   - **GitHub App name**: `AIK Release Bot` (if taken, use `aik-release-bot-oss`).
+   - **GitHub App name**: `Toolseam Release Bot` (if taken, use `toolseam-release-bot-oss`).
    - **Homepage URL**: `https://github.com/DevJoaoLopes/agent-interaction-kit`
    - **Webhook**: Uncheck **Active** (no webhook needed for release-please).
 3. **Set permissions (Least Privilege)**:
@@ -194,7 +194,7 @@ The repository defines two GitHub deployment environments with restricted deploy
    - Click **Add New...** -> **Project**.
    - Import `DevJoaoLopes/agent-interaction-kit`.
 2. **Configure project settings**:
-   - **Project Name**: `agent-interaction-kit`
+   - **Project Name**: `toolseam`
    - **Framework Preset**: `Astro`
    - **Root Directory**: `apps/website` (confirm workspace inclusion is permitted)
    - **Node.js Version**: `24.x`
@@ -202,17 +202,17 @@ The repository defines two GitHub deployment environments with restricted deploy
    - **Output Directory**: `dist`
    - **Production Branch**: `main`
 3. **Verify hostname attribution**:
-   - Confirm in Vercel dashboard / authenticated API that the target hostname `agent-interaction-kit.vercel.app` is assigned.
+   - Confirm in Vercel dashboard / authenticated API that the target hostname `toolseam.vercel.app` is assigned.
    - *Note: A 404 response on the web does not prove hostname availability. Availability must be confirmed via the authenticated Vercel dashboard.*
    - If the project name or hostname is unavailable, ask the maintainer for an alternative name before proceeding. Do not purchase custom domains.
 4. **Collect identifiers and generate token**:
    - In Project Settings -> General, record **Project ID** and **Team ID** / **Organization ID**.
-   - In Account Settings -> Tokens, generate a personal/team access token named `aik-vercel-deploy`.
+   - In Account Settings -> Tokens, generate a personal/team access token named `toolseam-vercel-deploy`.
 5. **Configure GitHub Actions variables and secret**:
    ```bash
    gh variable set VERCEL_ORG_ID --body "<VERCEL_ORG_ID>" --repo DevJoaoLopes/agent-interaction-kit
    gh variable set VERCEL_PROJECT_ID --body "<VERCEL_PROJECT_ID>" --repo DevJoaoLopes/agent-interaction-kit
-   gh variable set SITE_URL --body "https://agent-interaction-kit.vercel.app" --repo DevJoaoLopes/agent-interaction-kit
+   gh variable set SITE_URL --body "https://toolseam.vercel.app" --repo DevJoaoLopes/agent-interaction-kit
    # Note: gh secret set will prompt interactively for the secret value in the terminal to avoid leaking it in shell history:
    gh secret set VERCEL_TOKEN --env vercel-production --repo DevJoaoLopes/agent-interaction-kit
    ```

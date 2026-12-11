@@ -2,15 +2,15 @@
 
 ## Validated architecture
 
-The `agent-interaction-kit` website (`apps/website`) has been validated under a production-hardened, zero-secrets architecture:
+The Toolseam website (`apps/website`) has been validated under a production-hardened, zero-secrets architecture:
 
 - **Static Generation**: Built with Astro 7 (`astro@7.3.1`) and React 19 (`react@19.2.8`) using static output (`output: "static"`).
-- **Core Integration**: The prebuild pipeline compiles `@agent-interaction-kit/core` and validates example manifests before generating production HTML and assets in `dist`. The browser bundle contains zero Node CLI or Ajv runtime code.
-- **Verified Release Metadata**: Builds inject non-sensitive build metadata (`PUBLIC_AIK_VERSION`, `PUBLIC_AIK_RELEASE_TAG`, `PUBLIC_SITE_SHA`, `SITE_URL`). This metadata is exposed via the static `/version.json` endpoint and rendered in the site footer (`data-testid="release-version"`).
+- **Core Integration**: The prebuild pipeline compiles `@toolseam/core` and validates example manifests before generating production HTML and assets in `dist`. The browser bundle contains zero Node CLI or Ajv runtime code.
+- **Verified Release Metadata**: Builds inject non-sensitive build metadata (`PUBLIC_TOOLSEAM_VERSION`, `PUBLIC_TOOLSEAM_RELEASE_TAG`, `PUBLIC_SITE_SHA`, `SITE_URL`). This metadata is exposed via the static `/version.json` endpoint and rendered in the site footer (`data-testid="release-version"`).
 - **Zero-Secrets Posture**:
   - The Vercel project holds no npm publishing tokens, GitHub App private keys, or write tokens.
   - Pull request previews run without credentials and emit `noindex` headers and robots directives.
-  - Production deployments use a dedicated GitHub deployment environment (`vercel-production`) with strict `contents: read` permissions and concurrency locking (`aik-site-production`).
+  - Production deployments use a dedicated GitHub deployment environment (`vercel-production`) with strict `contents: read` permissions and concurrency locking (`toolseam-site-production`).
 - **Production Gating**:
   - Vercel Git auto-deployment on `main` is disabled in `apps/website/vercel.json` (`git.deploymentEnabled.main: false`).
   - Production promotions occur strictly through GitHub Actions (`deploy-website.yml`), triggered either by verified npm releases (`release.yml`) or by CI-verified website-only changes on `main` (`website-main.yml`).

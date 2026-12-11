@@ -8,7 +8,7 @@ import { runCli } from "./test-candidate.mjs";
 import { verifyPublished } from "./verify-published.mjs";
 
 const identity = { expectedVersion: "0.1.0", expectedSiteSha: "abcd1234".repeat(5) };
-const directory = mkdtempSync(path.join(os.tmpdir(), "aik-docs-inputs-"));
+const directory = mkdtempSync(path.join(os.tmpdir(), "toolseam-docs-inputs-"));
 const tarball = path.join(directory, "candidate.tgz");
 writeFileSync(tarball, "Input validation must reject this path before reading or installing it.");
 test.after(() => rmSync(directory, { recursive: true, force: true }));
@@ -25,7 +25,7 @@ for (const [field, values] of Object.entries({
     "unreleased",
     "0.1.0 ",
     "0.1.0\n",
-    "aik@0.1.0",
+    "toolseam@0.1.0",
   ],
   expectedSiteSha: [
     undefined,

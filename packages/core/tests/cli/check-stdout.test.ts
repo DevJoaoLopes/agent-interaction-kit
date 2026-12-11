@@ -5,7 +5,7 @@ import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const pkgRoot = path.resolve(import.meta.dirname, "../..");
-const bin = path.join(pkgRoot, "dist/bin/aik.js");
+const bin = path.join(pkgRoot, "dist/bin/toolseam.js");
 const missingTools = 3000;
 
 function provider(contextProfile = "default"): object {
@@ -50,7 +50,7 @@ function run(args: string[]) {
   return spawnSync(process.execPath, [bin, ...args], { encoding: "utf-8" });
 }
 
-describe("aik check (built binary)", () => {
+describe("toolseam check (built binary)", () => {
   let dir: string;
   let providerPath: string;
   let consumerPath: string;
@@ -60,7 +60,7 @@ describe("aik check (built binary)", () => {
     execFileSync("pnpm", ["exec", "tsup"], { cwd: pkgRoot, stdio: "pipe" });
     expect(fs.existsSync(bin)).toBe(true);
 
-    dir = fs.mkdtempSync(path.join(os.tmpdir(), "aik-check-stdout-"));
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), "toolseam-check-stdout-"));
     providerPath = path.join(dir, "provider.json");
     consumerPath = path.join(dir, "consumer.json");
     bigConsumerPath = path.join(dir, "consumer-big.json");
@@ -125,15 +125,15 @@ describe("aik check (built binary)", () => {
     expect(run(["--version"]).status).toBe(0);
   });
 
-  it("exits 2 with [AIK-ERROR] and no stack trace when a manifest cannot be read", () => {
+  it("exits 2 with [SEAM-ERROR] and no stack trace when a manifest cannot be read", () => {
     const result = run(["check", "-p", dir, "-c", consumerPath]);
     expect(result.status).toBe(2);
-    expect(result.stderr.startsWith("[AIK-ERROR]")).toBe(true);
+    expect(result.stderr.startsWith("[SEAM-ERROR]")).toBe(true);
     expect(result.stderr).not.toContain("node:fs");
     expect(result.stderr).not.toMatch(/\n\s+at /);
   });
 
-  it("exits 2 with [AIK-ERROR] when the report cannot be written", () => {
+  it("exits 2 with [SEAM-ERROR] when the report cannot be written", () => {
     const blocker = path.join(dir, "not-a-directory");
     fs.writeFileSync(blocker, "x");
     const result = run([
@@ -146,7 +146,7 @@ describe("aik check (built binary)", () => {
       path.join(blocker, "report.json"),
     ]);
     expect(result.status).toBe(2);
-    expect(result.stderr.startsWith("[AIK-ERROR]")).toBe(true);
+    expect(result.stderr.startsWith("[SEAM-ERROR]")).toBe(true);
     expect(result.stderr).not.toMatch(/\n\s+at /);
   });
 
@@ -189,6 +189,6 @@ describe("aik check (built binary)", () => {
       "staging",
     ]);
     expect(mismatch.status).toBe(1);
-    expect(JSON.parse(mismatch.stdout).diagnostics[0].code).toBe("AIK-CONTEXT-001");
+    expect(JSON.parse(mismatch.stdout).diagnostics[0].code).toBe("SEAM-CONTEXT-001");
   });
 });

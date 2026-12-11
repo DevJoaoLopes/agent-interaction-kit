@@ -17,7 +17,7 @@ test.after(cleanupCandidate);
 // Every integration scenario pins the independently configured test candidate.
 const verifyCandidate = (options) => verifyPublished({ ...candidateIdentity, ...options });
 const candidateVersion = candidateIdentity.expectedVersion;
-const candidatePackage = `@agent-interaction-kit/core@${candidateVersion}`;
+const candidatePackage = `@toolseam/core@${candidateVersion}`;
 
 test("verifyPublished rejects missing siteUrl", async () => {
   await assert.rejects(
@@ -34,13 +34,13 @@ test("verifyPublished rejects invalid site URL and non-http protocols", async ()
   );
 });
 
-test("verifyPublished rejects naked 'aik' package targets", async () => {
+test("verifyPublished rejects naked 'toolseam' package targets", async () => {
   await assert.rejects(
-    () => verifyCandidate({ siteUrl: "http://127.0.0.1:4322", packageTarget: "aik" }),
+    () => verifyCandidate({ siteUrl: "http://127.0.0.1:4322", packageTarget: "toolseam" }),
     /Unsupported packageTarget/,
   );
   await assert.rejects(
-    () => verifyCandidate({ siteUrl: "http://127.0.0.1:4322", packageTarget: "aik@1.0.0" }),
+    () => verifyCandidate({ siteUrl: "http://127.0.0.1:4322", packageTarget: "toolseam@1.0.0" }),
     /Unsupported packageTarget/,
   );
 });
@@ -253,7 +253,7 @@ test("real candidate snippet path mutation fails, then restoring the snippet pas
   const server = await startMockServer({
     "/docs/": (req, res) => {
       const html = sitePage("docs");
-      res.end(broken ? html.replaceAll("aik.provider.json", "missing-provider.json") : html);
+      res.end(broken ? html.replaceAll("toolseam.provider.json", "missing-provider.json") : html);
     },
   });
   try {
@@ -279,7 +279,7 @@ test("successful exit with incorrect command output is rejected", async () => {
           testTarball: getCoreTarball(),
           execFn: (cmd, args, opts) =>
             args.includes("check") && !args.includes("nonexistent-provider.json")
-              ? { status: 0, stdout: "not an AIK report", stderr: "" }
+              ? { status: 0, stdout: "not a Toolseam report", stderr: "" }
               : spawnSync(cmd, args, opts),
         }),
       /Unexpected output/,
@@ -301,7 +301,7 @@ test("success text embedded in unexpected output is rejected", async () => {
             args.includes("check")
               ? {
                   status: 0,
-                  stdout: "unexpected: AIK Check Passed: all tools compatible",
+                  stdout: "unexpected: Toolseam Check Passed: all tools compatible",
                   stderr: "",
                 }
               : spawnSync(cmd, args, opts),
@@ -324,10 +324,10 @@ test("shared smoke helper still verifies package imports and all eight release s
 
 test("shared consumer rejects unscoped registry packages and version ranges", () => {
   for (const source of [
-    "aik",
-    "aik@0.1.0",
-    "@agent-interaction-kit/core@latest",
-    "@agent-interaction-kit/core@^0.1.0",
+    "toolseam",
+    "toolseam@0.1.0",
+    "@toolseam/core@latest",
+    "@toolseam/core@^0.1.0",
   ]) {
     assert.throws(
       () => createPackageConsumer({ source, version: "0.1.0" }),
@@ -349,7 +349,7 @@ test("installed version must match pinned expectations and candidate metadata", 
         }),
       ),
     "/docs/": (req, res) =>
-      res.end(sitePage("docs").replaceAll(candidatePackage, "@agent-interaction-kit/core@9.9.9")),
+      res.end(sitePage("docs").replaceAll(candidatePackage, "@toolseam/core@9.9.9")),
   });
   try {
     await assert.rejects(
@@ -392,9 +392,9 @@ test("npm mode installs only the candidate's exact scoped version and fails on r
 });
 
 for (const replacement of [
-  "aik@0.1.0",
-  "@agent-interaction-kit/core@latest",
-  "@agent-interaction-kit/core@0.1.0; touch injected",
+  "toolseam@0.1.0",
+  "@toolseam/core@latest",
+  "@toolseam/core@0.1.0; touch injected",
 ]) {
   test(`rejects unsupported registry/install snippet: ${replacement}`, async () => {
     const server = await startMockServer({
@@ -488,11 +488,11 @@ for (const file of [
   "../provider.json",
   "/tmp/provider.json",
   "nested/provider.json",
-  "aik.provider.json;touch injected",
+  "toolseam.provider.json;touch injected",
 ]) {
   test(`rejects unsafe snippet path ${file} before executing commands`, async () => {
     const server = await startMockServer({
-      "/docs/": (req, res) => res.end(sitePage("docs").replaceAll("aik.provider.json", file)),
+      "/docs/": (req, res) => res.end(sitePage("docs").replaceAll("toolseam.provider.json", file)),
     });
     try {
       await assert.rejects(

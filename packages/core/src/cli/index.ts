@@ -1,5 +1,5 @@
 import { Command, Option } from "commander";
-import { AIK_VERSION } from "../index.js";
+import { TOOLSEAM_VERSION } from "../index.js";
 import { runCheck } from "./commands/check.js";
 import { runManifest } from "./commands/manifest.js";
 
@@ -7,16 +7,19 @@ export function createCli(): Command {
   const program = new Command();
 
   program
-    .name("aik")
-    .description("Agent Interaction Kit — CDC tool testing for AG-UI applications")
-    .version(AIK_VERSION)
+    .name("toolseam")
+    .description("Toolseam — CDC tool testing for AG-UI applications")
+    .version(TOOLSEAM_VERSION)
     .exitOverride();
 
   program
     .command("check")
     .description("Check compatibility between provider manifest and consumer expectations")
-    .requiredOption("-p, --provider <path>", "Path to provider manifest (aik.provider.json)")
-    .requiredOption("-c, --consumer <path>", "Path to consumer expectations (aik.consumer.json)")
+    .requiredOption("-p, --provider <path>", "Path to provider manifest (toolseam.provider.json)")
+    .requiredOption(
+      "-c, --consumer <path>",
+      "Path to consumer expectations (toolseam.consumer.json)",
+    )
     .option(
       "--context <profile>",
       "Context profile to evaluate (must match both manifests; defaults to their contextProfile)",
@@ -35,7 +38,9 @@ export function createCli(): Command {
 
   program
     .command("manifest")
-    .description("Generate a provider manifest (aik.provider.json) from a tool definition file")
+    .description(
+      "Generate a provider manifest (toolseam.provider.json) from a tool definition file",
+    )
     .argument("<input>", "Path to the tool definition file (JSON)")
     .requiredOption("--from <format>", "Input format: tools-json or ag-ui")
     .option("--side <side>", "Manifest to generate (only provider is supported)", "provider")

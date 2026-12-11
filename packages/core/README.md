@@ -1,4 +1,4 @@
-# @agent-interaction-kit/core
+# @toolseam/core
 
 > **Contract testing for tool calls between backend AI agents and frontend web apps.**
 > Catch agent-frontend schema drifts in CI before they break chat conversations in production.
@@ -6,14 +6,14 @@
 [![CI](https://github.com/DevJoaoLopes/agent-interaction-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/DevJoaoLopes/agent-interaction-kit/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/DevJoaoLopes/agent-interaction-kit/blob/main/LICENSE)
 
-The backend agent (Mastra, Microsoft Agent Framework, …) and the frontend (AG-UI, CopilotKit) evolve independently. When a tool's arguments or result change, the stream still answers HTTP 200 and the UI breaks silently. AIK applies consumer-driven contracts to agent tools: the backend publishes `aik.provider.json`, the frontend publishes `aik.consumer.json`, and `aik check` compares them in CI.
+The backend agent (Mastra, Microsoft Agent Framework, …) and the frontend (AG-UI, CopilotKit) evolve independently. When a tool's arguments or result change, the stream still answers HTTP 200 and the UI breaks silently. Toolseam applies consumer-driven contracts to agent tools: the backend publishes `toolseam.provider.json`, the frontend publishes `toolseam.consumer.json`, and `toolseam check` compares them in CI.
 
-This package contains the `aik` CLI and the library (parsers, compatibility engine, reporters, manifest builders, `defineToolContract`, Standard JSON Schema and AG-UI helpers). The full documentation is in the **[project README](https://github.com/DevJoaoLopes/agent-interaction-kit#readme)**.
+This package contains the `toolseam` CLI and the library (parsers, compatibility engine, reporters, manifest builders, `defineToolContract`, Standard JSON Schema and AG-UI helpers). The full documentation is in the **[project README](https://github.com/DevJoaoLopes/agent-interaction-kit#readme)**.
 
 ## Install
 
 ```bash
-npm install --save-dev --save-exact @agent-interaction-kit/core@1.0.0-beta.1
+npm install --save-dev --save-exact @toolseam/core@1.0.0-beta.1
 ```
 
 Requires Node.js 22.12 or later.
@@ -23,32 +23,32 @@ Requires Node.js 22.12 or later.
 ```json
 {
   "scripts": {
-    "test:contracts": "aik check --provider aik.provider.json --consumer aik.consumer.json --strict"
+    "test:contracts": "toolseam check --provider toolseam.provider.json --consumer toolseam.consumer.json --strict"
   }
 }
 ```
 
 ```bash
-npx --no-install aik check --provider aik.provider.json --consumer aik.consumer.json --strict
+npx --no-install toolseam check --provider toolseam.provider.json --consumer toolseam.consumer.json --strict
 ```
 
 ```text
-✔ AIK Check Passed: all tools compatible (context: "default")
+✔ Toolseam Check Passed: all tools compatible (context: "default")
 ```
 
 | Exit | Meaning |
 | :---: | :--- |
 | `0` | Compatible within the supported checks |
 | `1` | Breaking contract change |
-| `2` | Invalid input, or (with `--strict`) a schema AIK cannot compare |
+| `2` | Invalid input, or (with `--strict`) a schema Toolseam cannot compare |
 
 ## Generate the manifests
 
-- **Frontend:** `defineToolContract` (from `@agent-interaction-kit/core/builders`) declares a tool once from a Zod 4 or other Standard JSON Schema; spread `tool` into CopilotKit and put `requirement` in `aik.consumer.json`.
-- **Mastra backend:** `exportProviderManifest` from [`@agent-interaction-kit/mastra`](https://www.npmjs.com/package/@agent-interaction-kit/mastra).
-- **.NET or any other backend:** export the tools as JSON and run `aik manifest --from tools-json`; for what the frontend really sends, `aik manifest --from ag-ui`.
+- **Frontend:** `defineToolContract` (from `@toolseam/core/builders`) declares a tool once from a Zod 4 or other Standard JSON Schema; spread `tool` into CopilotKit and put `requirement` in `toolseam.consumer.json`.
+- **Mastra backend:** `exportProviderManifest` from [`@toolseam/mastra`](https://www.npmjs.com/package/@toolseam/mastra).
+- **.NET or any other backend:** export the tools as JSON and run `toolseam manifest --from tools-json`; for what the frontend really sends, `toolseam manifest --from ag-ui`.
 
-For a complete walkthrough (Mastra or .NET backend, CopilotKit frontend, `aik check` in CI), see the [end-to-end guide](https://github.com/DevJoaoLopes/agent-interaction-kit/blob/main/docs/guides/end-to-end.md).
+For a complete walkthrough (Mastra or .NET backend, CopilotKit frontend, `toolseam check` in CI), see the [end-to-end guide](https://github.com/DevJoaoLopes/agent-interaction-kit/blob/main/docs/guides/end-to-end.md).
 
 ## Reference
 

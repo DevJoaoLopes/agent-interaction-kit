@@ -122,7 +122,7 @@ describe("CLI runCheck", () => {
     expect(exitCode).toBe(0);
     expect(fs.existsSync(nestedOut)).toBe(true);
     const content = fs.readFileSync(nestedOut, "utf-8");
-    expect(content).toContain('<testsuite name="aik-contract-checks"');
+    expect(content).toContain('<testsuite name="toolseam-contract-checks"');
     fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 

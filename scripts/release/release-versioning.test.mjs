@@ -142,7 +142,7 @@ test("release-please-config.json parses cleanly and matches expected schema keys
 
   const coreConfig = config.packages["packages/core"];
   assert.equal(coreConfig["release-type"], "node");
-  assert.equal(coreConfig["package-name"], "@agent-interaction-kit/core");
+  assert.equal(coreConfig["package-name"], "@toolseam/core");
   assert.equal(coreConfig["include-component-in-tag"], false);
   assert.equal(coreConfig["include-v-in-tag"], true);
   assert.equal(coreConfig.versioning, "prerelease");
@@ -264,7 +264,7 @@ test(".release-please-manifest.json parses cleanly and aligns with package.json"
   assert.equal(manifest["packages/core"], "0.1.0");
 
   const corePkg = JSON.parse(readFileSync(path.join(root, "packages/core/package.json"), "utf8"));
-  assert.equal(corePkg.name, "@agent-interaction-kit/core");
+  assert.equal(corePkg.name, "@toolseam/core");
   assert.equal(corePkg.version, manifest["packages/core"]);
 });
 
@@ -409,7 +409,7 @@ test(".github/workflows/release.yml has pinned actions and release job outputs",
     content,
     /googleapis\/release-please-action@5c625bfb5d1ff62eadeeb3772007f7f66fdcf071/,
   );
-  assert.match(content, /group:\s*aik-release/);
+  assert.match(content, /group:\s*toolseam-release/);
   assert.match(content, /cancel-in-progress:\s*false/);
   assert.match(content, /packages\/core--release_created/);
   assert.match(content, /packages\/core--tag_name/);
@@ -471,7 +471,7 @@ test(".github/workflows/release.yml defines hardened publish job with pinned act
   // Quality gates
   assert.match(content, /pnpm check/);
   assert.match(content, /pnpm knip/);
-  assert.match(content, /pnpm --filter @agent-interaction-kit\/core typecheck/);
+  assert.match(content, /pnpm --filter @toolseam\/core typecheck/);
   assert.match(content, /pnpm test/);
   assert.match(content, /pnpm build:core/);
 

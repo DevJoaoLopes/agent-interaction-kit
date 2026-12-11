@@ -77,7 +77,7 @@ test("without JavaScript the narrative and quickstart are readable", async ({
   await expect(page.locator(".static-story .story-scene")).toHaveCount(4);
   await page.goto("/docs/");
   await expect(page.locator(".code-block").first()).toContainText(
-    /pnpm build:core|@agent-interaction-kit\/core/,
+    /pnpm build:core|@toolseam\/core/,
   );
   await expect(page.locator(".code-block").first()).toBeVisible();
   await context.close();

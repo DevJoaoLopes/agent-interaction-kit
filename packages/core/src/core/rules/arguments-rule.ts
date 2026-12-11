@@ -34,7 +34,7 @@ export function checkArguments(
 
   if (unsupportedPath) {
     diagnostics.push({
-      code: "AIK-SCHEMA-001",
+      code: "SEAM-SCHEMA-001",
       severity: "unknown",
       toolName,
       path: `/parameters${unsupportedPath}`,
@@ -67,7 +67,7 @@ export function checkArguments(
     );
     if (nested) {
       diagnostics.push({
-        code: "AIK-SCHEMA-001",
+        code: "SEAM-SCHEMA-001",
         severity: "unknown",
         toolName,
         path: `/parameters/properties/${pointerSegment(propName)}`,
@@ -86,7 +86,7 @@ export function checkArguments(
   const emitterSide = isServerExecution ? "consumer" : "provider";
   const receptorSide = isServerExecution ? "provider" : "consumer";
 
-  // 1. Mandatory Arguments (AIK-INPUT-001)
+  // 1. Mandatory Arguments (SEAM-INPUT-001)
   // Backend tools: the frontend is a reader of the tool arguments. Every
   // argument the UI reads must be required on the provider (covariance).
   // Frontend tools keep contravariance: the backend caller must declare
@@ -103,7 +103,7 @@ export function checkArguments(
           ? "but the provider declares it as optional"
           : "which the provider does not declare";
         diagnostics.push({
-          code: "AIK-INPUT-001",
+          code: "SEAM-INPUT-001",
           severity: "error",
           toolName,
           path: `/parameters/required/${reqField}`,
@@ -123,7 +123,7 @@ export function checkArguments(
       if (emitterProperties.includes(reqField)) {
         // The caller declares the argument but may omit it: a warning, not a failure.
         diagnostics.push({
-          code: "AIK-INPUT-001",
+          code: "SEAM-INPUT-001",
           severity: "warning",
           toolName,
           path: `/parameters/required/${reqField}`,
@@ -132,7 +132,7 @@ export function checkArguments(
         continue;
       }
       diagnostics.push({
-        code: "AIK-INPUT-001",
+        code: "SEAM-INPUT-001",
         severity: "error",
         toolName,
         path: `/parameters/required/${reqField}`,
@@ -141,9 +141,9 @@ export function checkArguments(
     }
   }
 
-  // 2. Enums (AIK-INPUT-002)
+  // 2. Enums (SEAM-INPUT-002)
   // The value flows from the provider schema to the consumer schema on both
-  // execution sides (as for AIK-INPUT-003), so every value the provider allows
+  // execution sides (as for SEAM-INPUT-003), so every value the provider allows
   // must be accepted by the consumer. A consumer without an enum accepts any
   // value; a provider without an enum or const can send any value.
   const consumerEnumProps = (consumerExpectedParams.properties || {}) as Record<
@@ -167,7 +167,7 @@ export function checkArguments(
     const path = `/parameters/properties/${pointerSegment(propName)}/enum`;
     if (!providerValues) {
       diagnostics.push({
-        code: "AIK-INPUT-002",
+        code: "SEAM-INPUT-002",
         severity: "error",
         toolName,
         path,
@@ -179,7 +179,7 @@ export function checkArguments(
     const unaccepted = valuesNotAccepted(providerValues, consumerProp.enum);
     if (unaccepted.length > 0) {
       diagnostics.push({
-        code: "AIK-INPUT-002",
+        code: "SEAM-INPUT-002",
         severity: "error",
         toolName,
         path,
@@ -190,7 +190,7 @@ export function checkArguments(
     }
   }
 
-  // 3. Scalar types (AIK-INPUT-003)
+  // 3. Scalar types (SEAM-INPUT-003)
   // Backend tools: the UI reads arguments (covariance). Frontend tools: the
   // backend emits and the frontend receives (contravariance). In both cases
   // the value flows from the provider schema to the consumer schema, so
@@ -210,7 +210,7 @@ export function checkArguments(
     }
     if (scalarsIncompatible(readerProp.type, producerProp.type)) {
       diagnostics.push({
-        code: "AIK-INPUT-003",
+        code: "SEAM-INPUT-003",
         severity: "error",
         toolName,
         path: `/parameters/properties/${pointerSegment(propName)}/type`,

@@ -14,7 +14,7 @@ export function checkToolPresence(
       return { diagnostics };
     }
     diagnostics.push({
-      code: "AIK-TOOL-001",
+      code: "SEAM-TOOL-001",
       severity: "error",
       toolName: req.toolName,
       message: `Required tool "${req.toolName}" is not provided by the backend manifest.`,
@@ -24,7 +24,7 @@ export function checkToolPresence(
 
   if (found.executionSide !== req.executionSide) {
     diagnostics.push({
-      code: "AIK-TOOL-002",
+      code: "SEAM-TOOL-002",
       severity: "error",
       toolName: req.toolName,
       message: `Tool "${req.toolName}" execution side mismatch: consumer expected "${req.executionSide}", provider declared "${found.executionSide}".`,
@@ -37,7 +37,7 @@ export function checkToolPresence(
     const actual = found.requiresApproval ?? false;
     if (actual !== req.expectedRequiresApproval) {
       diagnostics.push({
-        code: "AIK-APPROVAL-001",
+        code: "SEAM-APPROVAL-001",
         severity: "error",
         toolName: req.toolName,
         path: "/requiresApproval",

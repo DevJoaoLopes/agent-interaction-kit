@@ -13,7 +13,7 @@ const scriptPath = path.resolve(path.dirname(__filename), "verify-release.mjs");
 function setupTestRepo(options = {}) {
   const {
     version = "1.0.0-beta.1",
-    packageName = "@agent-interaction-kit/core",
+    packageName = "@toolseam/core",
     isPrivate = undefined,
     branchName = "main",
     mastraVersion = version,
@@ -40,7 +40,7 @@ function setupTestRepo(options = {}) {
     mkdirSync(path.join(tmpDir, "packages/mastra"), { recursive: true });
     writeFileSync(
       path.join(tmpDir, "packages/mastra/package.json"),
-      JSON.stringify({ name: "@agent-interaction-kit/mastra", version: mastraVersion }, null, 2),
+      JSON.stringify({ name: "@toolseam/mastra", version: mastraVersion }, null, 2),
     );
   }
 
@@ -215,10 +215,10 @@ test("verifyRelease fails in non-git directory or when tag is missing/invalid", 
   }
 });
 
-test("verifyRelease fails when package name is not @agent-interaction-kit/core", () => {
+test("verifyRelease fails when package name is not @toolseam/core", () => {
   const { tmpDir, git, commitSha } = setupTestRepo({
     version: "1.0.0-beta.1",
-    packageName: "@agent-interaction-kit/wrong-name",
+    packageName: "@toolseam/wrong-name",
   });
   try {
     git("tag", "v1.0.0-beta.1", commitSha);
@@ -231,7 +231,7 @@ test("verifyRelease fails when package name is not @agent-interaction-kit/core",
         });
       },
       {
-        message: /Expected package name @agent-interaction-kit\/core/,
+        message: /Expected package name @toolseam\/core/,
       },
     );
   } finally {

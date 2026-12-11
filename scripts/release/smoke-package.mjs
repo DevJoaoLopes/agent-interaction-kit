@@ -16,10 +16,10 @@ export function createPackageConsumer({ source, version, execFn = spawnSync }) {
     (path.isAbsolute(packageSource) &&
       packageSource.endsWith(".tgz") &&
       existsSync(packageSource)) ||
-      packageSource === `@agent-interaction-kit/core@${version}`,
+      packageSource === `@toolseam/core@${version}`,
     "Package source must be a local tarball or the exact scoped npm version",
   );
-  const cwd = mkdtempSync(path.join(os.tmpdir(), "aik-consumer-"));
+  const cwd = mkdtempSync(path.join(os.tmpdir(), "toolseam-consumer-"));
   const cleanup = () => rmSync(cwd, { recursive: true, force: true });
   const run = (cmd, args) =>
     execFn(cmd, args, {
@@ -33,10 +33,10 @@ export function createPackageConsumer({ source, version, execFn = spawnSync }) {
     writeFileSync(
       path.join(cwd, "package.json"),
       JSON.stringify({
-        name: "aik-release-smoke",
+        name: "toolseam-release-smoke",
         private: true,
         type: "module",
-        scripts: { "test:contracts": "aik check" },
+        scripts: { "test:contracts": "toolseam check" },
       }),
     );
     const install = run("npm", [
@@ -50,11 +50,11 @@ export function createPackageConsumer({ source, version, execFn = spawnSync }) {
     ]);
     assert.equal(install.status, 0, install.stderr);
     const installed = JSON.parse(
-      readFileSync(path.join(cwd, "node_modules/@agent-interaction-kit/core/package.json"), "utf8"),
+      readFileSync(path.join(cwd, "node_modules/@toolseam/core/package.json"), "utf8"),
     );
-    assert.equal(installed.name, "@agent-interaction-kit/core", "Installed package name mismatch");
+    assert.equal(installed.name, "@toolseam/core", "Installed package name mismatch");
     assert.equal(installed.version, version, "Installed version does not match candidate version");
-    const bin = path.resolve(cwd, "node_modules/@agent-interaction-kit/core", installed.bin.aik);
+    const bin = path.resolve(cwd, "node_modules/@toolseam/core", installed.bin.toolseam);
     const cli = (args) => run(process.execPath, [bin, ...args]);
     const reportedVersion = cli(["--version"]);
     assert.equal(reportedVersion.status, 0, reportedVersion.stderr);
@@ -74,7 +74,7 @@ export function smokePackage(source, expectedVersion) {
       "-e",
       `
     for (const suffix of ["", "/contracts", "/core", "/reporters"]) {
-      await import("@agent-interaction-kit/core" + suffix);
+      await import("@toolseam/core" + suffix);
     }
   `,
     ]);

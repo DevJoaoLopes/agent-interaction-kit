@@ -58,7 +58,7 @@ test("deploy-website.yml: enforces security boundaries, permissions, and concurr
 
   // Concurrency group and settings
   assert.deepEqual(doc.concurrency, {
-    group: "aik-site-production",
+    group: "toolseam-site-production",
     "cancel-in-progress": false,
   });
 
@@ -113,8 +113,8 @@ test("deploy-website.yml: verifies ancestry, inputs, quality gates, candidate de
 
   // Vercel CLI workflow
   assert.match(raw, /pnpm exec vercel pull --yes --environment=production/);
-  assert.match(raw, /PUBLIC_AIK_VERSION/);
-  assert.match(raw, /PUBLIC_AIK_RELEASE_TAG/);
+  assert.match(raw, /PUBLIC_TOOLSEAM_VERSION/);
+  assert.match(raw, /PUBLIC_TOOLSEAM_RELEASE_TAG/);
   assert.match(raw, /PUBLIC_SITE_SHA/);
   assert.match(raw, /SITE_URL/);
   assert.match(raw, /VERCEL_ENV: production/);

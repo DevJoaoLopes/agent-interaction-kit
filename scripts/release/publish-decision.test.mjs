@@ -61,7 +61,7 @@ test("computeSriHash computes valid sha512 integrity string", () => {
 test("parseNpmViewOutput cleanly differentiates 404 (absent) from errors and successes", () => {
   // 1. Success case
   const mockPkg = {
-    name: "@agent-interaction-kit/core",
+    name: "@toolseam/core",
     version: "1.0.0-beta.1",
     dist: { integrity: "sha512-validIntegrity==" },
   };
@@ -77,7 +77,7 @@ test("parseNpmViewOutput cleanly differentiates 404 (absent) from errors and suc
     status: 1,
     stdout: "",
     stderr:
-      "npm error code E404\nnpm error 404 Not Found - GET https://registry.npmjs.org/@agent-interaction-kit%2fcore",
+      "npm error code E404\nnpm error 404 Not Found - GET https://registry.npmjs.org/@toolseam%2fcore",
   });
   assert.equal(notFoundOutput.found, false);
   assert.equal(notFoundOutput.notFound, true);
@@ -89,7 +89,7 @@ test("parseNpmViewOutput cleanly differentiates 404 (absent) from errors and suc
         status: 1,
         stdout: "",
         stderr:
-          "npm error code E403\nnpm error 403 Forbidden - PUT https://registry.npmjs.org/@agent-interaction-kit%2fcore",
+          "npm error code E403\nnpm error 403 Forbidden - PUT https://registry.npmjs.org/@toolseam%2fcore",
       });
     },
     (err) => {
@@ -120,7 +120,7 @@ test("parseNpmViewOutput cleanly differentiates 404 (absent) from errors and suc
 test("evaluatePublishDecision: Bootstrap pending when NPM_PUBLISH_ENABLED is not 'true'", () => {
   const decision = evaluatePublishDecision({
     npmPublishEnabled: "false",
-    packageName: "@agent-interaction-kit/core",
+    packageName: "@toolseam/core",
     version: "1.0.0-beta.1",
     channel: "next",
     tarballPath: "packages/core/dist.tgz",
@@ -136,10 +136,10 @@ test("evaluatePublishDecision: Bootstrap pending when NPM_PUBLISH_ENABLED is not
 test("evaluatePublishDecision: Absent version routes to publish branch with OIDC command", () => {
   const decision = evaluatePublishDecision({
     npmPublishEnabled: true,
-    packageName: "@agent-interaction-kit/core",
+    packageName: "@toolseam/core",
     version: "1.0.0-beta.1",
     channel: "next",
-    tarballPath: "dist-package/agent-interaction-kit-core-1.0.0-beta.1.tgz",
+    tarballPath: "dist-package/toolseam-core-1.0.0-beta.1.tgz",
     tarballIntegrity: "sha512-expectedTarballHash==",
     registryState: { found: false },
   });
@@ -149,7 +149,7 @@ test("evaluatePublishDecision: Absent version routes to publish branch with OIDC
   assert.equal(decision.version, "1.0.0-beta.1");
   assert.equal(
     decision.command,
-    'npm publish "dist-package/agent-interaction-kit-core-1.0.0-beta.1.tgz" --access public --tag "next"',
+    'npm publish "dist-package/toolseam-core-1.0.0-beta.1.tgz" --access public --tag "next"',
   );
 });
 
@@ -157,15 +157,15 @@ test("evaluatePublishDecision: Existing version with matching integrity routes t
   const localIntegrity = "sha512-matchingIntegrityHash==";
   const decision = evaluatePublishDecision({
     npmPublishEnabled: true,
-    packageName: "@agent-interaction-kit/core",
+    packageName: "@toolseam/core",
     version: "1.0.0-beta.1",
     channel: "next",
-    tarballPath: "dist-package/agent-interaction-kit-core-1.0.0-beta.1.tgz",
+    tarballPath: "dist-package/toolseam-core-1.0.0-beta.1.tgz",
     tarballIntegrity: localIntegrity,
     registryState: {
       found: true,
       data: {
-        name: "@agent-interaction-kit/core",
+        name: "@toolseam/core",
         version: "1.0.0-beta.1",
         dist: { integrity: localIntegrity },
       },
@@ -185,15 +185,15 @@ test("evaluatePublishDecision: Existing version with divergent integrity throws 
     () => {
       evaluatePublishDecision({
         npmPublishEnabled: true,
-        packageName: "@agent-interaction-kit/core",
+        packageName: "@toolseam/core",
         version: "1.0.0-beta.1",
         channel: "next",
-        tarballPath: "dist-package/agent-interaction-kit-core-1.0.0-beta.1.tgz",
+        tarballPath: "dist-package/toolseam-core-1.0.0-beta.1.tgz",
         tarballIntegrity: "sha512-localBuildIntegrity==",
         registryState: {
           found: true,
           data: {
-            name: "@agent-interaction-kit/core",
+            name: "@toolseam/core",
             version: "1.0.0-beta.1",
             dist: { integrity: "sha512-divergentRegistryIntegrity==" },
           },
@@ -202,7 +202,7 @@ test("evaluatePublishDecision: Existing version with divergent integrity throws 
     },
     {
       message:
-        /Integrity mismatch for @agent-interaction-kit\/core@1\.0\.0-beta\.1: registry integrity .* does not match local tarball integrity/,
+        /Integrity mismatch for @toolseam\/core@1\.0\.0-beta\.1: registry integrity .* does not match local tarball integrity/,
     },
   );
 });
@@ -211,15 +211,15 @@ test("evaluatePublishDecision: Retry with older version verifies without retaggi
   const localIntegrity = "sha512-matchingOlderIntegrity==";
   const decision = evaluatePublishDecision({
     npmPublishEnabled: true,
-    packageName: "@agent-interaction-kit/core",
+    packageName: "@toolseam/core",
     version: "1.0.0-beta.1",
     channel: "next",
-    tarballPath: "dist-package/agent-interaction-kit-core-1.0.0-beta.1.tgz",
+    tarballPath: "dist-package/toolseam-core-1.0.0-beta.1.tgz",
     tarballIntegrity: localIntegrity,
     registryState: {
       found: true,
       data: {
-        name: "@agent-interaction-kit/core",
+        name: "@toolseam/core",
         version: "1.0.0-beta.1",
         dist: { integrity: localIntegrity },
       },
