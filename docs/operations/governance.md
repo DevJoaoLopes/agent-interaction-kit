@@ -29,9 +29,9 @@ Repository protection is configured via GitHub Repository Rulesets.
 
 ### Ruleset Links
 
-- **Rulesets Dashboard**: [`https://github.com/DevJoaoLopes/agent-interaction-kit/settings/rules`](https://github.com/DevJoaoLopes/agent-interaction-kit/settings/rules)
-- **`main-protection` Ruleset**: [`https://github.com/DevJoaoLopes/agent-interaction-kit/rules/23119836`](https://github.com/DevJoaoLopes/agent-interaction-kit/rules/23119836)
-- **`release-tags-protection` Ruleset**: [`https://github.com/DevJoaoLopes/agent-interaction-kit/rules/23119843`](https://github.com/DevJoaoLopes/agent-interaction-kit/rules/23119843)
+- **Rulesets Dashboard**: [`https://github.com/DevJoaoLopes/toolseam/settings/rules`](https://github.com/DevJoaoLopes/toolseam/settings/rules)
+- **`main-protection` Ruleset**: [`https://github.com/DevJoaoLopes/toolseam/rules/23119836`](https://github.com/DevJoaoLopes/toolseam/rules/23119836)
+- **`release-tags-protection` Ruleset**: [`https://github.com/DevJoaoLopes/toolseam/rules/23119843`](https://github.com/DevJoaoLopes/toolseam/rules/23119843)
 
 ---
 
@@ -153,7 +153,7 @@ Defined in [`.github/rulesets/release-tags.json`](../../.github/rulesets/release
 The repository configuration enforces squash merging exclusively, synchronizing PR metadata with Conventional Commits requirements.
 
 ```bash
-gh api repos/DevJoaoLopes/agent-interaction-kit \
+gh api repos/DevJoaoLopes/toolseam \
   --jq '{allow_merge_commit, allow_rebase_merge, allow_squash_merge, squash_merge_commit_title, squash_merge_commit_message, allow_auto_merge, delete_branch_on_merge}'
 ```
 
@@ -233,7 +233,7 @@ Security features are enabled and audited via GitHub API:
 | **Secret Scanning & Push Protection** | `enabled` | `GET repos/.../security_and_analysis` | Blocks commits containing known secret token formats. |
 
 Security advisories can be filed privately at:
-[`https://github.com/DevJoaoLopes/agent-interaction-kit/security/advisories/new`](https://github.com/DevJoaoLopes/agent-interaction-kit/security/advisories/new).
+[`https://github.com/DevJoaoLopes/toolseam/security/advisories/new`](https://github.com/DevJoaoLopes/toolseam/security/advisories/new).
 
 ---
 
@@ -257,7 +257,7 @@ Edit `.github/rulesets/main.json` in your local workspace or branch to reflect t
 Apply the updated JSON directly to ruleset ID `23119836`:
 
 ```bash
-gh api --method PUT repos/DevJoaoLopes/agent-interaction-kit/rulesets/23119836 \
+gh api --method PUT repos/DevJoaoLopes/toolseam/rulesets/23119836 \
   --input .github/rulesets/main.json
 ```
 
@@ -265,7 +265,7 @@ gh api --method PUT repos/DevJoaoLopes/agent-interaction-kit/rulesets/23119836 \
 Confirm the update applied successfully:
 
 ```bash
-gh api repos/DevJoaoLopes/agent-interaction-kit/rulesets/23119836 \
+gh api repos/DevJoaoLopes/toolseam/rulesets/23119836 \
   --jq '.rules[] | select(.type == "required_status_checks")'
 ```
 
@@ -286,25 +286,25 @@ If GitHub Actions experiences an outage and an urgent security patch must be mer
    ```bash
    # Temporarily grant bypass permissions to Repository Admin (actor_id 5)
    jq '.bypass_actors = [{"actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always"}]' .github/rulesets/main.json | \
-     gh api --method PUT repos/DevJoaoLopes/agent-interaction-kit/rulesets/23119836 --input -
+     gh api --method PUT repos/DevJoaoLopes/toolseam/rulesets/23119836 --input -
    ```
 
    Confirm temporary bypass is active:
    ```bash
-   gh api repos/DevJoaoLopes/agent-interaction-kit/rulesets/23119836 --jq '.bypass_actors'
+   gh api repos/DevJoaoLopes/toolseam/rulesets/23119836 --jq '.bypass_actors'
    # Expected output: [{"actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always"}]
    ```
 
 3. **Immediate Restoration**:
    Re-apply `.github/rulesets/main.json` containing `"bypass_actors": []` as soon as the emergency merge is complete:
    ```bash
-   gh api --method PUT repos/DevJoaoLopes/agent-interaction-kit/rulesets/23119836 \
+   gh api --method PUT repos/DevJoaoLopes/toolseam/rulesets/23119836 \
      --input .github/rulesets/main.json
    ```
 
 4. **Verify Bypass Removal**:
    ```bash
-   gh api repos/DevJoaoLopes/agent-interaction-kit/rulesets/23119836 --jq '.bypass_actors'
+   gh api repos/DevJoaoLopes/toolseam/rulesets/23119836 --jq '.bypass_actors'
    # Must output: []
    ```
 
@@ -316,21 +316,21 @@ Maintainers can periodically verify the active governance rules using the follow
 
 ```bash
 # 1. List all active rulesets
-gh api repos/DevJoaoLopes/agent-interaction-kit/rulesets
+gh api repos/DevJoaoLopes/toolseam/rulesets
 
 # 2. Inspect main protection rules
-gh api repos/DevJoaoLopes/agent-interaction-kit/rulesets/23119836
+gh api repos/DevJoaoLopes/toolseam/rulesets/23119836
 
 # 3. Inspect release tag rules
-gh api repos/DevJoaoLopes/agent-interaction-kit/rulesets/23119843
+gh api repos/DevJoaoLopes/toolseam/rulesets/23119843
 
 # 4. Check repository merge settings
-gh api repos/DevJoaoLopes/agent-interaction-kit \
+gh api repos/DevJoaoLopes/toolseam \
   --jq '{allow_squash_merge, allow_merge_commit, allow_rebase_merge, squash_merge_commit_title, squash_merge_commit_message, delete_branch_on_merge}'
 
 # 5. Check vulnerability reporting and Dependabot
-gh api repos/DevJoaoLopes/agent-interaction-kit/private-vulnerability-reporting
-gh api repos/DevJoaoLopes/agent-interaction-kit/automated-security-fixes
+gh api repos/DevJoaoLopes/toolseam/private-vulnerability-reporting
+gh api repos/DevJoaoLopes/toolseam/automated-security-fixes
 ```
 
 ---
@@ -393,5 +393,5 @@ To verify that the branch protection ruleset and required checks operate as desi
 
 | PR Identifier | Branch | Title | Status | Monitored Checks | Observed Ruleset Behavior |
 | --- | --- | --- | --- | --- | --- |
-| **PR A** | `feat/oss-governance` | `docs(governance): setup oss governance, branch protection, and ci gates` | [PR #21](https://github.com/DevJoaoLopes/agent-interaction-kit/pull/21) (CLEAN, Verified) | `CI required` (#15368), `PR title` (#15368) | Verified: merge blocked on invalid title and pending checks; unblocked to CLEAN once green; solo maintainer self-merge permitted. |
+| **PR A** | `feat/oss-governance` | `docs(governance): setup oss governance, branch protection, and ci gates` | [PR #21](https://github.com/DevJoaoLopes/toolseam/pull/21) (CLEAN, Verified) | `CI required` (#15368), `PR title` (#15368) | Verified: merge blocked on invalid title and pending checks; unblocked to CLEAN once green; solo maintainer self-merge permitted. |
 

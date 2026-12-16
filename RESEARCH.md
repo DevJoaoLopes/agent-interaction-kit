@@ -5,7 +5,7 @@
 > Contratos determinísticos de interação para frontends com agentes. AG-UI primeiro.
 
 Status: proposta de produto fundamentada em pesquisa; ainda não é uma especificação de implementação fechada para lançamento.
-Data da pesquisa: 06/09/2026. Idioma deste documento de planejamento: português brasileiro. Pasta do repositório: `agent-interaction-kit`.
+Data da pesquisa: 06/09/2026. Idioma deste documento de planejamento: português brasileiro. Pasta do repositório: `toolseam`.
 
 **Política de idioma:** este plano de trabalho pode ser escrito em pt-BR. O projeto voltado à comunidade global deve usar inglês no código, nos identificadores, nas APIs, nas mensagens da ferramenta, nos exemplos públicos e na documentação pública. O nome **Agent Interaction Kit** permanece em inglês.
 

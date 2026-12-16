@@ -25,12 +25,12 @@
 - [ ] Consultar estado remoto com:
 
 ```bash
-gh repo view DevJoaoLopes/agent-interaction-kit --json nameWithOwner,isPrivate,defaultBranchRef
-gh api repos/DevJoaoLopes/agent-interaction-kit/rulesets
-gh api repos/DevJoaoLopes/agent-interaction-kit/actions/permissions/workflow
-gh api repos/DevJoaoLopes/agent-interaction-kit/environments
-gh secret list --repo DevJoaoLopes/agent-interaction-kit
-gh variable list --repo DevJoaoLopes/agent-interaction-kit
+gh repo view DevJoaoLopes/toolseam --json nameWithOwner,isPrivate,defaultBranchRef
+gh api repos/DevJoaoLopes/toolseam/rulesets
+gh api repos/DevJoaoLopes/toolseam/actions/permissions/workflow
+gh api repos/DevJoaoLopes/toolseam/environments
+gh secret list --repo DevJoaoLopes/toolseam
+gh variable list --repo DevJoaoLopes/toolseam
 ```
 
 Esperado: identificar configuração real, não assumir que o baseline sem proteção/secrets continua válido. Se já houver ruleset, planejar PATCH pelo ID em vez de criar duplicata.
@@ -46,7 +46,7 @@ pnpm knip
 pnpm typecheck
 pnpm test
 pnpm build
-pnpm --filter @agent-interaction-kit/website exec playwright install chromium
+pnpm --filter @toolseam/website exec playwright install chromium
 pnpm test:web
 ```
 
@@ -54,8 +54,8 @@ Esperado: comandos passam ou falhas preexistentes são identificadas antes de at
 
 ## Task 2: Contas e identidade do bot
 
-- [ ] Com a sessão npm do mantenedor, executar `npm whoami --registry=https://registry.npmjs.org` e `npm org ls agent-interaction-kit --json`. Se não houver login/permissão, o mantenedor autentica/cria a organização pública gratuita ou concede acesso ao escopo. Não renomear o pacote silenciosamente se o escopo não puder ser obtido.
-- [ ] Criar GitHub App em Settings → Developer settings → GitHub Apps, sem webhook para este uso. Nome preferido `AIK Release Bot` (nome de App sujeito a disponibilidade). Instalar somente em `DevJoaoLopes/agent-interaction-kit`.
+- [ ] Com a sessão npm do mantenedor, executar `npm whoami --registry=https://registry.npmjs.org` e `npm org ls toolseam --json`. Se não houver login/permissão, o mantenedor autentica/cria a organização pública gratuita ou concede acesso ao escopo. Não renomear o pacote silenciosamente se o escopo não puder ser obtido.
+- [ ] Criar GitHub App em Settings → Developer settings → GitHub Apps, sem webhook para este uso. Nome preferido `AIK Release Bot` (nome de App sujeito a disponibilidade). Instalar somente em `DevJoaoLopes/toolseam`.
 - [ ] Conceder permissions da App: `Contents: Read and write`, `Pull requests: Read and write`, `Issues: Read and write`; metadata read implícita. Não conceder administration, secrets, workflows write ou aprovação/bypass de main.
 - [ ] Guardar App ID como variável `RELEASE_APP_ID`; guardar a chave PEM como secret `RELEASE_APP_PRIVATE_KEY` diretamente no GitHub. Não enviar a chave no chat, não versioná-la e não incluí-la em artefatos.
 - [ ] Registrar em `docs/operations/accounts.md` apenas nomes dos recursos, responsáveis e links de settings. Incluir:
@@ -72,7 +72,7 @@ NPM_TOKEN: not required for recurring publication
 ```
 
 - [ ] Criar environments `npm` e `vercel-production`, sem segundo aprovador obrigatório. Restringir os workflows de produção à main; jobs manuais devem ser disparados na main e validar tags por código. O environment `npm` fará parte da identidade do trusted publisher.
-- [ ] No cadastro Vercel, tentar criar projeto `agent-interaction-kit` e atribuir o hostname exato. Confirmar via dashboard/API autenticada, não por DNS/404. Se recusado, solicitar ao mantenedor outro nome antes de prosseguir. Documentar resultado; não comprar domínio.
+- [ ] No cadastro Vercel, tentar criar projeto `toolseam` e atribuir o hostname exato. Confirmar via dashboard/API autenticada, não por DNS/404. Se recusado, solicitar ao mantenedor outro nome antes de prosseguir. Documentar resultado; não comprar domínio.
 
 ## Task 3: Checks exigíveis sem travar o mantenedor
 
@@ -151,7 +151,7 @@ docs(website): clarify setup instructions
 
 Explicar que website-only não publica npm; alterações em deps/lockfile que alteram o pacote precisam ser consideradas na release. A branch do bot não deve receber alterações de produto manuais. O mantenedor revisa bump/changelog e mescla quando desejar.
 
-- [ ] Criar `SECURITY.md` com conteúdo operacional: reportar via `https://github.com/DevJoaoLopes/agent-interaction-kit/security/advisories/new`, não abrir vulnerabilidade com detalhes em issue pública; beta é experimental; após 1.0, priorizar a última estável; suporte best effort, sem SLA. Habilitar e verificar private vulnerability reporting antes de publicar esse link como canal funcional.
+- [ ] Criar `SECURITY.md` com conteúdo operacional: reportar via `https://github.com/DevJoaoLopes/toolseam/security/advisories/new`, não abrir vulnerabilidade com detalhes em issue pública; beta é experimental; após 1.0, priorizar a última estável; suporte best effort, sem SLA. Habilitar e verificar private vulnerability reporting antes de publicar esse link como canal funcional.
 - [ ] Criar `CODE_OF_CONDUCT.md`: comunicação respeitosa, proibição de assédio/divulgação de dados, aplicação proporcional pelo mantenedor. Usar contato privado fornecido pelo mantenedor em uma etapa de configuração; se não existir contato privado disponível, manter este documento fora do PR até obter um canal real, registrando o bloqueio. Não reutilizar o canal de vulnerabilidade como canal genérico de moderação sem consentimento.
 - [ ] Criar template PR com estes itens:
 
@@ -205,13 +205,13 @@ Explicar que website-only não publica npm; alterações em deps/lockfile que al
 - [ ] Configurar merge methods:
 
 ```bash
-gh api --method PATCH repos/DevJoaoLopes/agent-interaction-kit \
+gh api --method PATCH repos/DevJoaoLopes/toolseam \
   -F allow_merge_commit=false -F allow_rebase_merge=false -F allow_squash_merge=true \
   -f squash_merge_commit_title=PR_TITLE -f squash_merge_commit_message=PR_BODY \
   -F allow_auto_merge=false -F delete_branch_on_merge=true
 ```
 
-- [ ] Aplicar ruleset via `gh api --method POST repos/DevJoaoLopes/agent-interaction-kit/rulesets --input .github/rulesets/main.json`, ou PUT no ID existente após revisar diferenças. Ler a configuração de volta.
+- [ ] Aplicar ruleset via `gh api --method POST repos/DevJoaoLopes/toolseam/rulesets --input .github/rulesets/main.json`, ou PUT no ID existente após revisar diferenças. Ler a configuração de volta.
 - [ ] Criar `release-tags.json` com target `tag`, condição `refs/tags/v*` e regras `update`, `deletion`, sem regra de `creation`. Assim o bot pode criar tags, mas elas não são movidas/apagadas normalmente. Aplicar e verificar sem realizar force push ou exclusão experimental.
 - [ ] Habilitar Dependabot security updates e private vulnerability reporting pelas APIs/settings e ler de volta. Continuar sem auto-merge. Não exigir um job de preview externo como bloqueador se ele depende de aprovação de fork.
 - [ ] Verificar PR real com check pendente: merge não habilitado; check verde permite ao mantenedor mesclar sem outra pessoa. Não testar proteção tentando sobrescrever a main.

@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/DevJoaoLopes/agent-interaction-kit/actions/workflows/ci.yml"><img src="https://github.com/DevJoaoLopes/agent-interaction-kit/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI Matrix: Node 22, 24"></a>
+  <a href="https://github.com/DevJoaoLopes/toolseam/actions/workflows/ci.yml"><img src="https://github.com/DevJoaoLopes/toolseam/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI Matrix: Node 22, 24"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a>
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5.7-3178C6.svg?logo=typescript&logoColor=white" alt="TypeScript 5.7"></a>
 </p>
@@ -64,8 +64,8 @@ For field mappings, failure behavior, and conformance checks when writing an exp
 > `@toolseam/core` is not on npm yet. The commands in this Quickstart are for the first release. Until then, build the package from this repository and install the tarball:
 >
 > ```bash
-> git clone https://github.com/DevJoaoLopes/agent-interaction-kit.git
-> cd agent-interaction-kit
+> git clone https://github.com/DevJoaoLopes/toolseam.git
+> cd toolseam
 > pnpm install --frozen-lockfile
 > pnpm build:core
 > npm pack --pack-destination .. ./packages/core
@@ -123,7 +123,7 @@ pnpm dlx @toolseam/core@1.0.0-beta.1 check \
   --provider toolseam.provider.json --consumer toolseam.consumer.json --strict
 ```
 
-For a complete walkthrough (Mastra or .NET backend, CopilotKit frontend, `toolseam check` in CI), see the [end-to-end guide](https://github.com/DevJoaoLopes/agent-interaction-kit/blob/main/docs/guides/end-to-end.md).
+For a complete walkthrough (Mastra or .NET backend, CopilotKit frontend, `toolseam check` in CI), see the [end-to-end guide](https://github.com/DevJoaoLopes/toolseam/blob/main/docs/guides/end-to-end.md).
 
 ---
 
@@ -334,7 +334,7 @@ AG-UI tools are supplied by the client, so `executionSide` defaults to `"fronten
 
 ### Microsoft Agent Framework (.NET)
 
-A C# exporter turns the `AIFunctionDeclaration` tools of an MAF agent (name, description, argument and return JSON Schema) into the tools-json format that `toolseam manifest --from tools-json` reads. See [`examples/maf-dotnet`](https://github.com/DevJoaoLopes/agent-interaction-kit/tree/main/examples/maf-dotnet).
+A C# exporter turns the `AIFunctionDeclaration` tools of an MAF agent (name, description, argument and return JSON Schema) into the tools-json format that `toolseam manifest --from tools-json` reads. See [`examples/maf-dotnet`](https://github.com/DevJoaoLopes/toolseam/tree/main/examples/maf-dotnet).
 
 ### Frontend tool contracts
 
@@ -414,8 +414,8 @@ A consumer requirement can also set `fallbackPolicy` (`"fail-fast"`, the default
 For developing Toolseam itself, this repository uses pnpm workspaces (Node >= 22.12, pnpm >= 10.26.1):
 
 ```bash
-git clone https://github.com/DevJoaoLopes/agent-interaction-kit.git
-cd agent-interaction-kit
+git clone https://github.com/DevJoaoLopes/toolseam.git
+cd toolseam
 pnpm install --frozen-lockfile
 pnpm build:core
 pnpm test

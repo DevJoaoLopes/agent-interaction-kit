@@ -12,7 +12,7 @@ test("the core README is a summary that links to the root README", () => {
   assert.ok(lines < 120, `packages/core/README.md has ${lines} lines`);
   assert.match(
     core,
-    /https:\/\/github\.com\/DevJoaoLopes\/agent-interaction-kit#readme/,
+    /https:\/\/github\.com\/DevJoaoLopes\/toolseam#readme/,
     "links to the root README",
   );
   assert.match(core, /npx --no-install toolseam check/);

@@ -57,7 +57,7 @@ it("allows integer output for a number consumer", () => {
 });
 ```
 
-- [ ] Executar `pnpm --filter @agent-interaction-kit/core test tests/core/result-field-types.test.ts`; primeiro teste deve falhar por diagnóstico ausente.
+- [ ] Executar `pnpm --filter @toolseam/core test tests/core/result-field-types.test.ts`; primeiro teste deve falhar por diagnóstico ausente.
 - [ ] Acrescentar `AIK-RESULT-003` à união de DiagnosticCode. Dentro do loop de campos requeridos do bloco object/object de checkResults, para campos presentes no provider, comparar tipos escalares explícitos usando:
 
 ```typescript
@@ -108,7 +108,7 @@ export const AIK_VERSION = "0.1.0"; // x-release-please-version
 ```
 
 - [ ] No manifest core, acrescentar `repository.directory: "packages/core"`, `engines: {"node": ">=20"}` e restringir `files` a `["dist"]`. Preservar LICENSE/README, incluídos automaticamente pelo npm. Não mudar exports nem renomear pacote/binário.
-- [ ] Executar `pnpm --filter @agent-interaction-kit/core test`, `pnpm typecheck`, `pnpm build:core`. Inspecionar `npm pack --dry-run --json` no diretório `packages/core`: todos os destinos de `bin` e `exports` existem, nenhum fixture/teste/env/source TS é incluído.
+- [ ] Executar `pnpm --filter @toolseam/core test`, `pnpm typecheck`, `pnpm build:core`. Inspecionar `npm pack --dry-run --json` no diretório `packages/core`: todos os destinos de `bin` e `exports` existem, nenhum fixture/teste/env/source TS é incluído.
 - [ ] Commit sugerido: `fix(core): align package metadata and executable version`. Não criar tag manual nesse commit.
 
 ## Task 2: Testar política beta/estável antes do workflow
@@ -181,14 +181,14 @@ try {
   }));
   const install = run("npm", ["install", "--ignore-scripts", "--no-audit", "--no-fund", "--save-dev", "--save-exact", source]);
   assert.equal(install.status, 0, install.stderr);
-  const installed = JSON.parse(readFileSync(path.join(cwd, "node_modules/@agent-interaction-kit/core/package.json"), "utf8"));
+  const installed = JSON.parse(readFileSync(path.join(cwd, "node_modules/@toolseam/core/package.json"), "utf8"));
   assert.equal(installed.version, expectedVersion);
   const version = run("npm", ["exec", "--", "aik", "--version"]);
   assert.equal(version.status, 0, version.stderr);
   assert.equal(version.stdout.trim(), expectedVersion);
   const imports = run(process.execPath, ["--input-type=module", "-e", `
     for (const suffix of ["", "/contracts", "/core", "/reporters"]) {
-      await import("@agent-interaction-kit/core" + suffix);
+      await import("@toolseam/core" + suffix);
     }
   `]);
   assert.equal(imports.status, 0, imports.stderr);
@@ -237,7 +237,7 @@ try {
   "packages": {
     "packages/core": {
       "release-type": "node",
-      "package-name": "@agent-interaction-kit/core",
+      "package-name": "@toolseam/core",
       "include-component-in-tag": false,
       "include-v-in-tag": true,
       "versioning": "prerelease",
@@ -292,7 +292,7 @@ jobs:
           app-id: ${{ vars.RELEASE_APP_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
-          repositories: agent-interaction-kit
+          repositories: toolseam
       - uses: googleapis/release-please-action@v4
         id: rp
         with:
@@ -319,7 +319,7 @@ import { validateTag } from "./policy.mjs";
 const tag = process.argv[2];
 const manifest = JSON.parse(readFileSync("packages/core/package.json", "utf8"));
 const channel = validateTag(tag, manifest.version);
-assert.equal(manifest.name, "@agent-interaction-kit/core");
+assert.equal(manifest.name, "@toolseam/core");
 assert.equal(manifest.private, undefined);
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
 const sha = git("rev-parse", `refs/tags/${tag}^{commit}`);
@@ -372,7 +372,7 @@ console.log(JSON.stringify(result));
 
 - [ ] Mesclar a preparação e o primeiro release PR somente após validar bump `1.0.0-beta.1` e checks. O workflow deve produzir a tag, prerelease e tarball de bootstrap sem tentar autenticação inexistente.
 - [ ] Mantenedor baixa o tarball da GitHub Release, compara o checksum registrado, autentica com `npm login`/2FA e publica esse arquivo com `--access public --tag next`. Não construir um pacote vazio para reservar nome. Confirmar que `latest` não aponta para beta; caso o registry crie esse alias no primeiro publish, corrigir explicitamente com autenticação do mantenedor e documentar.
-- [ ] Cadastrar trusted publisher no pacote: owner `DevJoaoLopes`, repo `agent-interaction-kit`, workflow `release.yml`, environment `npm`, permissão direta `npm publish` habilitada. Usar Node/npm mínimos documentados; não usar `npm whoami` para provar OIDC (ele não comprova essa autenticação).
+- [ ] Cadastrar trusted publisher no pacote: owner `DevJoaoLopes`, repo `toolseam`, workflow `release.yml`, environment `npm`, permissão direta `npm publish` habilitada. Usar Node/npm mínimos documentados; não usar `npm whoami` para provar OIDC (ele não comprova essa autenticação).
 - [ ] Definir `NPM_PUBLISH_ENABLED=true`. Reexecutar `release.yml` na main com tag `v1.0.0-beta.1`: deve detectar publicação igual, instalar e verificar, sem sobrescrever npm. Registrar se a primeira versão não tem provenance, em vez de fingir que o bootstrap local a gerou.
 - [ ] Fazer uma melhoria real descoberta na validação, publicar `beta.2` via release PR e comprovar OIDC/provenance. Não criar commit vazio/publicação sem mudança apenas para o teste. Só declarar fluxo automático funcionando após esse publish real.
 

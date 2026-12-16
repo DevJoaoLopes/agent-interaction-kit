@@ -10,9 +10,9 @@
     "directory": "packages/mastra"
   },
   "bugs": {
-    "url": "https://github.com/DevJoaoLopes/agent-interaction-kit/issues"
+    "url": "https://github.com/DevJoaoLopes/toolseam/issues"
   },
-  "homepage": "https://github.com/DevJoaoLopes/agent-interaction-kit#readme",
+  "homepage": "https://github.com/DevJoaoLopes/toolseam#readme",
   "keywords": [
     "ai-agents",
     "tool-calling",

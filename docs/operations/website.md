@@ -130,12 +130,12 @@ Production deployment credentials are strictly isolated within a dedicated GitHu
 
 ```bash
 # Set repository-level configuration variables
-gh variable set VERCEL_ORG_ID --body "<VERCEL_ORG_ID>" --repo DevJoaoLopes/agent-interaction-kit
-gh variable set VERCEL_PROJECT_ID --body "<VERCEL_PROJECT_ID>" --repo DevJoaoLopes/agent-interaction-kit
-gh variable set SITE_URL --body "https://toolseam.vercel.app" --repo DevJoaoLopes/agent-interaction-kit
+gh variable set VERCEL_ORG_ID --body "<VERCEL_ORG_ID>" --repo DevJoaoLopes/toolseam
+gh variable set VERCEL_PROJECT_ID --body "<VERCEL_PROJECT_ID>" --repo DevJoaoLopes/toolseam
+gh variable set SITE_URL --body "https://toolseam.vercel.app" --repo DevJoaoLopes/toolseam
 
 # Set environment-scoped secret (prompts interactively to avoid shell history logging)
-gh secret set VERCEL_TOKEN --env vercel-production --repo DevJoaoLopes/agent-interaction-kit
+gh secret set VERCEL_TOKEN --env vercel-production --repo DevJoaoLopes/toolseam
 ```
 
 ---
@@ -170,7 +170,7 @@ The `toolseam` project operates under Vercel's **Hobby (Personal)** plan for non
 ## 8. Operator Setup Checklist
 
 1. [ ] **Verify Hostname**: Log into Vercel dashboard and verify `toolseam.vercel.app` is available and assigned to the project.
-2. [ ] **Link Repository**: Import `DevJoaoLopes/agent-interaction-kit` with root directory `apps/website` and workspace inclusion enabled.
+2. [ ] **Link Repository**: Import `DevJoaoLopes/toolseam` with root directory `apps/website` and workspace inclusion enabled.
 3. [ ] **Verify Node & Commands**: Set Node `24.x`, build `pnpm build`, output `dist`.
 4. [ ] **Verify `vercel.json`**: Confirm that automatic deployment on `main` is disabled via `apps/website/vercel.json`.
 5. [ ] **Configure GitHub Environment**: Create `vercel-production` environment in GitHub repository settings with branch restriction `main`.

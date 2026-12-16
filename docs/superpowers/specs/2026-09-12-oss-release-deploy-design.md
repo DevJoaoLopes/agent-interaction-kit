@@ -10,7 +10,7 @@ Lacuna confirmada durante a escrita: `checkResults` compara o tipo raiz e a pres
 
 ## Objetivo
 
-Permitir que um mantenedor independente publique `@agent-interaction-kit/core` com versão e changelog revisáveis, proteja a `main`, mantenha documentação utilizável e demonstre a adoção da versão pública no Agamenon.
+Permitir que um mantenedor independente publique `@toolseam/core` com versão e changelog revisáveis, proteja a `main`, mantenha documentação utilizável e demonstre a adoção da versão pública no Agamenon.
 
 ## Decisões fechadas
 
@@ -27,7 +27,7 @@ Permitir que um mantenedor independente publique `@agent-interaction-kit/core` c
 | Main | PR, checks e resolução de threads obrigatórios; sem aprovação externa obrigatória |
 | Dependabot | atualização automática dos PRs, merge manual |
 | Hosting | Vercel; domínio próprio pago somente após validar todo o fluxo |
-| Endereço desejado | `agent-interaction-kit.vercel.app`; atribuição ainda não confirmada |
+| Endereço desejado | `toolseam.vercel.app`; atribuição ainda não confirmada |
 | Website | previews por PR; mudanças exclusivas do site podem ir à produção sem release npm |
 | Documentação | versão publicada como referência; beta pública e claramente identificada |
 | Adoção | devDependency + script de CI como recomendação; execução avulsa também documentada |

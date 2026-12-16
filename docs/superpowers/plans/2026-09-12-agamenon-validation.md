@@ -47,12 +47,12 @@ Ler AGENTS/instruções; registrar arquivos já modificados. Investigar qualquer
 - [ ] Resolver a versão beta através do registro de publicação verificada no AIK e confirmar no npm. Durante a primeira adoção, o exemplo esperado é:
 
 ```bash
-npm view @agent-interaction-kit/core@1.0.0-beta.1 version dist.integrity dist.tarball --json
-pnpm add -Dw --save-exact @agent-interaction-kit/core@1.0.0-beta.1
+npm view @toolseam/core@1.0.0-beta.1 version dist.integrity dist.tarball --json
+pnpm add -Dw --save-exact @toolseam/core@1.0.0-beta.1
 pnpm exec aik --version
 ```
 
-Se a beta já avançou, usar a versão exata selecionada e registrar a alteração, sem deixar `@next` flutuante no manifest. Conferir a resolução de registry no lockfile e `pnpm why @agent-interaction-kit/core`.
+Se a beta já avançou, usar a versão exata selecionada e registrar a alteração, sem deixar `@next` flutuante no manifest. Conferir a resolução de registry no lockfile e `pnpm why @toolseam/core`.
 - [ ] Adicionar devDependencies root `tsx`, `zod@3` e `zod-to-json-schema` numa versão compatível com Zod 3, fixando versões exatas e lockfile. A opção de converter Zod 3 é intencional: não migrar todo o Agamenon para Zod 4 para viabilizar este teste.
 - [ ] Rodar apenas testes locais relevantes de schema/formatação e typechecks inicialmente. Não executar `pnpm test` inteiro sem revisar: há testes live que chamam Supabase e inserem notas.
 

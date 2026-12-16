@@ -1,7 +1,7 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useState } from "react";
 const localInstall =
-  "git clone https://github.com/DevJoaoLopes/agent-interaction-kit.git\ncd agent-interaction-kit\npnpm install --frozen-lockfile\npnpm build:core";
+  "git clone https://github.com/DevJoaoLopes/toolseam.git\ncd toolseam\npnpm install --frozen-lockfile\npnpm build:core";
 const localCheck =
   "pnpm --filter @toolseam/core toolseam check \\\n  --provider toolseam.provider.json \\\n  --consumer toolseam.consumer.json --strict";
 
