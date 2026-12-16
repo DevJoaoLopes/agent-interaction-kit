@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "1.0.0",
+  "consumer": { "name": "corpus-web", "version": "1.0.0", "buildId": "corpus" },
+  "protocolProfile": "ag-ui@0.1",
+  "contextProfile": "default",
+  "requires": [
+    {
+      "toolName": "getWeather",
+      "executionSide": "backend",
+      "expectedParameters": {
+        "type": "object",
+        "properties": { "city": { "type": "string" } },
+        "required": ["city"]
+      },
+      "expectedReturns": {
+        "format": "json",
+        "schema": {
+          "type": "object",
+          "properties": { "temperature": { "type": "number" } },
+          "required": ["temperature"]
+        }
+      }
+    },
+    {
+      "toolName": "confirmBooking",
+      "executionSide": "frontend",
+      "expectedReturns": {
+        "format": "json",
+        "schema": {
+          "type": "object",
+          "properties": { "confirmed": { "type": "boolean" } },
+          "required": ["confirmed"]
+        }
+      }
+    }
+  ]
+}
