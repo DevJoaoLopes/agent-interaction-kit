@@ -1,1 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#f8f9f5"/><text x="80" y="100" fill="#176951" font-family="sans-serif" font-size="36">[↔] toolseam</text><text x="80" y="285" fill="#192d29" font-family="sans-serif" font-size="80">Agents change.</text><text x="80" y="390" fill="#176951" font-family="Georgia,serif" font-style="italic" font-size="80">Keep your UI in sync.</text><text x="80" y="530" fill="#59685f" font-family="sans-serif" font-size="25">Breaking tool contracts. Caught before deploy.</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#f8f9f5"/>
+  <g transform="translate(80 44) scale(2)">
+    <mask id="og-mark">
+      <rect width="32" height="32" fill="#fff"/>
+      <circle cx="11.15" cy="8.35" r="0.7" fill="#000"/>
+      <circle cx="20.85" cy="8.35" r="0.7" fill="#000"/>
+      <path d="M11.7 12.15c.55.32 1.2.32 1.75 0" stroke="#000" stroke-width="0.7" stroke-linecap="round"/>
+      <path d="M18.55 12.15c.55.32 1.2.32 1.75 0" stroke="#000" stroke-width="0.7" stroke-linecap="round"/>
+      <rect x="11.2" y="14.85" width="9.6" height="2.55" rx="1.25" fill="#000"/>
+      <path d="M16 20.4v5.1" stroke="#000" stroke-width="0.7" stroke-linecap="round"/>
+    </mask>
+    <g mask="url(#og-mark)">
+      <path fill="#176951" d="M7.6 24.6c0-3.1 2.3-5 6-5.6.8-.15 1.7-.25 2.4-.25s1.6.1 2.4.25c3.7.6 6 2.5 6 5.6v3.2c0 .9-.7 1.4-1.6 1.4H9.2c-.9 0-1.6-.5-1.6-1.4v-3.2Z"/>
+      <circle cx="11.15" cy="8.35" r="2.05" fill="#7A5230"/>
+      <circle cx="20.85" cy="8.35" r="2.05" fill="#7A5230"/>
+      <ellipse cx="16" cy="13.7" rx="7.35" ry="6.15" fill="#7A5230"/>
+    </g>
+  </g>
+  <text x="160" y="96" fill="#192d29" font-family="sans-serif" font-size="36" font-weight="600">toolseam</text>
+  <text x="80" y="285" fill="#192d29" font-family="sans-serif" font-size="80">Agents change.</text>
+  <text x="80" y="390" fill="#176951" font-family="Georgia,serif" font-style="italic" font-size="80">Keep your UI in sync.</text>
+  <text x="80" y="530" fill="#59685f" font-family="sans-serif" font-size="25">Breaking tool contracts. Caught before deploy.</text>
+</svg>

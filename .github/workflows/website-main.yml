@@ -16,7 +16,7 @@ jobs:
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.head_branch == 'main' &&
       github.event.workflow_run.conclusion == 'success' &&
-      github.repository == 'DevJoaoLopes/agent-interaction-kit'
+      github.repository == 'DevJoaoLopes/toolseam'
     runs-on: ubuntu-latest
     outputs:
       should_deploy: ${{ steps.eval.outputs.should_deploy }}
