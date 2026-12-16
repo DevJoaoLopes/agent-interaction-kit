@@ -53,9 +53,6 @@ importers:
       '@fontsource/inter':
         specifier: ^5.3.2
         version: 5.3.2
-      '@fontsource/source-serif-4':
-        specifier: ^5.2.0
-        version: 5.3.0
       '@radix-ui/react-tabs':
         specifier: ^1.2.4
         version: 1.2.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -1046,9 +1043,6 @@ packages:
 
   '@fontsource/inter@5.3.2':
     resolution: {integrity: sha512-I+pXQo1WKffhFiryhbijhnUhoTYAy5WXaAXrRWe7VzMFEKUyQEnSrbNB3IogsYpw1rD0RUNm5SzrV5CCuBMQ7w==}
-
-  '@fontsource/source-serif-4@5.3.0':
-    resolution: {integrity: sha512-yQz8xmIgMzks8zQbpuca3UYtjxK798XCyQAGdDXmzBgvV7sdoK6d0YvE9F9kiYxORCEMRBgGZDZsSYcXj5KvwA==}
 
   '@google-automations/git-file-utils@3.2.0':
     resolution: {integrity: sha512-EtQD1DX17kGpckDNCdI0jvMdF98EWR/TM9uogQtnhK0ODv8z5tPSPMICv2lk54c/9ucUgbfdLDrRdDyx56Sznw==}
@@ -6855,8 +6849,6 @@ snapshots:
   '@fastify/busboy@2.1.1': {}
 
   '@fontsource/inter@5.3.2': {}
-
-  '@fontsource/source-serif-4@5.3.0': {}
 
   '@google-automations/git-file-utils@3.2.0':
     dependencies:

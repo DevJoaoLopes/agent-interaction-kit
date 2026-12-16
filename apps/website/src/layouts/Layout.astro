@@ -3,7 +3,6 @@ import Mark from "../components/Mark.astro";
 import "@fontsource/inter/latin-400.css";
 import "@fontsource/inter/latin-500.css";
 import "@fontsource/inter/latin-600.css";
-import "@fontsource/source-serif-4/latin-400-italic.css";
 import "../styles/global.css";
 import { releaseInfo } from "../lib/release-info";
 interface Props {
@@ -23,7 +22,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefin
   <head>
     <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title><meta name="description" content={description} />
-    <meta name="theme-color" content="#f8f9f5" />
+    <meta name="theme-color" content="#101010" />
     {!production && <meta name="robots" content="noindex, nofollow" />}
     {canonical && <link rel="canonical" href={canonical} />}
     <meta property="og:title" content={title} /><meta

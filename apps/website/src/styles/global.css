@@ -14,19 +14,19 @@
   --font-sans: "Inter", sans-serif;
 }
 :root {
-  --background: #f8f9f5;
-  --foreground: #192d29;
-  --primary: #176951;
-  --primary-foreground: #fff;
-  --card: #fff;
-  --muted: #eef2e8;
-  --muted-foreground: #59685f;
-  --border: #d9e0d8;
-  --ring: #176951;
-  --destructive: #ac4537;
-  --warning: #805414;
+  --background: #101010;
+  --foreground: #2fd6a1;
+  --primary: #00d992;
+  --primary-foreground: var(--background);
+  --card: #1a1a1a;
+  --muted: var(--card);
+  --muted-foreground: #10b981;
+  --border: var(--card);
+  --ring: var(--primary);
+  --destructive: var(--muted-foreground);
+  --font-mono: "SF Mono", SFMono-Regular, ui-monospace, monospace;
   --radius: 12px;
-  color-scheme: light;
+  color-scheme: dark;
 }
 * {
   box-sizing: border-box;
@@ -50,6 +50,10 @@ a {
 button {
   cursor: pointer;
   font: inherit;
+}
+code,
+pre {
+  font-family: var(--font-mono);
 }
 button,
 a {
@@ -127,9 +131,8 @@ h1 {
   margin: 26px 0 22px;
 }
 em {
-  font-family: "Source Serif 4", Georgia, serif;
   color: var(--primary);
-  font-weight: 400;
+  font-style: normal;
 }
 .hero h1 {
   text-wrap: balance;
@@ -189,7 +192,7 @@ em {
 .button.secondary {
   background: transparent;
   color: var(--foreground);
-  border-color: var(--border);
+  border-color: var(--muted-foreground);
 }
 .ecosystem {
   width: 100%;
@@ -197,7 +200,7 @@ em {
   position: relative;
   margin: 24px auto 0;
   max-width: 1000px;
-  background: radial-gradient(ellipse at 50% 50%, #e5eedf80, transparent 67%);
+  background: radial-gradient(ellipse at 50% 50%, var(--card), transparent 67%);
 }
 .ecosystem-wires {
   position: absolute;
@@ -207,7 +210,8 @@ em {
 }
 .ecosystem-wires path {
   fill: none;
-  stroke: var(--border);
+  stroke: var(--muted-foreground);
+  opacity: 0.45;
   stroke-width: 2;
 }
 .ecosystem-wires .manifest-wire {
@@ -240,7 +244,7 @@ em {
   border: 1px solid var(--border);
   background: var(--card);
   border-radius: 12px;
-  box-shadow: 0 14px 30px #192d2907;
+  box-shadow: 0 14px 30px var(--background);
 }
 .mastra-tile {
   top: 16%;
@@ -267,10 +271,10 @@ em {
   left: 39%;
   width: 23%;
   padding: 22px 18px;
-  background: white;
+  background: var(--card);
   border: 1px solid var(--border);
   border-radius: 12px;
-  box-shadow: 0 16px 35px #192d2908;
+  box-shadow: 0 16px 35px var(--background);
 }
 .protocol-tile img {
   display: block;
@@ -284,7 +288,7 @@ em {
   width: 29%;
   border: 1px solid var(--border);
   border-radius: 12px;
-  box-shadow: 0 20px 45px #192d2910;
+  box-shadow: 0 20px 45px var(--background);
   background: var(--card);
   overflow: hidden;
   transform: rotate(3deg);
@@ -294,20 +298,20 @@ em {
   display: flex;
   justify-content: space-between;
   padding: 11px 14px;
-  background: var(--muted);
+  background: var(--background);
   font-size: 10px;
   color: var(--muted-foreground);
 }
 .user-bubble {
   margin: 12px 14px 10px auto;
   padding: 8px 13px;
-  background: var(--muted);
+  background: var(--background);
   border-radius: 8px 8px 0 8px;
   width: max-content;
   font-size: 12px;
 }
 .order-product {
-  background: #edf0e7;
+  background: var(--background);
   border-radius: 7px;
   margin: 0 14px;
   text-align: center;
@@ -357,7 +361,7 @@ em {
 .manifest-label {
   position: absolute;
   top: 85%;
-  font: 11px monospace;
+  font: 11px var(--font-mono);
   color: var(--muted-foreground);
   background: var(--background);
   padding: 3px 8px;
@@ -424,17 +428,16 @@ h2 {
 }
 .terminal {
   overflow: hidden;
-  background: #192d29;
-  color: #e7eee8;
+  background: var(--card);
+  color: var(--foreground);
   border-radius: 12px;
-  box-shadow: 0 15px 40px #192d2910;
   min-width: 0;
 }
 .terminal-bar {
-  border-bottom: 1px solid #ffffff20;
+  border-bottom: 1px solid var(--background);
   padding: 18px 24px;
   font-size: 12px;
-  color: #b6c5b9;
+  color: var(--muted-foreground);
 }
 pre {
   overflow: auto;
@@ -697,12 +700,11 @@ pre {
   align-items: center;
 }
 .schema-panel {
-  background: var(--card);
+  background: var(--background);
   border: 1px solid var(--border);
   padding: 30px;
   border-radius: 12px;
   min-width: 0;
-  box-shadow: 0 16px 30px #192d2905;
 }
 .panel-eyebrow {
   font-size: 11px;
@@ -724,11 +726,12 @@ pre {
   border-top: 1px solid var(--border);
   padding-top: 16px;
   margin-top: 23px;
-  font: 12px monospace;
+  font: 12px var(--font-mono);
   color: var(--muted-foreground);
 }
 .field-error {
   color: var(--destructive);
+  text-decoration: underline;
 }
 .field-ok {
   color: var(--primary);
@@ -739,7 +742,7 @@ pre {
 }
 .bridge-line {
   height: 1px;
-  background: var(--border);
+  background: color-mix(in srgb, var(--muted-foreground) 45%, transparent);
   flex: 1;
 }
 .check-mark {
@@ -750,7 +753,7 @@ pre {
   padding: 8px 10px 7px;
   border: 1px solid var(--border);
   border-radius: 16px;
-  background: var(--card);
+  background: var(--background);
   line-height: 1;
 }
 .check-mark img {
@@ -775,7 +778,6 @@ pre {
 }
 [data-stage="3"] .check-mark {
   border-color: var(--primary);
-  background: var(--card);
   color: var(--primary);
 }
 [data-stage="3"] .check-mark small {
@@ -829,7 +831,7 @@ pre {
 }
 .story-progress {
   height: 2px;
-  background: var(--border);
+  background: var(--background);
 }
 .story-progress > div {
   height: 100%;
@@ -845,7 +847,7 @@ pre {
 }
 .static-story > section {
   padding-block: 35px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--background);
 }
 .static-story h2 {
   font-size: 34px;
@@ -881,8 +883,8 @@ pre {
   max-width: 650px;
 }
 .code-block {
-  background: #192d29;
-  color: #e9f0eb;
+  background: var(--card);
+  color: var(--foreground);
   padding: 24px;
   border-radius: 10px;
   font-size: 13px;
