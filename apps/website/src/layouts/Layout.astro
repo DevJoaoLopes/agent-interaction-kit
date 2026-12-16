@@ -1,4 +1,5 @@
 ---
+import Mark from "../components/Mark.astro";
 import "@fontsource/inter/latin-400.css";
 import "@fontsource/inter/latin-500.css";
 import "@fontsource/inter/latin-600.css";
@@ -38,11 +39,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefin
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header shell">
-      <a class="wordmark" href="/" aria-label="Toolseam home"
-        ><span class="symbol">[↔]</span> toolseam<span class="wordmark-detail"
-          >tool contract testing</span
-        ></a
-      >
+      <a class="wordmark" href="/" aria-label="Toolseam home"><Mark /> toolseam</a>
       <nav aria-label="Main navigation">
         <a href="/docs/">Docs</a><a href="https://github.com/DevJoaoLopes/agent-interaction-kit"
           >GitHub <span aria-hidden="true">↗</span></a
@@ -51,7 +48,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefin
     </header>
     <main id="main"><slot /></main>
     <footer class="site-footer shell">
-      <a class="wordmark" href="/">[↔] toolseam</a><span
+      <a class="wordmark" href="/" aria-label="Toolseam home"><Mark /> toolseam</a><span
         >Small contracts. Better conversations.</span
       >
       <p data-testid="release-version" class="release-indicator">

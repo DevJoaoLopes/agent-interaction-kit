@@ -1,11 +1,19 @@
-# Toolseam
+<p align="center">
+  <img src="apps/website/public/mark.svg" width="140" height="140" alt="Toolseam">
+</p>
 
-> **Consumer-driven contract tests for the tools between an AI agent and the UI that executes or renders them.**
-> Runs in CI and works for agents written in any language or framework.
+<h1 align="center">Toolseam</h1>
 
-[![CI Matrix: Node 22, 24](https://github.com/DevJoaoLopes/agent-interaction-kit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/DevJoaoLopes/agent-interaction-kit/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+<p align="center">
+  Consumer-driven contract tests for the tools between an AI agent and the UI that executes or renders them.<br>
+  Runs in CI. Works for agents written in any language or framework.
+</p>
+
+<p align="center">
+  <a href="https://github.com/DevJoaoLopes/agent-interaction-kit/actions/workflows/ci.yml"><img src="https://github.com/DevJoaoLopes/agent-interaction-kit/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI Matrix: Node 22, 24"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a>
+  <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5.7-3178C6.svg?logo=typescript&logoColor=white" alt="TypeScript 5.7"></a>
+</p>
 
 ---
 
