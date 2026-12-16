@@ -15,16 +15,16 @@ This document defines the registry accounts, bot identity, environments, configu
 
 | Provider | Resource / Account | Target Identifier | Access Model | Purpose |
 | --- | --- | --- | --- | --- |
-| **npm** | Scope / Organization | `@toolseam` | Maintainer account + GitHub OIDC | Publishes `@toolseam/core`. Root and website workspaces remain private. |
-| **GitHub** | Repository | `DevJoaoLopes/agent-interaction-kit` | Repository Admin (`DevJoaoLopes`) | Source repository, CI/CD runners, rulesets, and environments. |
+| **npm** | Scope / Organization | `@toolseam` | Maintainer account + GitHub OIDC | Publishes `@toolseam/core` and `@toolseam/mastra`. Root and website workspaces remain private. |
+| **GitHub** | Repository | `DevJoaoLopes/toolseam` | Repository Admin (`DevJoaoLopes`) | Source repository, CI/CD runners, rulesets, and environments. |
 | **GitHub** | GitHub App (Bot) | `Toolseam Release Bot` | Installed on repository only | Automates `release-please` PRs, releases, changelog generation, and tag creation. |
 | **Vercel** | Project / Team | `toolseam` | Maintainer account + Vercel Token | Hosts documentation and website (`apps/website`) with preview and production deploys. |
 
-### Current account status
+### Verify current account status
 
-- **npm**: Currently unauthenticated (`npm whoami` returned `ENEEDAUTH`). The scope `@toolseam` is not yet claimed (`404 Scope not found`). The package must not be renamed silently if the scope cannot be obtained; maintainer action is required.
-- **GitHub App**: Pending creation by maintainer under Developer settings.
-- **Vercel**: Pending project registration and hostname attribution under maintainer account.
+- **npm**: Check account access and both package names before bootstrap. A public registry `404` only establishes that the resource was not publicly visible. Confirm scope ownership or availability with the signed-in maintainer account.
+- **GitHub App**: Check for the App and its installation on `DevJoaoLopes/toolseam` before creating a new one. Use `gh variable list --repo DevJoaoLopes/toolseam` and `gh secret list --repo DevJoaoLopes/toolseam` to verify that the expected names are present.
+- **Vercel**: Check for the `toolseam` project, its Git connection, and the assigned production hostname in the authenticated dashboard.
 
 ---
 
@@ -45,15 +45,15 @@ NPM_TOKEN: not required for recurring publication
 
 ### Detailed inventory
 
-| Name | Type | Scope | Current Status | Description & Usage |
+| Name | Type | Scope | Setup | Description & Usage |
 | --- | --- | --- | --- | --- |
-| `RELEASE_APP_ID` | Actions Variable | Repository | Pending App creation | Numeric App ID of `Toolseam Release Bot`. Used by Actions to generate short-lived installation tokens for `release-please`. |
-| `RELEASE_APP_PRIVATE_KEY` | Actions Secret | Repository | Pending App creation | PEM private key of `Toolseam Release Bot`. Stored directly in GitHub Secrets; never committed or logged. |
-| `NPM_PUBLISH_ENABLED` | Actions Variable | Repository | Initialized (`false`) | Guard variable gating automated npm publishing. Initialized to `false` via `gh variable set`. Enabled after bootstrap. |
-| `VERCEL_ORG_ID` | Actions Variable | Repository | Pending Vercel project | Vercel team/account ID, found in Vercel project settings. Required by Vercel CLI deployments. |
-| `VERCEL_PROJECT_ID` | Actions Variable | Repository | Pending Vercel project | Vercel project ID for `toolseam`. Required by Vercel CLI deployments. |
-| `VERCEL_TOKEN` | Actions Secret | Environment (`vercel-production`) | Pending Vercel project | Access token created in Vercel account settings with deploy scope. Isolated in `vercel-production`. |
-| `SITE_URL` | Actions Variable | Repository | Pending hostname assignment | Canonical HTTPS production origin (e.g., `https://toolseam.vercel.app`). Set after hostname confirmation. |
+| `RELEASE_APP_ID` | Actions Variable | Repository | After installing the App and storing its key | Numeric App ID of `Toolseam Release Bot`. Used by Actions to generate short-lived installation tokens for `release-please`. |
+| `RELEASE_APP_PRIVATE_KEY` | Actions Secret | Repository | After installing the App | PEM private key of `Toolseam Release Bot`. Store directly in GitHub Secrets. |
+| `NPM_PUBLISH_ENABLED` | Actions Variable | Repository | Set to `false` before bootstrap | Guards automated npm publishing. Enable during reconciliation after both initial packages have been published and verified. |
+| `VERCEL_ORG_ID` | Actions Variable | Repository | After confirming the Vercel project | Vercel team/account ID, found in Vercel project settings. Required by Vercel CLI deployments. |
+| `VERCEL_PROJECT_ID` | Actions Variable | Repository | After confirming the Vercel project | Vercel project ID for `toolseam`. Required by Vercel CLI deployments. |
+| `VERCEL_TOKEN` | Actions Secret | Environment (`vercel-production`) | After confirming the Vercel project | Access token created in Vercel account settings with deploy scope. Isolated in `vercel-production`. |
+| `SITE_URL` | Actions Variable | Repository | After confirming the hostname | Canonical HTTPS production origin (e.g., `https://toolseam.vercel.app`). |
 | `NPM_TOKEN` | *None* | *None* | Not required | **Not required for recurring publication**. Recurring publishes use GitHub OIDC Trusted Publishing (`id-token: write`). |
 
 ---
@@ -62,12 +62,12 @@ NPM_TOKEN: not required for recurring publication
 
 ### Settings quick links
 
-- **GitHub Repository Settings**: [`https://github.com/DevJoaoLopes/agent-interaction-kit/settings`](https://github.com/DevJoaoLopes/agent-interaction-kit/settings)
-- **Repository Actions Variables**: [`https://github.com/DevJoaoLopes/agent-interaction-kit/settings/variables/actions`](https://github.com/DevJoaoLopes/agent-interaction-kit/settings/variables/actions)
-- **Repository Actions Secrets**: [`https://github.com/DevJoaoLopes/agent-interaction-kit/settings/secrets/actions`](https://github.com/DevJoaoLopes/agent-interaction-kit/settings/secrets/actions)
-- **Repository Environments**: [`https://github.com/DevJoaoLopes/agent-interaction-kit/settings/environments`](https://github.com/DevJoaoLopes/agent-interaction-kit/settings/environments)
+- **GitHub Repository Settings**: [`https://github.com/DevJoaoLopes/toolseam/settings`](https://github.com/DevJoaoLopes/toolseam/settings)
+- **Repository Actions Variables**: [`https://github.com/DevJoaoLopes/toolseam/settings/variables/actions`](https://github.com/DevJoaoLopes/toolseam/settings/variables/actions)
+- **Repository Actions Secrets**: [`https://github.com/DevJoaoLopes/toolseam/settings/secrets/actions`](https://github.com/DevJoaoLopes/toolseam/settings/secrets/actions)
+- **Repository Environments**: [`https://github.com/DevJoaoLopes/toolseam/settings/environments`](https://github.com/DevJoaoLopes/toolseam/settings/environments)
 - **GitHub Developer Settings (Create App)**: [`https://github.com/settings/apps/new`](https://github.com/settings/apps/new)
-- **GitHub App Installations**: [`https://github.com/DevJoaoLopes/agent-interaction-kit/settings/installations`](https://github.com/DevJoaoLopes/agent-interaction-kit/settings/installations)
+- **GitHub App Installations**: [`https://github.com/DevJoaoLopes/toolseam/settings/installations`](https://github.com/DevJoaoLopes/toolseam/settings/installations)
 - **npm Organization / Scope**: [`https://www.npmjs.com/org/create`](https://www.npmjs.com/org/create)
 - **Vercel Dashboard**: [`https://vercel.com/dashboard`](https://vercel.com/dashboard)
 
@@ -85,7 +85,7 @@ NPM_TOKEN: not required for recurring publication
   - Operates under strict least-privilege: cannot bypass branch rules, cannot modify workflows, cannot administer repository.
 - **Automated CI/CD Workflows**:
   - Validates PRs (commitlint, build, unit tests, end-to-end tests, bundle smoke).
-  - Publishes `@toolseam/core` to npm via OIDC Trusted Publishing upon release tag.
+  - Publishes `@toolseam/core` and `@toolseam/mastra` to npm via OIDC Trusted Publishing upon release tag.
   - Deploys website to Vercel upon release or documentation changes to `main`.
 
 ---
@@ -98,7 +98,7 @@ The repository defines two GitHub deployment environments with restricted deploy
 
 - **Environment Name**: `npm`
 - **Environment ID**: `21815059773`
-- **Settings Link**: [`https://github.com/DevJoaoLopes/agent-interaction-kit/settings/environments/21815059773/edit`](https://github.com/DevJoaoLopes/agent-interaction-kit/settings/environments/21815059773/edit)
+- **Settings Link**: [`https://github.com/DevJoaoLopes/toolseam/settings/environments/21815059773/edit`](https://github.com/DevJoaoLopes/toolseam/settings/environments/21815059773/edit)
 - **Deployment Branch Policy**: Restricted to `main` (`refs/heads/main`).
 - **Required Reviewers**: None (designed for a solo maintainer; no blocking second approver).
 - **Function**: Serves as the security identity boundary for npm OIDC Trusted Publishing. Workflows requesting `id-token: write` reference this environment.
@@ -108,7 +108,7 @@ The repository defines two GitHub deployment environments with restricted deploy
 
 - **Environment Name**: `vercel-production`
 - **Environment ID**: `21815061149`
-- **Settings Link**: [`https://github.com/DevJoaoLopes/agent-interaction-kit/settings/environments/21815061149/edit`](https://github.com/DevJoaoLopes/agent-interaction-kit/settings/environments/21815061149/edit)
+- **Settings Link**: [`https://github.com/DevJoaoLopes/toolseam/settings/environments/21815061149/edit`](https://github.com/DevJoaoLopes/toolseam/settings/environments/21815061149/edit)
 - **Deployment Branch Policy**: Restricted to `main` (`refs/heads/main`).
 - **Required Reviewers**: None.
 - **Secrets Hosted**: `VERCEL_TOKEN` (production deployment credential).
@@ -119,42 +119,31 @@ The repository defines two GitHub deployment environments with restricted deploy
 
 ## Step-by-step checklist for maintainer setup
 
-### Step 1: npm scope and package bootstrap
+### Step 1: npm scope and package access
 
-1. **Verify session**:
+1. Confirm the signed-in account has publish access to `@toolseam`:
    ```bash
    npm whoami --registry=https://registry.npmjs.org
    ```
-   If not logged in, execute `npm login --registry=https://registry.npmjs.org` (or `npm adduser`).
-2. **Check scope**:
+   Sign in with `npm login --registry=https://registry.npmjs.org` if needed and confirm that the maintainer account has 2FA enabled.
+2. Check the scope and both package names:
    ```bash
    npm org ls toolseam --json
+   npm view @toolseam/core versions dist-tags --json --registry=https://registry.npmjs.org
+   npm view @toolseam/mastra versions dist-tags --json --registry=https://registry.npmjs.org
    ```
-   If the scope does not exist, create the free public organization `toolseam` at [`https://www.npmjs.com/org/create`](https://www.npmjs.com/org/create).
-   *Note: If the scope name is unavailable, do not silently rename the package in code; coordinate scope selection with the maintainer.*
-3. **Bootstrap first release (`1.0.0-beta.1`)**:
-   - npm requires that a package exists before configuring Trusted Publishers.
-   - For the authoritative end-to-end bootstrap procedure using verified CI tarballs, publication guards, and reconciliation testing, follow the [Release Operations and Recovery Runbook](./releases.md#2-maintainer-bootstrap-guide-first-release-100-beta1).
-   - *Summary*: The maintainer merges the initial Release PR with `NPM_PUBLISH_ENABLED=false`, downloads the verified CI tarball (`toolseam-core-1.0.0-beta.1.tgz`) from GitHub Release assets, verifies its SRI sha512 checksum, and publishes it via `npm publish <tarball> --access public --tag next`. Ensure accidental default `latest` dist-tag is removed if assigned by npm.
-4. **Configure npm Trusted Publisher**:
-   - Go to `https://www.npmjs.com/package/@toolseam/core/access`.
-   - Under **Trusted Publishers**, click **Add Trusted Publisher** -> **GitHub Actions**.
-   - Set Owner: `DevJoaoLopes`
-   - Set Repository: the current GitHub repository name (`agent-interaction-kit`; use the new name if the repository is renamed)
-   - Set Workflow filename: `release.yml`
-   - Set Environment: `npm`
-5. **Enable automated publishing**:
-   ```bash
-   gh variable set NPM_PUBLISH_ENABLED --body "true" --repo DevJoaoLopes/agent-interaction-kit
-   ```
+   If the scope is available, the maintainer can create the organization `toolseam` at [npm Organizations](https://www.npmjs.com/org/create). Resolve any scope or package ownership conflict with the maintainer before attempting publication.
+3. Complete GitHub App setup in Step 2 before starting the [first release procedure](./releases.md#2-maintainer-bootstrap-guide-first-release-100-beta1). That procedure covers both initial publishes, both Trusted Publishers, and reconciliation.
 
 ### Step 2: GitHub App creation (`Toolseam Release Bot`)
+
+For initial setup, set `NPM_PUBLISH_ENABLED=false` as shown in the [release prerequisites](./releases.md#phase-1-prerequisites-and-configuration) before setting `RELEASE_APP_ID`.
 
 1. **Navigate to App creation**:
    Open [`https://github.com/settings/apps/new`](https://github.com/settings/apps/new).
 2. **Fill basic information**:
    - **GitHub App name**: `Toolseam Release Bot` (if taken, use `toolseam-release-bot-oss`).
-   - **Homepage URL**: `https://github.com/DevJoaoLopes/agent-interaction-kit`
+   - **Homepage URL**: `https://github.com/DevJoaoLopes/toolseam`
    - **Webhook**: Uncheck **Active** (no webhook needed for release-please).
 3. **Set permissions (Least Privilege)**:
    - **Repository permissions**:
@@ -174,30 +163,29 @@ The repository defines two GitHub deployment environments with restricted deploy
 6. **Install App on repository**:
    - In the left sidebar of the App settings, click **Install App**.
    - Choose your account (`DevJoaoLopes`).
-   - Select **Only select repositories** -> choose `DevJoaoLopes/agent-interaction-kit`.
+   - Select **Only select repositories** -> choose `DevJoaoLopes/toolseam`.
    - Click **Install**.
 7. **Register credentials in GitHub Actions**:
-   - Set the App ID variable:
+   - Set the private key secret before enabling the App by setting its ID:
      ```bash
-     gh variable set RELEASE_APP_ID --body "<APP_ID>" --repo DevJoaoLopes/agent-interaction-kit
-     ```
-   - Set the private key secret (paste the full contents of the downloaded PEM file):
-     ```bash
-     gh secret set RELEASE_APP_PRIVATE_KEY --repo DevJoaoLopes/agent-interaction-kit < /path/to/private-key.pem
+     gh secret set RELEASE_APP_PRIVATE_KEY --repo DevJoaoLopes/toolseam < /path/to/private-key.pem
+     gh variable set RELEASE_APP_ID --body "<APP_ID>" --repo DevJoaoLopes/toolseam
      ```
    - Securely delete or archive the local `.pem` file. Never commit it to git.
 
 ### Step 3: Vercel project registration and configuration
 
+Complete these settings before first-release reconciliation if it will promote the documentation site.
+
 1. **Import repository into Vercel**:
    - Log into Vercel dashboard at [`https://vercel.com/dashboard`](https://vercel.com/dashboard).
-   - Click **Add New...** -> **Project**.
-   - Import `DevJoaoLopes/agent-interaction-kit`.
+   - Verify an existing `toolseam` project is linked to `DevJoaoLopes/toolseam`, or import that repository into a new project.
 2. **Configure project settings**:
    - **Project Name**: `toolseam`
    - **Framework Preset**: `Astro`
-   - **Root Directory**: `apps/website` (confirm workspace inclusion is permitted)
+   - **Root Directory**: `apps/website`, with **Include files outside Root Directory** enabled for the pnpm workspace
    - **Node.js Version**: `24.x`
+   - **Install Command**: `pnpm install --frozen-lockfile`
    - **Build Command**: `pnpm build` (website build script, which builds core first)
    - **Output Directory**: `dist`
    - **Production Branch**: `main`
@@ -210,12 +198,13 @@ The repository defines two GitHub deployment environments with restricted deploy
    - In Account Settings -> Tokens, generate a personal/team access token named `toolseam-vercel-deploy`.
 5. **Configure GitHub Actions variables and secret**:
    ```bash
-   gh variable set VERCEL_ORG_ID --body "<VERCEL_ORG_ID>" --repo DevJoaoLopes/agent-interaction-kit
-   gh variable set VERCEL_PROJECT_ID --body "<VERCEL_PROJECT_ID>" --repo DevJoaoLopes/agent-interaction-kit
-   gh variable set SITE_URL --body "https://toolseam.vercel.app" --repo DevJoaoLopes/agent-interaction-kit
+   gh variable set VERCEL_ORG_ID --body "<VERCEL_ORG_ID>" --repo DevJoaoLopes/toolseam
+   gh variable set VERCEL_PROJECT_ID --body "<VERCEL_PROJECT_ID>" --repo DevJoaoLopes/toolseam
+   gh variable set SITE_URL --body "https://toolseam.vercel.app" --repo DevJoaoLopes/toolseam
    # Note: gh secret set will prompt interactively for the secret value in the terminal to avoid leaking it in shell history:
-   gh secret set VERCEL_TOKEN --env vercel-production --repo DevJoaoLopes/agent-interaction-kit
+   gh secret set VERCEL_TOKEN --env vercel-production --repo DevJoaoLopes/toolseam
    ```
 6. **Preview vs Production setup**:
    - Previews are automatically built by the Vercel Git integration on PR branches (without production secrets).
-   - Production deployments are triggered by GitHub Actions on `main` following verified package smoke tests.
+   - Confirm `apps/website/vercel.json` disables automatic Git deployment of `main`. GitHub Actions promotes production after package verification.
+   - Confirm project deployment protection allows the workflow's HTTP and Playwright checks to reach the candidate URL. The workflow requests that URL without an authentication header.

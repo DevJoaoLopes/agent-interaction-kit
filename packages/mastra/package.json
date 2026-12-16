@@ -6,7 +6,7 @@
   "author": "João Victor Lopes (https://github.com/DevJoaoLopes)",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/DevJoaoLopes/agent-interaction-kit.git",
+    "url": "git+https://github.com/DevJoaoLopes/toolseam.git",
     "directory": "packages/mastra"
   },
   "bugs": {
