@@ -2,7 +2,7 @@ name: CI Matrix
 
 on:
   push:
-    branches: [main, master, feat/*]
+    branches: [main, master]
   pull_request:
     branches: [main, master]
 
@@ -186,10 +186,12 @@ jobs:
           MASTRA: ${{ needs.mastra.result }}
           DOTNET: ${{ needs.dotnet.result }}
         run: |
+          failed=0
           for group in LINT CORE WEBSITE DEPLOY SMOKE MASTRA DOTNET; do
             result="${!group}"
             if ! test "$result" = success; then
               printf '%s=%s\n' "$group" "$result" >&2
-              exit 1
+              failed=1
             fi
           done
+          test "$failed" -eq 0

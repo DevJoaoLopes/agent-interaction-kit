@@ -294,12 +294,15 @@ test("ci.yml: isolates release packaging from docs builds and gates docs/deploy 
 });
 
 test("ci.yml: CI required accepts only success from every required group", () => {
-  const { jobs } = YAML.parse(readFileSync(ciWorkflowPath, "utf8"));
-  const required = jobs.required;
+  const workflow = YAML.parse(readFileSync(ciWorkflowPath, "utf8"));
+  assert.deepEqual(workflow.on.push.branches, ["main", "master"]);
+  const required = workflow.jobs.required;
+  assert.equal(required.name, "CI required");
   assert.equal(required.if, "${{ always() }}");
   assert.equal(required.steps.length, 1, "The required job must not check out PR code");
 
   const [step] = required.steps;
+  assert.equal(step.uses, undefined, "The required job must not run actions or checkout PR code");
   assert.equal(step.shell, "bash");
   const expectedResults = {
     LINT: "${{ needs.lint.result }}",
@@ -328,12 +331,16 @@ test("ci.yml: CI required accepts only success from every required group", () =>
       encoding: "utf8",
     });
 
-  assert.equal(run(success).status, 0);
+  const ok = run(success);
+  assert.equal(ok.error, undefined);
+  assert.equal(ok.status, 0);
+  assert.equal(ok.stderr, "");
   for (const name of Object.keys(expectedResults)) {
     for (const result of ["failure", "cancelled", "skipped", "", "SUCCESS", undefined]) {
       const env = { ...success, [name]: result };
       if (result === undefined) delete env[name];
       const check = run(env);
+      assert.equal(check.error, undefined);
       assert.equal(check.status, 1, `${name}=${result} must fail CI required`);
       assert.ok(
         check.stderr.includes(`${name}=${result ?? ""}\n`),
@@ -341,6 +348,12 @@ test("ci.yml: CI required accepts only success from every required group", () =>
       );
     }
   }
+
+  const multi = run({ ...success, LINT: "failure", CORE: "cancelled" });
+  assert.equal(multi.error, undefined);
+  assert.equal(multi.status, 1);
+  assert.ok(multi.stderr.includes("LINT=failure\n"));
+  assert.ok(multi.stderr.includes("CORE=cancelled\n"));
 });
 
 test("all workflows pin checkout, pnpm setup, and setup-node to the same SHA and version comment", () => {
