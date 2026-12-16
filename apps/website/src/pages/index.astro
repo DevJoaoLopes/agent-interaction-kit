@@ -6,9 +6,20 @@ import Layout from "../layouts/Layout.astro";
 
 <Layout>
   <section class="hero shell">
-    <div class="eyebrow"><span class="status-dot"></span> CONTRACT TESTING FOR AGENTIC APPS</div>
-    <h1>Agents change.<br /><em>Keep your UI in sync.</em></h1>
-    <p>Breaking tool contracts. Caught before deploy.</p>
+    <div class="eyebrow"><span class="status-dot"></span> CONSUMER-DRIVEN CONTRACT TESTS</div>
+    <h1>Test the tools between <em>your AI agent and UI.</em></h1>
+    <p>
+      Toolseam checks what your agent provides against what your UI needs to run a tool or render
+      its result. Runs in CI with agents built in any language or framework.
+    </p>
+    <div class="hero-example">
+      <code>FAIL · getOrder</code>
+      <span
+        >The backend renamed <code>total</code> to <code>amount</code>. The UI still requires <code
+          >total</code
+        >.</span
+      >
+    </div>
     <div class="hero-actions">
       <a class="button" href="/docs/">Get started <span aria-hidden="true">↗</span></a><a
         class="button secondary"
