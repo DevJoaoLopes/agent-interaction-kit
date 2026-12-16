@@ -33,6 +33,8 @@ Toolseam applies **consumer-driven contracts** to these tools. The backend publi
 
 There is no dedicated exporter for other frameworks yet (LangGraph, Pydantic AI, Google ADK, OpenAI Agents SDK and others). They work through `--from tools-json` if you can export their tools' JSON Schemas.
 
+For field mappings, failure behavior, and conformance checks when writing an exporter or importer, see the [provider adapter contract](docs/specs/provider-adapters.md).
+
 ## 🚫 When not to use it
 
 - **The agent and the UI share one TypeScript codebase with the Vercel AI SDK.** [`InferUITools`](https://sdk.vercel.ai/docs/reference/ai-sdk-ui/infer-ui-tools) already types tool inputs and outputs end to end.
