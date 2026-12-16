@@ -81,8 +81,8 @@ test("ci.yml covers the mastra package and the .NET exporter and requires both",
   const required = ci.jobs.required;
   assert.ok(required.needs.includes("mastra"));
   assert.ok(required.needs.includes("dotnet"));
-  assert.match(runs(required), /needs\.mastra\.result|\$MASTRA/);
-  assert.match(runs(required), /\$DOTNET/);
+  assert.equal(required.steps[0].env.MASTRA, "${{ needs.mastra.result }}");
+  assert.equal(required.steps[0].env.DOTNET, "${{ needs.dotnet.result }}");
 });
 
 test("published packages list types first in exports and declare sideEffects false", () => {
