@@ -8,7 +8,7 @@ for (const width of [360, 390, 768, 1024, 1440]) {
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Keep your UI in sync");
-    await expect(page.locator(".ecosystem img")).toHaveCount(4);
+    await expect(page.locator(".ecosystem img")).toHaveCount(5);
     for (const img of await page.locator(".ecosystem img").all()) {
       await expect
         .poll(() => img.evaluate((el) => (el as HTMLImageElement).naturalWidth))

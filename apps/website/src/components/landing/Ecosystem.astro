@@ -1,12 +1,12 @@
+---
+import Mark from "../Mark.astro";
+---
+
 <div
   class="ecosystem"
   aria-label="Mastra and Microsoft Agent Framework connect through AG-UI to a frontend. Toolseam separately checks their manifests in CI."
 >
-  <div class="ecosystem-label backend-label">YOUR AGENT</div><div
-    class="ecosystem-label frontend-label"
-  >
-    YOUR INTERFACE
-  </div>
+  <div class="ecosystem-label backend-label">YOUR AGENT</div>
   <svg class="ecosystem-wires" viewBox="0 0 1000 420" preserveAspectRatio="none" aria-hidden="true"
     ><path d="M190 100 C310 100 300 172 430 172 M190 262 C310 262 300 172 430 172 M570 172 L700 172"
     ></path><path
@@ -24,6 +24,7 @@
   <div class="protocol-tile">
     <img src="/brands/ag-ui.svg" alt="AG-UI Protocol" width="190" height="25" />
   </div>
+  <div class="ecosystem-label frontend-label">YOUR INTERFACE</div>
   <div class="store-window">
     <div class="window-bar">
       <span aria-hidden="true">● ● ●</span><span>your-app / orders</span>
@@ -34,9 +35,10 @@
     </div>
   </div>
   <div class="ci-tile">
-    <span class="ci-logo">[ toolseam ]</span><span>CONTRACT CHECK · CI</span>
+    <span class="ci-logo"><Mark /></span><span>CONTRACT CHECK · CI</span>
   </div>
-  <span class="manifest-label provider-label">provider.json</span><span
-    class="manifest-label consumer-label">consumer.json</span
-  >
+  <div class="manifests">
+    <span class="manifest-label provider-label">provider.json</span>
+    <span class="manifest-label consumer-label">consumer.json</span>
+  </div>
 </div>
