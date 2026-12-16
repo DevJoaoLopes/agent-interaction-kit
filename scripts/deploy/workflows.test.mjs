@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
@@ -278,9 +279,9 @@ test("ci.yml: isolates release packaging from docs builds and gates docs/deploy 
   assert.deepEqual(jobs["package-smoke"].strategy.matrix["node-version"], ["22.12.0", "24.x"]);
   const corePkg = JSON.parse(readFileSync(path.join(root, "packages/core/package.json"), "utf8"));
   assert.equal(corePkg.engines.node, ">=22.12.0");
-  for (const [jobName, script, result] of [
-    ["website", "test:docs", "WEBSITE"],
-    ["deploy-tests", "test:deploy", "DEPLOY"],
+  for (const [jobName, script] of [
+    ["website", "test:docs"],
+    ["deploy-tests", "test:deploy"],
   ]) {
     const job = jobs[jobName];
     assert.ok(job, `Missing ${jobName} job`);
@@ -289,10 +290,70 @@ test("ci.yml: isolates release packaging from docs builds and gates docs/deploy 
       24,
     );
     assert.ok(job.steps.some((step) => step.run === `pnpm ${script}`));
-    assert.ok(jobs.required.needs.includes(jobName));
-    assert.equal(jobs.required.steps[0].env[result], `\${{ needs.${jobName}.result }}`);
-    assert.ok(jobs.required.steps[0].run.includes(`test "$${result}" = success`));
   }
+});
+
+test("ci.yml: CI required accepts only success from every required group", () => {
+  const workflow = YAML.parse(readFileSync(ciWorkflowPath, "utf8"));
+  assert.deepEqual(workflow.on.push.branches, ["main", "master"]);
+  const required = workflow.jobs.required;
+  assert.equal(required.name, "CI required");
+  assert.equal(required.if, "${{ always() }}");
+  assert.equal(required.steps.length, 1, "The required job must not check out PR code");
+
+  const [step] = required.steps;
+  assert.equal(step.uses, undefined, "The required job must not run actions or checkout PR code");
+  assert.equal(step.shell, "bash");
+  const expectedResults = {
+    LINT: "${{ needs.lint.result }}",
+    CORE: "${{ needs.core-matrix.result }}",
+    WEBSITE: "${{ needs.website.result }}",
+    DEPLOY: "${{ needs.deploy-tests.result }}",
+    SMOKE: "${{ needs.package-smoke.result }}",
+    MASTRA: "${{ needs.mastra.result }}",
+    DOTNET: "${{ needs.dotnet.result }}",
+  };
+  assert.deepEqual(step.env, expectedResults);
+  assert.deepEqual([...required.needs].sort(), [
+    "core-matrix",
+    "deploy-tests",
+    "dotnet",
+    "lint",
+    "mastra",
+    "package-smoke",
+    "website",
+  ]);
+
+  const success = Object.fromEntries(Object.keys(expectedResults).map((name) => [name, "success"]));
+  const run = (env) =>
+    spawnSync("bash", ["--noprofile", "--norc", "-eo", "pipefail", "-c", step.run], {
+      env,
+      encoding: "utf8",
+    });
+
+  const ok = run(success);
+  assert.equal(ok.error, undefined);
+  assert.equal(ok.status, 0);
+  assert.equal(ok.stderr, "");
+  for (const name of Object.keys(expectedResults)) {
+    for (const result of ["failure", "cancelled", "skipped", "", "SUCCESS", undefined]) {
+      const env = { ...success, [name]: result };
+      if (result === undefined) delete env[name];
+      const check = run(env);
+      assert.equal(check.error, undefined);
+      assert.equal(check.status, 1, `${name}=${result} must fail CI required`);
+      assert.ok(
+        check.stderr.includes(`${name}=${result ?? ""}\n`),
+        `${name}=${result} must identify the rejected result`,
+      );
+    }
+  }
+
+  const multi = run({ ...success, LINT: "failure", CORE: "cancelled" });
+  assert.equal(multi.error, undefined);
+  assert.equal(multi.status, 1);
+  assert.ok(multi.stderr.includes("LINT=failure\n"));
+  assert.ok(multi.stderr.includes("CORE=cancelled\n"));
 });
 
 test("all workflows pin checkout, pnpm setup, and setup-node to the same SHA and version comment", () => {
