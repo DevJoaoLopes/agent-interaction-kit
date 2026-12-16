@@ -31,12 +31,25 @@ export type ExportProviderManifestInput = ManifestMetadata &
   );
 
 function convert(schema: unknown, io: "input" | "output", name: string): Record<string, unknown> {
+  const subject = `exportProviderManifest: ${io}Schema of tool "${name}"`;
   if (!isStandardSchemaWithJSON(schema)) {
-    throw new TypeError(
-      `exportProviderManifest: ${io}Schema of tool "${name}" is not a Standard JSON Schema.`,
-    );
+    throw new TypeError(`${subject} is not a Standard JSON Schema.`);
   }
-  return standardSchemaToJSONSchema(schema, { io }) as Record<string, unknown>;
+  let converted: unknown;
+  try {
+    converted = standardSchemaToJSONSchema(schema, { io });
+  } catch (cause) {
+    const reason = cause instanceof Error ? cause.message : String(cause);
+    throw new TypeError(`${subject} could not be converted: ${reason}`, { cause });
+  }
+  if (converted === null || typeof converted !== "object" || Array.isArray(converted)) {
+    throw new TypeError(`${subject} must convert to a JSON Schema object.`);
+  }
+  const jsonSchema = converted as Record<string, unknown>;
+  if (io === "input" && jsonSchema.type !== undefined && jsonSchema.type !== "object") {
+    throw new TypeError(`${subject} must describe object arguments.`);
+  }
+  return jsonSchema;
 }
 
 export async function exportProviderManifest(
@@ -46,7 +59,10 @@ export async function exportProviderManifest(
   if (!tools) {
     throw new TypeError("exportProviderManifest: pass either an agent or a tools record.");
   }
-  const descriptors = Object.entries(tools).map(([name, value]) => {
+  const descriptors = Object.entries(tools).map(([name, value], index) => {
+    if (name === "") {
+      throw new TypeError(`exportProviderManifest: tools[${index}] needs a non-empty name.`);
+    }
     const tool = value as ToolFields;
     if (tool.execute === undefined && tool.inputSchema === undefined) {
       throw new TypeError(
