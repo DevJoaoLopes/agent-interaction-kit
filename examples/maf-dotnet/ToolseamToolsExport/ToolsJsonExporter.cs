@@ -29,9 +29,11 @@ public static class ToolsJsonExporter
         {
             writer.WriteStartObject();
             writer.WriteStartArray("tools");
+            var names = new HashSet<string>(StringComparer.Ordinal);
+            var index = 0;
             foreach (var tool in tools)
             {
-                WriteTool(writer, tool);
+                WriteTool(writer, tool, names, index++);
             }
             writer.WriteEndArray();
             writer.WriteEndObject();
@@ -39,7 +41,7 @@ public static class ToolsJsonExporter
         return Encoding.UTF8.GetString(stream.ToArray()) + "\n";
     }
 
-    private static void WriteTool(Utf8JsonWriter writer, AITool tool)
+    private static void WriteTool(Utf8JsonWriter writer, AITool tool, HashSet<string> names, int index)
     {
         if (tool is not AIFunctionDeclaration declaration)
         {
@@ -48,18 +50,41 @@ public static class ToolsJsonExporter
                 nameof(tool));
         }
 
+        var name = declaration.Name;
+        if (string.IsNullOrEmpty(name))
+        {
+            throw new ArgumentException($"tools[{index}] needs a non-empty name.", nameof(tool));
+        }
+        if (!names.Add(name))
+        {
+            throw new ArgumentException($"Duplicate tool name \"{name}\".", nameof(tool));
+        }
+
+        var parameters = declaration.JsonSchema;
+        if (parameters.ValueKind != JsonValueKind.Object ||
+            (parameters.TryGetProperty("type", out var type) &&
+                (type.ValueKind != JsonValueKind.String || type.GetString() != "object")))
+        {
+            throw new ArgumentException($"Tool \"{name}\" parameters must describe object arguments.", nameof(tool));
+        }
+        var result = declaration.ReturnJsonSchema;
+        if (result is { ValueKind: not JsonValueKind.Object })
+        {
+            throw new ArgumentException($"Tool \"{name}\" result schema must be a JSON object.", nameof(tool));
+        }
+
         writer.WriteStartObject();
-        writer.WriteString("name", declaration.Name);
+        writer.WriteString("name", name);
         if (!string.IsNullOrEmpty(declaration.Description))
         {
             writer.WriteString("description", declaration.Description);
         }
         writer.WriteString("executionSide", tool is AIFunction ? "backend" : "frontend");
         writer.WritePropertyName("parameters");
-        declaration.JsonSchema.WriteTo(writer);
+        parameters.WriteTo(writer);
         writer.WriteStartObject("returns");
         writer.WriteString("format", "json");
-        if (declaration.ReturnJsonSchema is { } returnSchema)
+        if (result is { } returnSchema)
         {
             writer.WritePropertyName("schema");
             returnSchema.WriteTo(writer);

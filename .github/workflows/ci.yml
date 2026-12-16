@@ -170,6 +170,18 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: "10.0.x"
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: "pnpm"
+      - name: Build the CLI for the conformance tests
+        working-directory: .
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build:core
       - run: dotnet test ToolseamToolsExport.Tests
       - name: Regenerate the fixture and require no diff
         run: |
