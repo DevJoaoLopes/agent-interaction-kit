@@ -138,9 +138,37 @@ em {
   color: var(--primary);
   font-weight: 400;
 }
+.hero h1 {
+  text-wrap: balance;
+}
+@media (min-width: 640px) {
+  .hero h1 em {
+    display: block;
+  }
+}
 .hero p {
+  max-width: 640px;
+  margin-inline: auto;
+  text-wrap: balance;
   font-size: 17px;
   color: var(--muted-foreground);
+}
+.hero-example {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 6px 14px;
+  margin-top: 20px;
+  font-size: 14px;
+  text-wrap: balance;
+}
+.hero-example code {
+  font-weight: 600;
+}
+.hero-example > code {
+  color: var(--destructive);
+  font-size: 13px;
 }
 .hero-actions {
   display: flex;
