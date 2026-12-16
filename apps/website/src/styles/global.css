@@ -68,7 +68,7 @@ img {
   padding-inline: 40px;
 }
 .site-header {
-  height: 100px;
+  height: 76px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -78,22 +78,15 @@ img {
   display: inline-flex;
   gap: 10px;
   align-items: center;
-  font-size: 29px;
+  font-size: 22px;
   font-weight: 600;
-  letter-spacing: -1.5px;
+  letter-spacing: -0.8px;
 }
-.symbol {
-  font-size: 31px;
-  color: var(--primary);
-}
-.wordmark-detail {
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 0;
-  border-left: 1px solid var(--border);
-  padding-left: 15px;
-  margin-left: 8px;
-  color: var(--muted-foreground);
+.mark {
+  width: 40px;
+  height: 40px;
+  display: block;
+  flex: none;
 }
 nav {
   display: flex;
@@ -328,9 +321,10 @@ em {
   white-space: nowrap;
 }
 .ci-logo {
-  font-size: 38px;
-  letter-spacing: -2px;
-  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
 }
 .manifest-label {
   position: absolute;
@@ -345,6 +339,16 @@ em {
 }
 .consumer-label {
   right: 21%;
+}
+.manifests {
+  display: contents;
+}
+.ecosystem-caption {
+  max-width: 520px;
+  margin: 28px auto 0;
+  color: var(--muted-foreground);
+  font-size: 15px;
+  line-height: 1.6;
 }
 .scroll-cue {
   font-size: 10px;
@@ -431,7 +435,15 @@ pre {
   margin: 0;
 }
 .site-footer .wordmark {
-  font-size: 22px;
+  font-size: 18px;
+}
+.site-footer .mark {
+  width: 28px;
+  height: 28px;
+}
+.ci-logo .mark {
+  width: 36px;
+  height: 36px;
 }
 .skip-link {
   position: absolute;
@@ -449,10 +461,7 @@ pre {
     padding-inline: 22px;
   }
   .site-header {
-    height: 76px;
-  }
-  .wordmark-detail {
-    display: none;
+    height: 64px;
   }
   nav {
     gap: 18px;
@@ -468,85 +477,116 @@ pre {
     font-size: 15px;
   }
   .ecosystem {
-    height: 350px;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    margin-top: 28px;
+    background: none;
+  }
+  .ecosystem-wires {
+    display: none;
+  }
+  .ecosystem-label,
+  .framework-tile,
+  .protocol-tile,
+  .store-window,
+  .ci-tile,
+  .manifest-label {
+    position: static;
+    transform: none;
+    width: auto;
+    left: auto;
+    right: auto;
+    top: auto;
+    height: auto;
   }
   .ecosystem-label {
-    font-size: 8px;
-    top: 18px;
+    font-size: 11px;
+    letter-spacing: 1.6px;
+    text-align: left;
+    margin-top: 10px;
   }
   .framework-tile {
-    width: 32%;
-    left: 0;
-    gap: 8px;
-    height: 70px;
+    justify-content: flex-start;
+    padding-inline: 16px;
+    height: 76px;
+    gap: 14px;
   }
   .mastra-tile {
-    font-size: 23px;
-  }
-  .mastra-tile img {
-    width: 28px;
-  }
-  .maf-tile {
-    font-size: 9px;
-  }
-  .maf-tile img {
-    width: 27px;
-  }
-  .maf-tile strong {
-    font-size: 10px;
-  }
-  .protocol-tile {
-    width: 24%;
-    left: 37%;
-    padding: 15px 8px;
-    top: 35%;
-  }
-  .store-window {
-    width: 32%;
-    right: 0;
-    top: 17%;
-  }
-  .window-bar {
-    padding: 8px 6px;
-    font-size: 7px;
-  }
-  .user-bubble {
-    font-size: 8px;
-    margin: 9px 6px;
-    padding: 6px;
-  }
-  .order-product {
-    margin: 0 6px;
-  }
-  .order-product img {
-    height: 95px;
-  }
-  .order-meta {
-    padding: 8px 6px;
-    font-size: 8px;
-  }
-  .order-meta strong {
-    font-size: 13px;
-  }
-  .order-meta small {
-    font-size: 7px;
-  }
-  .ci-logo {
     font-size: 28px;
   }
+  .mastra-tile img {
+    width: 40px;
+  }
+  .maf-tile {
+    font-size: 13px;
+    text-align: left;
+  }
+  .maf-tile img {
+    width: 36px;
+  }
+  .maf-tile strong {
+    font-size: 16px;
+  }
+  .protocol-tile {
+    padding: 16px 18px;
+  }
+  .protocol-tile img {
+    width: 168px;
+  }
+  .store-window {
+    width: 100%;
+  }
+  .window-bar,
+  .user-bubble,
+  .order-meta,
+  .order-meta small {
+    font-size: 12px;
+  }
+  .window-bar,
+  .order-meta {
+    padding: 12px 14px;
+  }
+  .user-bubble {
+    margin: 12px 14px;
+    padding: 8px 12px;
+  }
+  .order-product {
+    margin: 0 14px;
+  }
+  .order-product img {
+    width: 100%;
+    height: auto;
+    max-height: 160px;
+    object-fit: contain;
+  }
+  .order-meta strong {
+    font-size: 18px;
+  }
   .ci-tile {
-    font-size: 7px;
-    top: 77%;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    width: auto;
+    padding: 4px 2px 0;
+    font-size: 11px;
+    letter-spacing: 1.2px;
+    white-space: normal;
+  }
+  .ci-logo .mark {
+    width: 32px;
+    height: 32px;
+  }
+  .manifests {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
   }
   .manifest-label {
-    font-size: 8px;
-    top: 88%;
-  }
-  .provider-label {
-    left: 15%;
-  }
-  .consumer-label {
-    right: 12%;
+    font-size: 12px;
+    position: static;
   }
   .quickstart {
     grid-template-columns: 1fr;
@@ -575,12 +615,6 @@ pre {
     padding: 12px 16px;
     font-size: 12px;
     gap: 10px;
-  }
-  .ecosystem {
-    height: 300px;
-  }
-  .ecosystem-label {
-    top: 6px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -676,32 +710,48 @@ pre {
   align-items: center;
 }
 .bridge-line {
-  height: 2px;
+  height: 1px;
   background: var(--border);
   flex: 1;
 }
 .check-mark {
-  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 10px 7px;
   border: 1px solid var(--border);
-  border-radius: 12px;
-  font-size: 29px;
-  background: var(--background);
-  text-align: center;
-  line-height: 1.1;
+  border-radius: 16px;
+  background: var(--card);
+  line-height: 1;
+}
+.check-mark img {
+  width: 26px;
+  height: 26px;
+  display: block;
 }
 .check-mark small {
   display: block;
-  font-size: 12px;
-  margin-top: 6px;
+  margin: 0;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
 }
 [data-stage="1"] .check-mark {
-  color: var(--destructive);
   border-color: var(--destructive);
 }
+[data-stage="1"] .check-mark small {
+  color: var(--destructive);
+}
 [data-stage="3"] .check-mark {
-  background: var(--primary);
-  color: white;
   border-color: var(--primary);
+  background: var(--card);
+  color: var(--primary);
+}
+[data-stage="3"] .check-mark small {
+  color: var(--primary);
 }
 [data-stage="3"] .bridge-line {
   background: var(--primary);
@@ -902,12 +952,11 @@ th {
     flex: 0 0 30px;
   }
   .check-mark {
-    padding: 8px 14px;
-    font-size: 20px;
+    padding: 7px 9px 6px;
   }
   .check-mark small {
-    display: inline;
-    margin-left: 6px;
+    display: block;
+    margin: 0;
   }
   .schema-panel {
     padding: 20px;

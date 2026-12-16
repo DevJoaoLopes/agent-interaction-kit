@@ -61,7 +61,8 @@ function Scene({ stage }: { stage: number }) {
       <div className="check-bridge" aria-label="Toolseam contract check">
         <span className="bridge-line" />
         <div className="check-mark">
-          toolseam<small>check</small>
+          <img src="/mark.svg" width="26" height="26" alt="" />
+          <small>check</small>
         </div>
         <span className="bridge-line" />
       </div>
