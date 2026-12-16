@@ -169,7 +169,7 @@ test("website-main.yml: parses cleanly and triggers on CI Matrix push to main", 
   assert.match(cond, /github\.event\.workflow_run\.event == 'push'/);
   assert.match(cond, /github\.event\.workflow_run\.head_branch == 'main'/);
   assert.match(cond, /github\.event\.workflow_run\.conclusion == 'success'/);
-  assert.match(cond, /github\.repository == 'DevJoaoLopes\/agent-interaction-kit'/);
+  assert.match(cond, /github\.repository == 'DevJoaoLopes\/toolseam'/);
 
   // Classify job steps, git diff handling, and exported environment variables
   assert.match(raw, /git diff-tree --no-commit-id --name-only -r -m "\$HEAD_SHA" \| sort -u/);
