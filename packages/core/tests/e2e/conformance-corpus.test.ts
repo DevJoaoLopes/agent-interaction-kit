@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,6 +9,17 @@ import { runManifest } from "../../src/cli/commands/manifest.js";
 const corpus = fileURLToPath(new URL("../../fixtures/conformance/", import.meta.url));
 
 describe("provider adapter conformance corpus", () => {
+  it("contains exactly the 6 conformance case directories", () => {
+    expect(readdirSync(corpus).sort()).toEqual([
+      "consumer-incompatible",
+      "consumer-inconclusive",
+      "consumer-pass",
+      "invalid-declaration",
+      "missing-result-schema",
+      "round-trip",
+    ]);
+  });
+
   it.each([
     { name: "round-trip", exit: 0, status: "pass", diagnostics: [] },
     { name: "consumer-pass", exit: 0, status: "pass", diagnostics: [] },
@@ -52,6 +63,69 @@ describe("provider adapter conformance corpus", () => {
       expect(report.status).toBe(status);
       expect(report.diagnostics).toHaveLength(diagnostics.length);
       expect(report.diagnostics).toEqual(diagnostics.map((d) => expect.objectContaining(d)));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("exits 1 under --strict when both an error and an inconclusive diagnostic occur", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "toolseam-conformance-"));
+    try {
+      const consumer = join(dir, "consumer.json");
+      const output = join(dir, "report.json");
+      writeFileSync(
+        consumer,
+        JSON.stringify({
+          schemaVersion: "1.0.0",
+          consumer: { name: "corpus-web", version: "1.0.0", buildId: "corpus" },
+          protocolProfile: "ag-ui@0.1",
+          contextProfile: "default",
+          requires: [
+            {
+              toolName: "confirmBooking",
+              executionSide: "frontend",
+              expectedParameters: {
+                type: "object",
+                properties: { bookingId: { type: "number" } },
+                required: ["bookingId"],
+              },
+              expectedReturns: {
+                format: "json",
+                schema: {
+                  type: "object",
+                  properties: { confirmed: { type: "boolean" } },
+                  required: ["confirmed"],
+                },
+              },
+            },
+          ],
+        }),
+      );
+      const code = await runCheck({
+        provider: join(corpus, "consumer-inconclusive", "expected.provider.json"),
+        consumer,
+        strict: true,
+        format: "json",
+        output,
+      });
+      expect(code).toBe(1);
+      const report = JSON.parse(readFileSync(output, "utf8"));
+      expect(report.status).toBe("fail");
+      expect(report.diagnostics).toHaveLength(2);
+      expect(report.diagnostics).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            code: "SEAM-INPUT-003",
+            toolName: "confirmBooking",
+            path: "/parameters/properties/bookingId/type",
+          }),
+          expect.objectContaining({
+            code: "SEAM-SCHEMA-001",
+            toolName: "confirmBooking",
+            path: "/returns/schema/properties/confirmed/$ref",
+          }),
+        ]),
+      );
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

@@ -96,4 +96,19 @@ public class ToolsJsonExporterTests
 
         Assert.Contains("HostedWebSearchTool", error.Message);
     }
+
+    [Fact]
+    public void Null_tool_entry_alongside_a_valid_tool_is_rejected_with_its_index()
+    {
+        var valid = SampleTools.Create().First();
+        var error = Assert.Throws<ArgumentException>(() => ToolsJsonExporter.Export([valid, null!]));
+
+        Assert.Contains("tools[1]", error.Message);
+    }
+
+    [Fact]
+    public void Null_tools_collection_throws_ArgumentNullException()
+    {
+        Assert.Throws<ArgumentNullException>(() => ToolsJsonExporter.Export(null!));
+    }
 }

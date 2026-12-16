@@ -148,6 +148,27 @@ describe("exportProviderManifest", () => {
     ).rejects.toThrow(/webSearch.*neither execute nor inputSchema/);
   });
 
+  it("throws a TypeError naming the tool when a tool entry is null or not an object", async () => {
+    await expect(
+      exportProviderManifest({
+        tools: { getWeather: weatherTool, missingTool: null as never },
+        ...meta,
+      }),
+    ).rejects.toThrow(TypeError);
+    await expect(
+      exportProviderManifest({
+        tools: { getWeather: weatherTool, missingTool: null as never },
+        ...meta,
+      }),
+    ).rejects.toThrow(/missingTool/);
+    await expect(
+      exportProviderManifest({
+        tools: { getWeather: weatherTool, badEntry: "not-a-tool" as never },
+        ...meta,
+      }),
+    ).rejects.toThrow(/badEntry/);
+  });
+
   it("requires either an agent or a tools record", async () => {
     // @ts-expect-error neither agent nor tools was given
     await expect(exportProviderManifest({ ...meta })).rejects.toThrow(/agent.*tools/);

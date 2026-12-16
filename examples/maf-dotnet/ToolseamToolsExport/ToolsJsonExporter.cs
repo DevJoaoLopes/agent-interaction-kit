@@ -24,6 +24,8 @@ public static class ToolsJsonExporter
     /// </summary>
     public static string Export(IEnumerable<AITool> tools)
     {
+        ArgumentNullException.ThrowIfNull(tools);
+
         using var stream = new MemoryStream();
         using (var writer = new Utf8JsonWriter(stream, WriterOptions))
         {
@@ -43,6 +45,11 @@ public static class ToolsJsonExporter
 
     private static void WriteTool(Utf8JsonWriter writer, AITool tool, HashSet<string> names, int index)
     {
+        if (tool is null)
+        {
+            throw new ArgumentException($"tools[{index}] must not be null.", nameof(tool));
+        }
+
         if (tool is not AIFunctionDeclaration declaration)
         {
             throw new ArgumentException(

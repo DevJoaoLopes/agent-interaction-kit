@@ -63,6 +63,11 @@ export async function exportProviderManifest(
     if (name === "") {
       throw new TypeError(`exportProviderManifest: tools[${index}] needs a non-empty name.`);
     }
+    if (value === null || typeof value !== "object" || Array.isArray(value)) {
+      throw new TypeError(
+        `exportProviderManifest: tool "${name}" must be an object describing a Mastra tool.`,
+      );
+    }
     const tool = value as ToolFields;
     if (tool.execute === undefined && tool.inputSchema === undefined) {
       throw new TypeError(
