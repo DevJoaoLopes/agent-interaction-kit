@@ -89,11 +89,11 @@ function frontendPair(
 }
 
 describe("argument scalar types", () => {
-  it("fails with AIK-INPUT-003 when a backend tool argument type differs (UI reads string, provider is number)", () => {
+  it("fails with SEAM-INPUT-003 when a backend tool argument type differs (UI reads string, provider is number)", () => {
     const { provider, consumer } = backendPair({ type: "number" }, { type: "string" });
     const report = evaluateCompatibility(provider, consumer);
     expect(report.status).toBe("fail");
-    const diag = report.diagnostics.find((item) => item.code === "AIK-INPUT-003");
+    const diag = report.diagnostics.find((item) => item.code === "SEAM-INPUT-003");
     expect(diag).toBeDefined();
     expect(diag?.path).toBe("/parameters/properties/units/type");
     expect(diag?.expected).toBe("string");
@@ -111,17 +111,17 @@ describe("argument scalar types", () => {
     const { provider, consumer } = backendPair({ type: "number" }, { type: "integer" });
     const report = evaluateCompatibility(provider, consumer);
     expect(report.status).toBe("fail");
-    const diag = report.diagnostics.find((item) => item.code === "AIK-INPUT-003");
+    const diag = report.diagnostics.find((item) => item.code === "SEAM-INPUT-003");
     expect(diag).toBeDefined();
     expect(diag?.expected).toBe("integer");
     expect(diag?.actual).toBe("number");
   });
 
-  it("fails with AIK-INPUT-003 when a frontend tool emitter type is incompatible with the receptor", () => {
+  it("fails with SEAM-INPUT-003 when a frontend tool emitter type is incompatible with the receptor", () => {
     const { provider, consumer } = frontendPair({ type: "string" }, { type: "number" });
     const report = evaluateCompatibility(provider, consumer);
     expect(report.status).toBe("fail");
-    const diag = report.diagnostics.find((item) => item.code === "AIK-INPUT-003");
+    const diag = report.diagnostics.find((item) => item.code === "SEAM-INPUT-003");
     expect(diag).toBeDefined();
     expect(diag?.path).toBe("/parameters/properties/count/type");
     expect(diag?.expected).toBe("number");
@@ -139,7 +139,7 @@ describe("argument scalar types", () => {
     const { provider, consumer } = frontendPair({ type: "number" }, { type: "integer" });
     const report = evaluateCompatibility(provider, consumer);
     expect(report.status).toBe("fail");
-    const diag = report.diagnostics.find((item) => item.code === "AIK-INPUT-003");
+    const diag = report.diagnostics.find((item) => item.code === "SEAM-INPUT-003");
     expect(diag).toBeDefined();
     expect(diag?.expected).toBe("integer");
     expect(diag?.actual).toBe("number");

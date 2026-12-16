@@ -7,7 +7,7 @@ import type {
 import { evaluateCompatibility } from "../../src/core/compatibility.js";
 
 // Constructs the checker does not compare yet must not pass silently: they
-// are reported as AIK-SCHEMA-001 (unknown), which fails only with --strict.
+// are reported as SEAM-SCHEMA-001 (unknown), which fails only with --strict.
 function pair(): { provider: ProviderManifest; consumer: ConsumerExpectations } {
   return {
     provider: {
@@ -51,13 +51,13 @@ function withReturns(provider: Record<string, unknown>, consumer: Record<string,
 function expectUnknownAt(report: ReturnType<typeof evaluateCompatibility>, path: string): void {
   expect(report.status).toBe("unknown");
   expect(report.diagnostics).toContainEqual(
-    expect.objectContaining({ code: "AIK-SCHEMA-001", severity: "unknown", path }),
+    expect.objectContaining({ code: "SEAM-SCHEMA-001", severity: "unknown", path }),
   );
 }
 
 describe("uncompared schema constructs", () => {
   it.each(["if", "then", "else", "dependentRequired", "dependentSchemas"])(
-    "reports %s in parameters as AIK-SCHEMA-001",
+    "reports %s in parameters as SEAM-SCHEMA-001",
     (keyword) => {
       const schema = { type: "object", properties: {}, [keyword]: {} } as ToolParameterSchema;
       expectUnknownAt(
@@ -67,7 +67,7 @@ describe("uncompared schema constructs", () => {
     },
   );
 
-  it("reports a prefixItems tuple in a result as AIK-SCHEMA-001", () => {
+  it("reports a prefixItems tuple in a result as SEAM-SCHEMA-001", () => {
     const report = withReturns(
       { type: "array", prefixItems: [{ type: "string" }, { type: "integer" }] },
       { type: "array", prefixItems: [{ type: "string" }, { type: "string" }] },
@@ -75,7 +75,7 @@ describe("uncompared schema constructs", () => {
     expectUnknownAt(report, "/returns/schema/prefixItems");
   });
 
-  it("reports a draft-07 items array in a result as AIK-SCHEMA-001", () => {
+  it("reports a draft-07 items array in a result as SEAM-SCHEMA-001", () => {
     const report = withReturns(
       { type: "array", items: [{ type: "string" }, { type: "integer" }] },
       { type: "array", items: [{ type: "string" }, { type: "string" }] },
@@ -83,7 +83,7 @@ describe("uncompared schema constructs", () => {
     expectUnknownAt(report, "/returns/schema/items");
   });
 
-  it("reports a nested object argument as AIK-SCHEMA-001", () => {
+  it("reports a nested object argument as SEAM-SCHEMA-001", () => {
     const report = withParameters(
       {
         type: "object",
@@ -99,7 +99,7 @@ describe("uncompared schema constructs", () => {
     expectUnknownAt(report, "/parameters/properties/addr");
   });
 
-  it("reports an array argument as AIK-SCHEMA-001", () => {
+  it("reports an array argument as SEAM-SCHEMA-001", () => {
     const report = withParameters(
       { type: "object", properties: { tags: { type: "array", items: { type: "integer" } } } },
       { type: "object", properties: { tags: { type: "array", items: { type: "string" } } } },
@@ -122,8 +122,8 @@ describe("uncompared schema constructs", () => {
     );
     expect(report.status).toBe("fail");
     expect(report.diagnostics.map((d) => d.code).sort()).toEqual([
-      "AIK-INPUT-003",
-      "AIK-SCHEMA-001",
+      "SEAM-INPUT-003",
+      "SEAM-SCHEMA-001",
     ]);
   });
 });

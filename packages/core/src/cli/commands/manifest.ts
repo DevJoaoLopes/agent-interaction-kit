@@ -209,7 +209,7 @@ export async function runManifest(options: ManifestCommandOptions): Promise<numb
     return 0;
   } catch (error) {
     if (error instanceof ManifestInputError || error instanceof TypeError) {
-      console.error(`[AIK-ERROR] ${error.message}`);
+      console.error(`[SEAM-ERROR] ${error.message}`);
       return 2;
     }
     throw error;

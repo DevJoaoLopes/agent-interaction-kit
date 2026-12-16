@@ -15,7 +15,7 @@ describe("Reporters", () => {
     checkedTools: ["searchDocuments"],
     diagnostics: [
       {
-        code: "AIK-RESULT-001",
+        code: "SEAM-RESULT-001",
         severity: "error",
         toolName: "searchDocuments",
         message: 'Result root type mismatch: consumer expects "array", provider produces "object".',
@@ -27,14 +27,14 @@ describe("Reporters", () => {
     const jsonStr = formatJsonReport(sampleReport);
     const parsed = JSON.parse(jsonStr);
     expect(parsed.status).toBe("fail");
-    expect(parsed.diagnostics[0].code).toBe("AIK-RESULT-001");
+    expect(parsed.diagnostics[0].code).toBe("SEAM-RESULT-001");
   });
 
   it("formats JUnit XML report with failure tags", () => {
     const xml = formatJunitReport(sampleReport);
-    expect(xml).toContain('<testsuites name="AIK Compatibility Checks"');
+    expect(xml).toContain('<testsuites name="Toolseam Compatibility Checks"');
     expect(xml).toContain('<failure message="Result root type mismatch');
-    expect(xml).toContain('classname="AIK.searchDocuments"');
+    expect(xml).toContain('classname="toolseam.searchDocuments"');
     expect(xml).toContain('tests="1" failures="1"');
   });
 
@@ -47,7 +47,7 @@ describe("Reporters", () => {
       checkedTools: ["search<Special>&Tools"],
       diagnostics: [
         {
-          code: "AIK-SCHEMA-001",
+          code: "SEAM-SCHEMA-001",
           severity: "unknown",
           toolName: "search<Special>&Tools",
           message: 'Unsupported construct with <special> & "quotes"',
@@ -56,7 +56,7 @@ describe("Reporters", () => {
     };
 
     const xml = formatJunitReport(warningReport);
-    expect(xml).toContain('classname="AIK.search&lt;Special&gt;&amp;Tools"');
+    expect(xml).toContain('classname="toolseam.search&lt;Special&gt;&amp;Tools"');
     expect(xml).toContain(
       '<warning message="Unsupported construct with &lt;special&gt; &amp; &quot;quotes&quot;"',
     );
@@ -73,13 +73,13 @@ describe("Reporters", () => {
       checkedTools: ["toolA", "toolB"],
       diagnostics: [
         {
-          code: "AIK-INPUT-001",
+          code: "SEAM-INPUT-001",
           severity: "error",
           toolName: "toolA",
           message: "Missing arg",
         },
         {
-          code: "AIK-INPUT-002",
+          code: "SEAM-INPUT-002",
           severity: "error",
           toolName: "toolA",
           message: "Enum mismatch",
@@ -96,8 +96,8 @@ describe("Reporters", () => {
 
   it("formats Terminal report with human readable output", () => {
     const output = formatTerminalReport(sampleReport);
-    expect(output).toContain("AIK Check Failed");
-    expect(output).toContain("[AIK-RESULT-001]");
+    expect(output).toContain("Toolseam Check Failed");
+    expect(output).toContain("[SEAM-RESULT-001]");
     expect(output).toContain("searchDocuments");
   });
 
@@ -107,7 +107,7 @@ describe("Reporters", () => {
       status: "pass",
       diagnostics: [
         {
-          code: "AIK-INPUT-001",
+          code: "SEAM-INPUT-001",
           severity: "warning",
           toolName: "showWeather",
           message: "optional",

@@ -2,7 +2,7 @@ using System.Text.Json;
 using Microsoft.Extensions.AI;
 using Xunit;
 
-namespace AikToolsExport.Tests;
+namespace ToolseamToolsExport.Tests;
 
 public class ToolsJsonExporterTests
 {

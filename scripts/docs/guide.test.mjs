@@ -80,18 +80,18 @@ describe("end-to-end guide (docs/guides/end-to-end.md)", () => {
   let checkoutRoot;
 
   before(() => {
-    project = mkdtempSync(path.join(os.tmpdir(), "aik-guide-project-"));
-    packDir = path.join(project, "vendor", "aik");
-    copilotkitProject = mkdtempSync(path.join(os.tmpdir(), "aik-guide-copilotkit-"));
+    project = mkdtempSync(path.join(os.tmpdir(), "toolseam-guide-project-"));
+    packDir = path.join(project, "vendor", "toolseam");
+    copilotkitProject = mkdtempSync(path.join(os.tmpdir(), "toolseam-guide-copilotkit-"));
     writeFileSync(
       path.join(project, "package.json"),
-      JSON.stringify({ name: "aik-guide-demo", private: true, type: "module" }),
+      JSON.stringify({ name: "toolseam-guide-demo", private: true, type: "module" }),
     );
   });
 
   after(() => {
     for (const dir of [project, copilotkitProject, checkoutRoot]) {
-      if (process.env.AIK_GUIDE_KEEP === "1") console.log(`kept ${dir}`);
+      if (process.env.TOOLSEAM_GUIDE_KEEP === "1") console.log(`kept ${dir}`);
       else if (dir) rmSync(dir, { recursive: true, force: true });
     }
   });
@@ -117,7 +117,7 @@ describe("end-to-end guide (docs/guides/end-to-end.md)", () => {
   });
 
   test("the commands and code in the guide run in a clean project", () => {
-    const context = { cwd: project, env: { AIK_REPO: root, AIK_PACK_DIR: packDir } };
+    const context = { cwd: project, env: { TOOLSEAM_REPO: root, TOOLSEAM_PACK_DIR: packDir } };
     let previousOutput = "";
 
     for (const block of blocks) {
@@ -161,10 +161,10 @@ describe("end-to-end guide (docs/guides/end-to-end.md)", () => {
     }
 
     for (const generated of [
-      "aik.provider.json",
-      "aik.provider.maf.json",
-      "aik.consumer.json",
-      "aik.wire.json",
+      "toolseam.provider.json",
+      "toolseam.provider.maf.json",
+      "toolseam.consumer.json",
+      "toolseam.wire.json",
     ]) {
       assert.ok(existsSync(path.join(project, generated)), `${generated} was not generated`);
     }
@@ -189,7 +189,7 @@ describe("end-to-end guide (docs/guides/end-to-end.md)", () => {
   test("a fresh checkout of the project passes with npm ci and test:contracts", () => {
     // CI starts from the committed files only: no node_modules and nothing outside the project.
     // The copy sits two levels deeper than the project, so a path outside it cannot resolve by chance.
-    checkoutRoot = mkdtempSync(path.join(os.tmpdir(), "aik-guide-checkout-"));
+    checkoutRoot = mkdtempSync(path.join(os.tmpdir(), "toolseam-guide-checkout-"));
     const checkout = path.join(checkoutRoot, "ci", "project");
     cpSync(project, checkout, {
       recursive: true,
@@ -207,7 +207,7 @@ describe("end-to-end guide (docs/guides/end-to-end.md)", () => {
 
   test(
     "the CopilotKit snippet type-checks against @copilotkit/react-core",
-    { skip: process.env.AIK_GUIDE_SKIP_COPILOTKIT === "1" },
+    { skip: process.env.TOOLSEAM_GUIDE_SKIP_COPILOTKIT === "1" },
     () => {
       const packages = [
         "@copilotkit/react-core@1.90.2",
@@ -218,10 +218,10 @@ describe("end-to-end guide (docs/guides/end-to-end.md)", () => {
         "typescript",
         "@types/node@^22",
       ];
-      const tarball = path.join(packDir, "agent-interaction-kit-core-*.tgz");
+      const tarball = path.join(packDir, "toolseam-core-*.tgz");
       writeFileSync(
         path.join(copilotkitProject, "package.json"),
-        JSON.stringify({ name: "aik-guide-copilotkit", private: true, type: "module" }),
+        JSON.stringify({ name: "toolseam-guide-copilotkit", private: true, type: "module" }),
       );
       const install = sh(
         `npm install --save-dev --ignore-scripts --no-audit --no-fund ${tarball} ${packages.join(" ")}`,

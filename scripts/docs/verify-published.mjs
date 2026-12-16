@@ -165,7 +165,7 @@ export async function verifyPublished(options = {}) {
   const commands = parseSnippets(pages[1], versionInfo.version);
   const packageSource = testTarball
     ? path.resolve(testTarball)
-    : `@agent-interaction-kit/core@${versionInfo.version}`;
+    : `@toolseam/core@${versionInfo.version}`;
   const { cwd, run, cli, cleanup } = createPackageConsumer({
     source: packageSource,
     version: versionInfo.version,
@@ -174,7 +174,7 @@ export async function verifyPublished(options = {}) {
   const check = (
     args,
     code = 0,
-    output = /^✔ AIK Check Passed: all tools compatible \(context: "[^"\r\n]+"\)\r?\n {2}Producer Build: [^\r\n]+ \| Consumer Build: [^\r\n]+\r?\n\r?\nSummary: [1-9]\d* tools checked, 0 diagnostics\.$/,
+    output = /^✔ Toolseam Check Passed: all tools compatible \(context: "[^"\r\n]+"\)\r?\n {2}Producer Build: [^\r\n]+ \| Consumer Build: [^\r\n]+\r?\n\r?\nSummary: [1-9]\d* tools checked, 0 diagnostics\.$/,
     result = cli(args),
   ) => {
     assert.equal(
@@ -190,12 +190,12 @@ export async function verifyPublished(options = {}) {
   };
   try {
     // These are the public download filenames, not copies fabricated for arbitrary snippet paths.
-    writeFileSync(path.join(cwd, "aik.provider.json"), providerText);
-    writeFileSync(path.join(cwd, "aik.consumer.json"), consumerText);
+    writeFileSync(path.join(cwd, "toolseam.provider.json"), providerText);
+    writeFileSync(path.join(cwd, "toolseam.consumer.json"), consumerText);
     const packageFile = path.join(cwd, "package.json");
     const pkg = JSON.parse(readFileSync(packageFile, "utf8"));
     // Only tokens accepted by the grammar reach this npm script, never raw HTML.
-    pkg.scripts = { "test:contracts": ["aik", ...commands.at(-1).args].join(" ") };
+    pkg.scripts = { "test:contracts": ["toolseam", ...commands.at(-1).args].join(" ") };
     writeFileSync(packageFile, JSON.stringify(pkg));
     const runScript = () => run("npm", ["run", "--silent", "test:contracts"]);
     for (const { id, args } of commands) {
@@ -207,7 +207,7 @@ export async function verifyPublished(options = {}) {
           ? runScript()
           : id === "docs-dlx" && !testTarball
             ? run("pnpm", ["dlx", packageSource, ...args])
-            : run("npx", ["--no-install", "aik", ...args]);
+            : run("npx", ["--no-install", "toolseam", ...args]);
       check(args, undefined, undefined, result);
     }
     // The CI snippet is allowlisted, not executed as YAML or a remote npm script.
@@ -230,7 +230,7 @@ export async function verifyPublished(options = {}) {
     schema.properties = { ...remaining, amount: total };
     schema.required = schema.required.map((key) => (key === "total" ? "amount" : key));
     writeFileSync(path.join(cwd, args[2]), JSON.stringify(brokenProvider));
-    check(args, 1, /AIK-RESULT-002/);
+    check(args, 1, /SEAM-RESULT-002/);
     writeFileSync(path.join(cwd, args[2]), providerText);
     check(args);
     return {

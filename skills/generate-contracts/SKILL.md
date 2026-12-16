@@ -1,11 +1,11 @@
 ---
 name: generate-contracts
-description: Generates or updates AIK contract manifests (aik.provider.json and aik.consumer.json) for .NET MAF or Mastra backends and React / CopilotKit frontends, preferring the AIK generators over hand-written JSON.
+description: Generates or updates Toolseam contract manifests (toolseam.provider.json and toolseam.consumer.json) for .NET MAF or Mastra backends and React / CopilotKit frontends, preferring the Toolseam generators over hand-written JSON.
 ---
 
-# Generate AIK Contracts
+# Generate Toolseam Contracts
 
-This skill tells an AI coding agent how to produce accurate Agent Interaction Kit (AIK) manifests for an application. Generate the manifests from code whenever a generator exists; write JSON by hand only as a last resort.
+This skill tells an AI coding agent how to produce accurate Toolseam manifests for an application. Generate the manifests from code whenever a generator exists; write JSON by hand only as a last resort.
 
 ## 1. When to Use
 - When introducing a new tool in the backend agent.
@@ -16,10 +16,10 @@ This skill tells an AI coding agent how to produce accurate Agent Interaction Ki
 ## 2. Provider manifest (backend)
 
 ### Mastra (TypeScript)
-Use `exportProviderManifest` from `@agent-interaction-kit/mastra`. It reads the agent's tools: a tool with `execute` becomes a `backend` tool, a tool without `execute` becomes a `frontend` tool, and `requireApproval` becomes `requiresApproval`.
+Use `exportProviderManifest` from `@toolseam/mastra`. It reads the agent's tools: a tool with `execute` becomes a `backend` tool, a tool without `execute` becomes a `frontend` tool, and `requireApproval` becomes `requiresApproval`.
 
 ```typescript
-import { exportProviderManifest } from "@agent-interaction-kit/mastra";
+import { exportProviderManifest } from "@toolseam/mastra";
 
 const manifest = await exportProviderManifest({
   agent,
@@ -29,27 +29,27 @@ const manifest = await exportProviderManifest({
 });
 ```
 
-Write `manifest` to `aik.provider.json` from a script that CI runs.
+Write `manifest` to `toolseam.provider.json` from a script that CI runs.
 
 ### Microsoft Agent Framework (.NET)
 Tools are `AIFunction`s created with `AIFunctionFactory.Create` (or other `AIFunctionDeclaration`s). Do not hand-copy their schemas. Follow [`examples/maf-dotnet`](../../examples/maf-dotnet): the exporter writes each tool's name, description, argument JSON Schema and return JSON Schema to a tools-json file, and the CLI turns it into a manifest:
 
 ```bash
-aik manifest --from tools-json tools.json \
+toolseam manifest --from tools-json tools.json \
   --producer-name booking-agent --producer-version 1.0.0 --build-id "$GIT_SHA" \
-  -o aik.provider.json
+  -o toolseam.provider.json
 ```
 
 ### Any other stack
-Export the tool list as tools-json (an array of `{ name, description?, executionSide, parameters, returns?, requiresApproval? }`) and run `aik manifest --from tools-json`. To check what the frontend really sends, capture an AG-UI `RunAgentInput` and run `aik manifest --from ag-ui`.
+Export the tool list as tools-json (an array of `{ name, description?, executionSide, parameters, returns?, requiresApproval? }`) and run `toolseam manifest --from tools-json`. To check what the frontend really sends, capture an AG-UI `RunAgentInput` and run `toolseam manifest --from ag-ui`.
 
 ## 3. Consumer expectations (frontend)
 
 ### React / CopilotKit
-Declare each tool once with `defineToolContract` from `@agent-interaction-kit/core/builders`. Spread `tool` into CopilotKit v2 `useFrontendTool` (or `useRenderTool` for a backend tool the UI renders, with `executionSide: "backend"`), and collect `requirement` with `createConsumerExpectations`:
+Declare each tool once with `defineToolContract` from `@toolseam/core/builders`. Spread `tool` into CopilotKit v2 `useFrontendTool` (or `useRenderTool` for a backend tool the UI renders, with `executionSide: "backend"`), and collect `requirement` with `createConsumerExpectations`:
 
 ```typescript
-import { createConsumerExpectations, defineToolContract } from "@agent-interaction-kit/core/builders";
+import { createConsumerExpectations, defineToolContract } from "@toolseam/core/builders";
 import { z } from "zod";
 
 export const getWeather = defineToolContract({
@@ -66,7 +66,7 @@ export const consumer = createConsumerExpectations({
 });
 ```
 
-Write `consumer` to `aik.consumer.json` from a script that CI runs.
+Write `consumer` to `toolseam.consumer.json` from a script that CI runs.
 
 ### When a tool has no schema in code
 Only then write the requirement by hand. Read the component that renders the result to find the fields it reads (CopilotKit passes `result` to `render` as a string; follow the `JSON.parse`), and list only those fields under `expectedReturns.schema.required`.
@@ -75,7 +75,7 @@ Only then write the requirement by hand. Read the component that renders the res
 After generating the manifests, run:
 
 ```bash
-npx --no-install aik check --provider ./path/to/aik.provider.json --consumer ./path/to/aik.consumer.json --strict
+npx --no-install toolseam check --provider ./path/to/toolseam.provider.json --consumer ./path/to/toolseam.consumer.json --strict
 ```
 
-Exit code `0` means compatible. `1` is a breaking change; fix the code or the contract. `2` is invalid input or, with `--strict`, a schema AIK cannot compare (`AIK-SCHEMA-001`). Do not drop `--strict` to make the check pass.
+Exit code `0` means compatible. `1` is a breaking change; fix the code or the contract. `2` is invalid input or, with `--strict`, a schema Toolseam cannot compare (`SEAM-SCHEMA-001`). Do not drop `--strict` to make the check pass.

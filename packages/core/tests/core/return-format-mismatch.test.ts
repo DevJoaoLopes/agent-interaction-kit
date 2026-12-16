@@ -37,10 +37,10 @@ function manifests(
 }
 
 describe("return format mismatch", () => {
-  it("fails with AIK-RESULT-004 when the consumer expects json and the provider returns text", () => {
+  it("fails with SEAM-RESULT-004 when the consumer expects json and the provider returns text", () => {
     const report = evaluateCompatibility(...manifests("text", "json"));
     expect(report.status).toBe("fail");
-    const diag = report.diagnostics.find((item) => item.code === "AIK-RESULT-004");
+    const diag = report.diagnostics.find((item) => item.code === "SEAM-RESULT-004");
     expect(diag).toBeDefined();
     expect(diag?.expected).toBe("json");
     expect(diag?.actual).toBe("text");
@@ -52,7 +52,7 @@ describe("return format mismatch", () => {
     expect(report.diagnostics).toEqual([]);
   });
 
-  it("still reports AIK-RESULT-004 when a format mismatch is paired with an unsupported $ref schema", () => {
+  it("still reports SEAM-RESULT-004 when a format mismatch is paired with an unsupported $ref schema", () => {
     const provider = {
       schemaVersion: "1.0.0",
       producer: { name: "backend", version: "1.0.0", buildId: "b1" },
@@ -82,10 +82,10 @@ describe("return format mismatch", () => {
     };
     const report = evaluateCompatibility(provider, consumer);
     expect(report.status).toBe("fail");
-    const formatDiag = report.diagnostics.find((item) => item.code === "AIK-RESULT-004");
+    const formatDiag = report.diagnostics.find((item) => item.code === "SEAM-RESULT-004");
     expect(formatDiag).toBeDefined();
     expect(formatDiag?.expected).toBe("json");
     expect(formatDiag?.actual).toBe("text");
-    expect(report.diagnostics.some((item) => item.code === "AIK-SCHEMA-001")).toBe(true);
+    expect(report.diagnostics.some((item) => item.code === "SEAM-SCHEMA-001")).toBe(true);
   });
 });

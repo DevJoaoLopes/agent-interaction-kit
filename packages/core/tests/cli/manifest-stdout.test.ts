@@ -5,7 +5,7 @@ import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const pkgRoot = path.resolve(import.meta.dirname, "../..");
-const bin = path.join(pkgRoot, "dist/bin/aik.js");
+const bin = path.join(pkgRoot, "dist/bin/toolseam.js");
 const producer = ["--producer-name", "a", "--producer-version", "1", "--build-id", "b"];
 
 function largeToolsInput(): string {
@@ -36,7 +36,7 @@ function collect(stream: NodeJS.ReadableStream): Promise<Buffer> {
   });
 }
 
-describe("aik manifest stdout (built binary)", () => {
+describe("toolseam manifest stdout (built binary)", () => {
   let dir: string;
   let input: string;
   let expected: unknown;
@@ -46,7 +46,7 @@ describe("aik manifest stdout (built binary)", () => {
     execFileSync("pnpm", ["exec", "tsup"], { cwd: pkgRoot, stdio: "pipe" });
     expect(fs.existsSync(bin)).toBe(true);
 
-    dir = fs.mkdtempSync(path.join(os.tmpdir(), "aik-manifest-stdout-"));
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), "toolseam-manifest-stdout-"));
     input = path.join(dir, "tools.json");
     fs.writeFileSync(input, largeToolsInput());
 

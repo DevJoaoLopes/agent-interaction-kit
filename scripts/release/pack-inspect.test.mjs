@@ -38,7 +38,7 @@ test("isAllowedPath permits only allowed root files and dist/ contents", () => {
   assert.equal(isAllowedPath("package.json"), true);
   assert.equal(isAllowedPath("README.md"), true);
   assert.equal(isAllowedPath("LICENSE"), true);
-  assert.equal(isAllowedPath("dist/bin/aik.js"), true);
+  assert.equal(isAllowedPath("dist/bin/toolseam.js"), true);
   assert.equal(isAllowedPath("dist/index.js"), true);
   assert.equal(isAllowedPath("dist/contracts/index.d.ts"), true);
 
@@ -53,7 +53,7 @@ test("isAllowedPath permits only allowed root files and dist/ contents", () => {
 
 test("validatePackContents accepts valid file list with required targets", () => {
   const pkg = {
-    bin: { aik: "./dist/bin/aik.js" },
+    bin: { toolseam: "./dist/bin/toolseam.js" },
     exports: {
       ".": { import: "./dist/index.js", types: "./dist/index.d.ts" },
       "./contracts": { import: "./dist/contracts/index.js", types: "./dist/contracts/index.d.ts" },
@@ -63,7 +63,7 @@ test("validatePackContents accepts valid file list with required targets", () =>
     { path: "package.json" },
     { path: "README.md" },
     { path: "LICENSE" },
-    { path: "dist/bin/aik.js" },
+    { path: "dist/bin/toolseam.js" },
     { path: "dist/index.js" },
     { path: "dist/index.d.ts" },
     { path: "dist/contracts/index.js" },
@@ -76,14 +76,14 @@ test("validatePackContents accepts valid file list with required targets", () =>
 
 test("validatePackContents rejects package containing .env files", () => {
   const pkg = {
-    bin: { aik: "./dist/bin/aik.js" },
+    bin: { toolseam: "./dist/bin/toolseam.js" },
     exports: { ".": "./dist/index.js" },
   };
   const baseFiles = [
     { path: "package.json" },
     { path: "README.md" },
     { path: "LICENSE" },
-    { path: "dist/bin/aik.js" },
+    { path: "dist/bin/toolseam.js" },
     { path: "dist/index.js" },
   ];
 
@@ -97,14 +97,14 @@ test("validatePackContents rejects package containing .env files", () => {
 
 test("validatePackContents rejects source, test, and fixture files", () => {
   const pkg = {
-    bin: { aik: "./dist/bin/aik.js" },
+    bin: { toolseam: "./dist/bin/toolseam.js" },
     exports: { ".": "./dist/index.js" },
   };
   const baseFiles = [
     { path: "package.json" },
     { path: "README.md" },
     { path: "LICENSE" },
-    { path: "dist/bin/aik.js" },
+    { path: "dist/bin/toolseam.js" },
     { path: "dist/index.js" },
   ];
 
@@ -123,7 +123,7 @@ test("validatePackContents rejects source, test, and fixture files", () => {
 
 test("validatePackContents rejects missing export target", () => {
   const pkg = {
-    bin: { aik: "./dist/bin/aik.js" },
+    bin: { toolseam: "./dist/bin/toolseam.js" },
     exports: {
       ".": "./dist/index.js",
       "./reporters": "./dist/reporters/index.js",
@@ -133,7 +133,7 @@ test("validatePackContents rejects missing export target", () => {
     { path: "package.json" },
     { path: "README.md" },
     { path: "LICENSE" },
-    { path: "dist/bin/aik.js" },
+    { path: "dist/bin/toolseam.js" },
     { path: "dist/index.js" },
   ];
 
@@ -145,7 +145,7 @@ test("validatePackContents rejects missing export target", () => {
 
 test("validatePackContents rejects missing bin target", () => {
   const pkg = {
-    bin: { aik: "./dist/bin/aik.js" },
+    bin: { toolseam: "./dist/bin/toolseam.js" },
     exports: { ".": "./dist/index.js" },
   };
   const files = [
@@ -157,14 +157,14 @@ test("validatePackContents rejects missing bin target", () => {
 
   assert.throws(
     () => validatePackContents(files, pkg),
-    (err) => err.message.includes("missing required targets: dist/bin/aik.js"),
+    (err) => err.message.includes("missing required targets: dist/bin/toolseam.js"),
   );
 });
 
 test("inspectPackage validates real packages/core npm pack dry-run", () => {
   const coreDir = path.join(root, "packages/core");
   if (!existsSync(path.join(coreDir, "dist/index.js"))) {
-    execFileSync("pnpm", ["--filter", "@agent-interaction-kit/core", "build"], {
+    execFileSync("pnpm", ["--filter", "@toolseam/core", "build"], {
       cwd: root,
       stdio: "ignore",
     });
@@ -172,7 +172,7 @@ test("inspectPackage validates real packages/core npm pack dry-run", () => {
   const result = inspectPackage(coreDir);
   assert.ok(result.filePaths.length > 0);
   assert.ok(result.requiredTargets.length > 0);
-  assert.ok(result.requiredTargets.includes("dist/bin/aik.js"));
+  assert.ok(result.requiredTargets.includes("dist/bin/toolseam.js"));
   assert.ok(result.requiredTargets.includes("dist/index.js"));
   assert.ok(result.requiredTargets.includes("dist/contracts/index.js"));
   assert.ok(result.requiredTargets.includes("dist/core/index.js"));

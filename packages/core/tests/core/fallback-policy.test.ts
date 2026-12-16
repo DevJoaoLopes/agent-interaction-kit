@@ -33,13 +33,13 @@ function consumer(requirement: ConsumerRequirement): ConsumerExpectations {
 
 describe("consumer fallbackPolicy", () => {
   it.each([undefined, "fail-fast"] as const)(
-    "fails with AIK-TOOL-001 for a missing tool when fallbackPolicy is %s",
+    "fails with SEAM-TOOL-001 for a missing tool when fallbackPolicy is %s",
     (fallbackPolicy) => {
       const requirement: ConsumerRequirement = { toolName: "missing", executionSide: "backend" };
       if (fallbackPolicy) requirement.fallbackPolicy = fallbackPolicy;
       const report = evaluateCompatibility(provider, consumer(requirement));
       expect(report.status).toBe("fail");
-      expect(report.diagnostics.map((d) => d.code)).toEqual(["AIK-TOOL-001"]);
+      expect(report.diagnostics.map((d) => d.code)).toEqual(["SEAM-TOOL-001"]);
     },
   );
 
@@ -59,7 +59,7 @@ describe("consumer fallbackPolicy", () => {
       consumer({ toolName: "ping", executionSide: "frontend", fallbackPolicy: "silent-ignore" }),
     );
     expect(report.status).toBe("fail");
-    expect(report.diagnostics.map((d) => d.code)).toContain("AIK-TOOL-002");
+    expect(report.diagnostics.map((d) => d.code)).toContain("SEAM-TOOL-002");
   });
 
   it("does not hide an argument error with silent-ignore", () => {
@@ -77,6 +77,6 @@ describe("consumer fallbackPolicy", () => {
       }),
     );
     expect(report.status).toBe("fail");
-    expect(report.diagnostics.map((d) => d.code)).toEqual(["AIK-INPUT-003"]);
+    expect(report.diagnostics.map((d) => d.code)).toEqual(["SEAM-INPUT-003"]);
   });
 });

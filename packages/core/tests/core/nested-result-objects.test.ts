@@ -36,7 +36,7 @@ function consumer(schema: Record<string, unknown>): ConsumerExpectations {
 }
 
 describe("nested result objects and array items", () => {
-  it("fails with AIK-RESULT-002 when a nested required field is missing", () => {
+  it("fails with SEAM-RESULT-002 when a nested required field is missing", () => {
     const report = evaluateCompatibility(
       provider({
         type: "object",
@@ -56,25 +56,25 @@ describe("nested result objects and array items", () => {
       }),
     );
     expect(report.status).toBe("fail");
-    const diag = report.diagnostics.find((item) => item.code === "AIK-RESULT-002");
+    const diag = report.diagnostics.find((item) => item.code === "SEAM-RESULT-002");
     expect(diag).toBeDefined();
     expect(diag?.path).toBe("/returns/schema/properties/data/properties/title");
   });
 
-  it("fails with AIK-RESULT-003 when array item scalar types differ", () => {
+  it("fails with SEAM-RESULT-003 when array item scalar types differ", () => {
     const report = evaluateCompatibility(
       provider({ type: "array", items: { type: "number" } }),
       consumer({ type: "array", items: { type: "string" } }),
     );
     expect(report.status).toBe("fail");
-    const diag = report.diagnostics.find((item) => item.code === "AIK-RESULT-003");
+    const diag = report.diagnostics.find((item) => item.code === "SEAM-RESULT-003");
     expect(diag).toBeDefined();
     expect(diag?.path).toBe("/returns/schema/items/type");
     expect(diag?.expected).toBe("string");
     expect(diag?.actual).toBe("number");
   });
 
-  it("fails with AIK-RESULT-002 when a nested field is only optional on the provider", () => {
+  it("fails with SEAM-RESULT-002 when a nested field is only optional on the provider", () => {
     const report = evaluateCompatibility(
       provider({
         type: "object",
@@ -99,7 +99,7 @@ describe("nested result objects and array items", () => {
       }),
     );
     expect(report.status).toBe("fail");
-    const diag = report.diagnostics.find((item) => item.code === "AIK-RESULT-002");
+    const diag = report.diagnostics.find((item) => item.code === "SEAM-RESULT-002");
     expect(diag).toBeDefined();
     expect(diag?.path).toBe("/returns/schema/properties/data/properties/title");
     expect(diag?.message).toMatch(/optional/i);

@@ -118,7 +118,7 @@ export function parseNpmViewOutput({ status, stdout = "", stderr = "" }) {
  */
 export function evaluatePublishDecision({
   npmPublishEnabled = false,
-  packageName = "@agent-interaction-kit/core",
+  packageName = "@toolseam/core",
   version,
   channel,
   tarballPath = "",

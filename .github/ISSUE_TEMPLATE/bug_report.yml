@@ -1,5 +1,5 @@
 name: Bug Report
-description: Report an issue or unexpected behavior in Agent Interaction Kit
+description: Report an issue or unexpected behavior in Toolseam
 title: "[Bug]: "
 labels: ["bug"]
 body:
@@ -12,10 +12,10 @@ body:
         > If you have found a potential security vulnerability, please do **not** file a public issue.
         > Submit it privately via [GitHub Security Advisories](https://github.com/DevJoaoLopes/agent-interaction-kit/security/advisories/new).
   - type: input
-    id: aik-version
+    id: toolseam-version
     attributes:
-      label: AIK Version
-      description: What version of `@agent-interaction-kit/core` are you running? (e.g. `0.1.0` or output from `aik --version`)
+      label: Toolseam Version
+      description: What version of `@toolseam/core` are you running? (e.g. `0.1.0` or output from `toolseam --version`)
       placeholder: "0.1.0"
     validations:
       required: true
@@ -32,7 +32,7 @@ body:
     attributes:
       label: Minimal Reproduction Command
       description: What exact command was executed to reproduce this behavior?
-      placeholder: "pnpm exec aik check --provider ./provider.json --consumer ./consumer.json --strict"
+      placeholder: "pnpm exec toolseam check --provider ./provider.json --consumer ./consumer.json --strict"
       render: shell
     validations:
       required: true
@@ -40,16 +40,16 @@ body:
     id: sanitized-manifests
     attributes:
       label: Sanitized Manifests
-      description: Minimal `aik.provider.json` and `aik.consumer.json` manifests reproducing the issue. Please remove all proprietary, confidential, or sensitive application data.
+      description: Minimal `toolseam.provider.json` and `toolseam.consumer.json` manifests reproducing the issue. Please remove all proprietary, confidential, or sensitive application data.
       placeholder: |
-        // aik.provider.json
+        // toolseam.provider.json
         {
           "manifestVersion": "1.0",
           "buildId": "git-101",
           "tools": []
         }
 
-        // aik.consumer.json
+        // toolseam.consumer.json
         {
           "manifestVersion": "1.0",
           "buildId": "git-201",

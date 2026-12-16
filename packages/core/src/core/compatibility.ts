@@ -25,7 +25,7 @@ export function evaluateCompatibility(
     const source = contextProfile === undefined ? "Consumer expects" : "Requested context is";
     const side = provider.contextProfile !== expectedContext ? "provider" : "consumer";
     allDiagnostics.push({
-      code: "AIK-CONTEXT-001",
+      code: "SEAM-CONTEXT-001",
       severity: "error",
       toolName: "(manifest)",
       path: "/contextProfile",
@@ -37,7 +37,7 @@ export function evaluateCompatibility(
 
   if (provider.protocolProfile !== consumer.protocolProfile) {
     allDiagnostics.push({
-      code: "AIK-PROTOCOL-001",
+      code: "SEAM-PROTOCOL-001",
       severity: "error",
       toolName: "(manifest)",
       path: "/protocolProfile",

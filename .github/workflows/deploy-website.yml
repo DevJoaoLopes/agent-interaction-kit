@@ -47,7 +47,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: aik-site-production
+  group: toolseam-site-production
   cancel-in-progress: false
 
 jobs:
@@ -137,8 +137,8 @@ jobs:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
-          PUBLIC_AIK_VERSION: ${{ inputs.package-version }}
-          PUBLIC_AIK_RELEASE_TAG: ${{ inputs.release-tag }}
+          PUBLIC_TOOLSEAM_VERSION: ${{ inputs.package-version }}
+          PUBLIC_TOOLSEAM_RELEASE_TAG: ${{ inputs.release-tag }}
           PUBLIC_SITE_SHA: ${{ inputs.site-sha }}
           SITE_URL: ${{ vars.SITE_URL }}
           VERCEL_ENV: production
@@ -175,7 +175,7 @@ jobs:
           echo "deploy_url=$DEPLOY_URL" >> "$GITHUB_OUTPUT"
 
       - name: Install Playwright browser dependencies
-        run: pnpm --filter @agent-interaction-kit/website exec playwright install --with-deps chromium
+        run: pnpm --filter @toolseam/website exec playwright install --with-deps chromium
 
       - name: Verify candidate deployment URL
         env:
@@ -335,12 +335,12 @@ jobs:
               });
               await checkEndpoint("/examples/provider.json", (text) => {
                 const json = JSON.parse(text);
-                assert.ok(json.schemaVersion || json.aikVersion, "examples/provider.json missing schemaVersion");
+                assert.ok(json.schemaVersion || json.toolseamVersion, "examples/provider.json missing schemaVersion");
                 assert.ok(Array.isArray(json.tools), "examples/provider.json missing tools array");
               });
               await checkEndpoint("/examples/consumer.json", (text) => {
                 const json = JSON.parse(text);
-                assert.ok(json.schemaVersion || json.aikVersion, "examples/consumer.json missing schemaVersion");
+                assert.ok(json.schemaVersion || json.toolseamVersion, "examples/consumer.json missing schemaVersion");
                 assert.ok(Array.isArray(json.requires), "examples/consumer.json missing requires array");
               });
               await checkEndpoint("/robots.txt", (text) => assert.ok(text.includes("User-agent"), "robots.txt invalid"));

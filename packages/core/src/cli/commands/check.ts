@@ -27,7 +27,7 @@ export async function runCheck(options: CheckCommandOptions): Promise<number> {
 
   if (!fs.existsSync(options.provider) || !fs.existsSync(options.consumer)) {
     console.error(
-      `[AIK-ERROR] Manifest file(s) not found: provider: "${options.provider}", consumer: "${options.consumer}"`,
+      `[SEAM-ERROR] Manifest file(s) not found: provider: "${options.provider}", consumer: "${options.consumer}"`,
     );
     return 2;
   }
@@ -38,20 +38,20 @@ export async function runCheck(options: CheckCommandOptions): Promise<number> {
     pContent = fs.readFileSync(options.provider, "utf-8");
     cContent = fs.readFileSync(options.consumer, "utf-8");
   } catch (error) {
-    console.error(`[AIK-ERROR] Failed to read manifest file(s): ${errorMessage(error)}`);
+    console.error(`[SEAM-ERROR] Failed to read manifest file(s): ${errorMessage(error)}`);
     return 2;
   }
 
   const pResult = parseProviderManifest(pContent);
   if (!pResult.ok) {
-    console.error(`[AIK-ERROR] Failed to parse provider manifest:\n${pResult.errors.join("\n")}`);
+    console.error(`[SEAM-ERROR] Failed to parse provider manifest:\n${pResult.errors.join("\n")}`);
     return 2;
   }
 
   const cResult = parseConsumerExpectations(cContent);
   if (!cResult.ok) {
     console.error(
-      `[AIK-ERROR] Failed to parse consumer expectations:\n${cResult.errors.join("\n")}`,
+      `[SEAM-ERROR] Failed to parse consumer expectations:\n${cResult.errors.join("\n")}`,
     );
     return 2;
   }
@@ -73,7 +73,7 @@ export async function runCheck(options: CheckCommandOptions): Promise<number> {
       fs.writeFileSync(options.output, formatted, "utf-8");
     } catch (error) {
       console.error(
-        `[AIK-ERROR] Failed to write report to "${options.output}": ${errorMessage(error)}`,
+        `[SEAM-ERROR] Failed to write report to "${options.output}": ${errorMessage(error)}`,
       );
       return 2;
     }

@@ -1,6 +1,6 @@
-using AikToolsExport;
+using ToolseamToolsExport;
 
-// Usage: dotnet run --project AikToolsExport -- [output-path]
+// Usage: dotnet run --project ToolseamToolsExport -- [output-path]
 // Writes the tools-json for SampleTools. Replace SampleTools.Create() with your agent's tools.
 var json = ToolsJsonExporter.Export(SampleTools.Create());
 

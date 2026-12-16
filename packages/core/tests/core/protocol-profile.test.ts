@@ -32,11 +32,11 @@ function pair(
 }
 
 describe("protocol profile compatibility", () => {
-  it("fails with AIK-PROTOCOL-001 when the manifests declare different protocol profiles", () => {
+  it("fails with SEAM-PROTOCOL-001 when the manifests declare different protocol profiles", () => {
     const { provider, consumer } = pair("ag-ui@0.1", "totally-different@9");
     const report = evaluateCompatibility(provider, consumer);
     expect(report.status).toBe("fail");
-    const diag = report.diagnostics.find((item) => item.code === "AIK-PROTOCOL-001");
+    const diag = report.diagnostics.find((item) => item.code === "SEAM-PROTOCOL-001");
     expect(diag).toMatchObject({
       severity: "error",
       toolName: "(manifest)",
@@ -58,8 +58,8 @@ describe("protocol profile compatibility", () => {
     consumer.requires.push({ toolName: "missing", executionSide: "backend" });
     const report = evaluateCompatibility(provider, consumer);
     expect(report.diagnostics.map((d) => d.code).sort()).toEqual([
-      "AIK-PROTOCOL-001",
-      "AIK-TOOL-001",
+      "SEAM-PROTOCOL-001",
+      "SEAM-TOOL-001",
     ]);
     expect(report.checkedTools).toEqual(["ping", "missing"]);
   });

@@ -41,7 +41,7 @@ function providerWith(schema: Record<string, unknown>): ProviderManifest {
 }
 
 describe("guaranteed result fields", () => {
-  it("fails with AIK-RESULT-002 when the consumer requires a field the provider only declares as optional", () => {
+  it("fails with SEAM-RESULT-002 when the consumer requires a field the provider only declares as optional", () => {
     const report = evaluateCompatibility(
       providerWith({
         type: "object",
@@ -50,7 +50,7 @@ describe("guaranteed result fields", () => {
       consumer,
     );
     expect(report.status).toBe("fail");
-    const diag = report.diagnostics.find((item) => item.code === "AIK-RESULT-002");
+    const diag = report.diagnostics.find((item) => item.code === "SEAM-RESULT-002");
     expect(diag).toBeDefined();
     expect(diag?.path).toBe("/returns/schema/properties/temp");
     expect(diag?.message).toMatch(/optional/i);
@@ -67,7 +67,7 @@ describe("guaranteed result fields", () => {
       consumer,
     );
     expect(report.status).toBe("fail");
-    const diag = report.diagnostics.find((item) => item.code === "AIK-RESULT-002");
+    const diag = report.diagnostics.find((item) => item.code === "SEAM-RESULT-002");
     expect(diag).toBeDefined();
     expect(diag?.message).toMatch(/missing/i);
     expect(diag?.message).not.toMatch(/optional/i);

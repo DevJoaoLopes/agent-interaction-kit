@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-// shadcn/ui Tabs, composed with Radix and AIK semantic tokens (MIT).
+// shadcn/ui Tabs, composed with Radix and Toolseam semantic tokens (MIT).
 import * as TabsPrimitive from "@radix-ui/react-tabs";
 import type * as React from "react";
 export const Tabs = TabsPrimitive.Root;

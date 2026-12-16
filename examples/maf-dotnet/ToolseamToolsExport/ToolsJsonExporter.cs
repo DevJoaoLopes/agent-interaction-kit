@@ -2,12 +2,12 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.AI;
 
-namespace AikToolsExport;
+namespace ToolseamToolsExport;
 
 /// <summary>
 /// Serializes the tools of a Microsoft Agent Framework agent (any <see cref="AITool"/> list, such as
 /// <c>ChatClientAgent</c> tools or <c>ChatOptions.Tools</c>) to the generic tools-json format read by
-/// <c>aik manifest --from tools-json</c>.
+/// <c>toolseam manifest --from tools-json</c>.
 /// </summary>
 public static class ToolsJsonExporter
 {

@@ -1,17 +1,17 @@
-# Agent Interaction Kit (AIK)
+# Toolseam
 
 > **Contract testing for tool calls between backend AI agents and frontend web apps.**  
 > Catch agent-frontend schema drifts in CI before they break chat conversations in production.
 
 [![CI Matrix: Node 22, 24](https://github.com/DevJoaoLopes/agent-interaction-kit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/DevJoaoLopes/agent-interaction-kit/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/%40agent-interaction-kit%2Fcore?logo=npm)](https://www.npmjs.com/package/@agent-interaction-kit/core)
-[![npm downloads](https://img.shields.io/npm/dm/%40agent-interaction-kit%2Fcore?logo=npm)](https://www.npmjs.com/package/@agent-interaction-kit/core)
+[![npm](https://img.shields.io/npm/v/%40toolseam%2Fcore?logo=npm)](https://www.npmjs.com/package/@toolseam/core)
+[![npm downloads](https://img.shields.io/npm/dm/%40toolseam%2Fcore?logo=npm)](https://www.npmjs.com/package/@toolseam/core)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
 ---
 
-## 💡 Why AIK?
+## 💡 Why Toolseam?
 
 In modern agentic applications (using frameworks like **Mastra**, **Microsoft Agent Framework**, or **LangGraph** paired with UI protocols like **AG-UI** or **CopilotKit**), the backend agent and frontend web client evolve independently.
 
@@ -20,7 +20,7 @@ When a tool schema changes—such as renaming a return field, dropping a require
 - No network error is thrown.
 - **The frontend silently breaks** (e.g. blank UI widgets, failed client-side action execution, or incoherent chat turns).
 
-**Agent Interaction Kit (AIK)** solves this by applying **Consumer-Driven Contracts (CDC)** to agent tool interactions, catching incompatibilities statically in CI before deployment.
+**Toolseam** solves this by applying **Consumer-Driven Contracts (CDC)** to agent tool interactions, catching incompatibilities statically in CI before deployment.
 
 ---
 
@@ -29,7 +29,7 @@ When a tool schema changes—such as renaming a return field, dropping a require
 ### 1. Install
 
 > [!NOTE]
-> `@agent-interaction-kit/core` is not on npm yet. The commands in this Quickstart are for the first release. Until then, build the package from this repository and install the tarball:
+> `@toolseam/core` is not on npm yet. The commands in this Quickstart are for the first release. Until then, build the package from this repository and install the tarball:
 >
 > ```bash
 > git clone https://github.com/DevJoaoLopes/agent-interaction-kit.git
@@ -38,13 +38,13 @@ When a tool schema changes—such as renaming a return field, dropping a require
 > pnpm build:core
 > npm pack --pack-destination .. ./packages/core
 > cd ../your-project
-> npm install --save-dev ../agent-interaction-kit-core-*.tgz
+> npm install --save-dev ../toolseam-core-*.tgz
 > ```
 
 Install the core package in your project as a development dependency:
 
 ```bash
-npm install --save-dev --save-exact @agent-interaction-kit/core@1.0.0-beta.1
+npm install --save-dev --save-exact @toolseam/core@1.0.0-beta.1
 ```
 
 ### 2. Add Script and Check
@@ -54,7 +54,7 @@ Add contract testing to your `package.json` scripts:
 ```json
 {
   "scripts": {
-    "test:contracts": "aik check --provider aik.provider.json --consumer aik.consumer.json --strict"
+    "test:contracts": "toolseam check --provider toolseam.provider.json --consumer toolseam.consumer.json --strict"
   }
 }
 ```
@@ -68,12 +68,12 @@ npm run test:contracts
 Or run directly using `npx`:
 
 ```bash
-npx --no-install aik check --provider aik.provider.json --consumer aik.consumer.json --strict
+npx --no-install toolseam check --provider toolseam.provider.json --consumer toolseam.consumer.json --strict
 ```
 
 Output:
 ```text
-✔ AIK Check Passed: all tools compatible (context: "default")
+✔ Toolseam Check Passed: all tools compatible (context: "default")
   Producer Build: git-b101 | Consumer Build: git-c101
 
 Summary: 3 tools checked, 0 diagnostics.
@@ -81,28 +81,28 @@ Summary: 3 tools checked, 0 diagnostics.
 
 ### Ad-hoc Execution
 
-To check contracts without adding AIK to your project dependencies:
+To check contracts without adding Toolseam to your project dependencies:
 
 ```bash
-pnpm dlx @agent-interaction-kit/core@1.0.0-beta.1 check \
-  --provider aik.provider.json --consumer aik.consumer.json --strict
+pnpm dlx @toolseam/core@1.0.0-beta.1 check \
+  --provider toolseam.provider.json --consumer toolseam.consumer.json --strict
 ```
 
-For a complete walkthrough (Mastra or .NET backend, CopilotKit frontend, `aik check` in CI), see the [end-to-end guide](https://github.com/DevJoaoLopes/agent-interaction-kit/blob/main/docs/guides/end-to-end.md).
+For a complete walkthrough (Mastra or .NET backend, CopilotKit frontend, `toolseam check` in CI), see the [end-to-end guide](https://github.com/DevJoaoLopes/agent-interaction-kit/blob/main/docs/guides/end-to-end.md).
 
 ---
 
 ## 🔍 How It Works
 
-AIK decouples teams through two lightweight, version-controlled JSON manifests:
+Toolseam decouples teams through two lightweight, version-controlled JSON manifests:
 
 ```
 ┌─────────────────────────┐          ┌─────────────────────────┐
-│   aik.provider.json     │          │   aik.consumer.json     │
+│ toolseam.provider.json  │          │ toolseam.consumer.json  │
 │ (Backend Tool Manifest) │          │ (Frontend Expectations) │
 └────────────┬────────────┘          └────────────┬────────────┘
              │                                    │
-             └──────────────► aik check ◄─────────┘
+             └───────────► toolseam check ◄───────┘
                                  │
                      ┌───────────┴───────────┐
                      │ Exit 0: Pass          │
@@ -111,9 +111,9 @@ AIK decouples teams through two lightweight, version-controlled JSON manifests:
                      └───────────────────────┘
 ```
 
-1. **`aik.provider.json`**: Published by the backend to declare provided tools, parameters, return schemas, and execution side (`backend` or `frontend`).
-2. **`aik.consumer.json`**: Published by the frontend to declare required tools, expected parameters, and expected return structures.
-3. **`aik check`**: Evaluates directional compatibility:
+1. **`toolseam.provider.json`**: Published by the backend to declare provided tools, parameters, return schemas, and execution side (`backend` or `frontend`).
+2. **`toolseam.consumer.json`**: Published by the frontend to declare required tools, expected parameters, and expected return structures.
+3. **`toolseam check`**: Evaluates directional compatibility:
    - **Tool Presence**: Verifies required tools exist.
    - **Arguments**: Argument values flow from the provider schema to the consumer schema for both execution sides: every argument the consumer requires must be guaranteed, every enum value the provider allows must be accepted, and scalar types must be assignable. For a frontend tool (`executionSide: "frontend"`), an argument the provider declares but marks optional is a warning.
    - **Return Covariance**: Ensures the producer provides all fields expected by the UI.
@@ -142,11 +142,11 @@ Or run directly using the installed binary with `--strict`:
 
 - name: Verify Agent Interaction Contracts
   run: |
-    npx --no-install aik check \
-      --provider ./apps/backend/aik.provider.json \
-      --consumer ./apps/frontend/aik.consumer.json \
+    npx --no-install toolseam check \
+      --provider ./apps/backend/toolseam.provider.json \
+      --consumer ./apps/frontend/toolseam.consumer.json \
       --format junit \
-      --output test-results/aik.xml \
+      --output test-results/toolseam.xml \
       --strict
 ```
 
@@ -157,7 +157,7 @@ Or run directly using the installed binary with `--strict`:
 | **`0`** | `PASS` | All tools and schemas are fully compatible within supported checks (warnings allowed). |
 | **`1`** | `FAIL` | Breaking contract change detected (CI build should fail). |
 | **`2`** | `ERROR` | Invalid input: missing or unreadable manifest files, malformed JSON, a manifest the parser rejects (unknown key, wrong type, `schemaVersion` major other than `1`), an unknown command or option, an unsupported `--format`, or a report that cannot be written. |
-| **`2`** | `INCONCLUSIVE` | Schema contains constructs the checker does not compare (`AIK-SCHEMA-001`) under `--strict`. Without `--strict`, exits 0. |
+| **`2`** | `INCONCLUSIVE` | Schema contains constructs the checker does not compare (`SEAM-SCHEMA-001`) under `--strict`. Without `--strict`, exits 0. |
 
 Warnings never fail the check, with or without `--strict`: a report with only warnings exits `0`.
 
@@ -166,13 +166,13 @@ Warnings never fail the check, with or without `--strict`: a report with only wa
 ## 🛠️ CLI Reference
 
 ```bash
-aik check --provider <path> --consumer <path> [options]
+toolseam check --provider <path> --consumer <path> [options]
 ```
 
 | Option | Description | Default |
 | :--- | :--- | :--- |
-| `-p, --provider <path>` | Path to provider manifest (`aik.provider.json`) | *required* |
-| `-c, --consumer <path>` | Path to consumer expectations (`aik.consumer.json`) | *required* |
+| `-p, --provider <path>` | Path to provider manifest (`toolseam.provider.json`) | *required* |
+| `-c, --consumer <path>` | Path to consumer expectations (`toolseam.consumer.json`) | *required* |
 | `--context <profile>` | Context profile to evaluate. When set, it must equal the `contextProfile` of both manifests | the manifests' `contextProfile` |
 | `-f, --format <format>` | Output format: `terminal`, `json`, `junit` | `terminal` |
 | `-o, --output <path>` | Write report to file (creates directories automatically) | stdout |
@@ -183,10 +183,10 @@ aik check --provider <path> --consumer <path> [options]
 ### Generate a manifest from a tool list
 
 ```bash
-aik manifest --from <tools-json|ag-ui> <input.json> [options]
+toolseam manifest --from <tools-json|ag-ui> <input.json> [options]
 ```
 
-`aik manifest` writes a provider manifest from a JSON file of tool definitions, so you can export tools from any stack and keep `aik check` in CI. It exits `2` (and writes nothing) when the input is invalid.
+`toolseam manifest` writes a provider manifest from a JSON file of tool definitions, so you can export tools from any stack and keep `toolseam check` in CI. It exits `2` (and writes nothing) when the input is invalid.
 
 - `--from tools-json`: an array of tools, or an object with a `tools` array. Each tool has `name`, `description?`, `executionSide`, `parameters` (a JSON Schema object), `returns?` (`{ format?, schema? }`) and `requiresApproval?`. The object form can also carry `producer`, `protocolProfile`, `contextProfile` and `schemaVersion`.
 - `--from ag-ui`: an AG-UI `Tool[]`, or a `RunAgentInput` with a `tools` array. Tools default to `frontend`.
@@ -201,21 +201,21 @@ aik manifest --from <tools-json|ag-ui> <input.json> [options]
 | `-o, --output <path>` | Write the manifest to a file (creates directories automatically) | stdout |
 
 ```bash
-aik manifest --from ag-ui run-agent-input.json \
+toolseam manifest --from ag-ui run-agent-input.json \
   --producer-name booking-agent --producer-version 1.0.0 --build-id "$GIT_SHA" \
-  -o aik.provider.json
+  -o toolseam.provider.json
 ```
 
 ---
 
 ## 📦 Programmatic API
 
-AIK can also be imported as a library in Node.js / TypeScript:
+Toolseam can also be imported as a library in Node.js / TypeScript:
 
 ```typescript
-import { parseProviderManifest, parseConsumerExpectations } from "@agent-interaction-kit/core/contracts";
-import { evaluateCompatibility } from "@agent-interaction-kit/core/core";
-import { formatTerminalReport } from "@agent-interaction-kit/core/reporters";
+import { parseProviderManifest, parseConsumerExpectations } from "@toolseam/core/contracts";
+import { evaluateCompatibility } from "@toolseam/core/core";
+import { formatTerminalReport } from "@toolseam/core/reporters";
 
 const provider = parseProviderManifest(providerJsonContent);
 const consumer = parseConsumerExpectations(consumerJsonContent);
@@ -241,8 +241,8 @@ import {
   createConsumerExpectations,
   createProviderManifest,
   toolFromJsonSchema,
-} from "@agent-interaction-kit/core/builders";
-import type { ToolDescriptor } from "@agent-interaction-kit/core/contracts";
+} from "@toolseam/core/builders";
+import type { ToolDescriptor } from "@toolseam/core/contracts";
 
 const tools = [
   toolFromJsonSchema({
@@ -261,14 +261,14 @@ const provider = createProviderManifest({
 });
 ```
 
-`createConsumerExpectations` follows the same pattern for `aik.consumer.json`. `schemaVersion` defaults to `"1.0.0"`. `toolFromJsonSchema` defaults omitted `returns` to `{ format: "json" }` and fills a missing `parameters.type` as `"object"`. It throws a `TypeError` if `parameters.type` is present and is not `"object"`.
+`createConsumerExpectations` follows the same pattern for `toolseam.consumer.json`. `schemaVersion` defaults to `"1.0.0"`. `toolFromJsonSchema` defaults omitted `returns` to `{ format: "json" }` and fills a missing `parameters.type` as `"object"`. It throws a `TypeError` if `parameters.type` is present and is not `"object"`.
 
 ### Standard JSON Schema
 
 Convert a Standard JSON Schema (`~standard.jsonSchema`) value to a JSON Schema object targeting draft-07. The result uses the same `Result` type as the parsers: `{ ok: true, data }` or `{ ok: false, errors }`. Conversion failures (for example `z.date()`) are not thrown.
 
 ```typescript
-import { toJsonSchema } from "@agent-interaction-kit/core/standard-schema";
+import { toJsonSchema } from "@toolseam/core/standard-schema";
 import { z } from "zod";
 
 const schema = z.object({
@@ -289,7 +289,7 @@ const output = toJsonSchema(schema, "output");
 `fromAgUiTools` maps the AG-UI `Tool` list (`RunAgentInput.tools`) to `ToolDescriptor[]`. The core does not depend on `@ag-ui/core`: the parameter type is structural, so the AG-UI `Tool` type is accepted as is.
 
 ```typescript
-import { fromAgUiTools } from "@agent-interaction-kit/core/ag-ui";
+import { fromAgUiTools } from "@toolseam/core/ag-ui";
 
 const tools = fromAgUiTools(input.tools); // executionSide: "frontend"
 const backendTools = fromAgUiTools(listedByAgent, { executionSide: "backend" });
@@ -299,14 +299,14 @@ AG-UI tools are supplied by the client, so `executionSide` defaults to `"fronten
 
 ### Microsoft Agent Framework (.NET)
 
-A C# exporter turns the `AIFunctionDeclaration` tools of an MAF agent (name, description, argument and return JSON Schema) into the tools-json format that `aik manifest --from tools-json` reads. See [`examples/maf-dotnet`](https://github.com/DevJoaoLopes/agent-interaction-kit/tree/main/examples/maf-dotnet).
+A C# exporter turns the `AIFunctionDeclaration` tools of an MAF agent (name, description, argument and return JSON Schema) into the tools-json format that `toolseam manifest --from tools-json` reads. See [`examples/maf-dotnet`](https://github.com/DevJoaoLopes/agent-interaction-kit/tree/main/examples/maf-dotnet).
 
 ### Frontend tool contracts
 
-`defineToolContract` declares a tool once, from a Zod 4 (or any Standard JSON Schema) schema. It returns the config that CopilotKit's v2 hooks accept and the `ConsumerRequirement` for `aik.consumer.json`.
+`defineToolContract` declares a tool once, from a Zod 4 (or any Standard JSON Schema) schema. It returns the config that CopilotKit's v2 hooks accept and the `ConsumerRequirement` for `toolseam.consumer.json`.
 
 ```tsx
-import { createConsumerExpectations, defineToolContract } from "@agent-interaction-kit/core/builders";
+import { createConsumerExpectations, defineToolContract } from "@toolseam/core/builders";
 import { useFrontendTool } from "@copilotkit/react-core/v2";
 import { z } from "zod";
 
@@ -337,10 +337,10 @@ For a backend tool that the UI only renders, pass `executionSide: "backend"` and
 
 ### Mastra agents
 
-The `@agent-interaction-kit/mastra` package exports a provider manifest straight from a Mastra agent's tools, with `@mastra/core` as a peer dependency:
+The `@toolseam/mastra` package exports a provider manifest straight from a Mastra agent's tools, with `@mastra/core` as a peer dependency:
 
 ```typescript
-import { exportProviderManifest } from "@agent-interaction-kit/mastra";
+import { exportProviderManifest } from "@toolseam/mastra";
 
 const manifest = await exportProviderManifest({
   agent,
@@ -356,19 +356,19 @@ See [`packages/mastra`](packages/mastra/README.md) for how tools are mapped.
 
 | Code | Severity | Description |
 | :--- | :--- | :--- |
-| **`AIK-TOOL-001`** | `error` | Required tool is missing from the provider manifest (not reported when the requirement sets `fallbackPolicy: "silent-ignore"`). |
-| **`AIK-TOOL-002`** | `error` | Tool execution side mismatch (e.g., backend vs frontend). |
-| **`AIK-CONTEXT-001`** | `error` | Provider and consumer manifests declare different `contextProfile` values, or `--context` differs from them. |
-| **`AIK-PROTOCOL-001`** | `error` | Provider and consumer manifests declare different `protocolProfile` values. |
-| **`AIK-APPROVAL-001`** | `error` | The consumer sets `expectedRequiresApproval` and the provider's `requiresApproval` (default `false`) differs. |
-| **`AIK-INPUT-001`** | `error` / `warning` | The consumer requires an argument the provider does not guarantee. For a frontend tool whose provider declares the argument as optional, this is a `warning`. |
-| **`AIK-INPUT-002`** | `error` | Parameter enum mismatch: every value the provider allows must be in the consumer's enum. |
-| **`AIK-INPUT-003`** | `error` | Parameter scalar type mismatch (the provider's type must be assignable to the consumer's, e.g. `integer` to `number`). |
-| **`AIK-RESULT-001`** | `error` | Result root type mismatch or missing structured return schema (covariance). |
-| **`AIK-RESULT-002`** | `error` | Required result property missing from provider return schema (covariance). |
-| **`AIK-RESULT-003`** | `error` | Result property scalar type or enum incompatible with consumer expectation (covariance): every value the provider can return must be accepted. Optional properties are compared when the provider declares them. |
-| **`AIK-RESULT-004`** | `error` | Result format mismatch (e.g. json vs text). |
-| **`AIK-SCHEMA-001`** | `unknown` | Schema contains a construct outside the safe subset (e.g., `not`, `$ref`, `if`, tuples), or one the checker does not compare yet: nested object or array arguments. |
+| **`SEAM-TOOL-001`** | `error` | Required tool is missing from the provider manifest (not reported when the requirement sets `fallbackPolicy: "silent-ignore"`). |
+| **`SEAM-TOOL-002`** | `error` | Tool execution side mismatch (e.g., backend vs frontend). |
+| **`SEAM-CONTEXT-001`** | `error` | Provider and consumer manifests declare different `contextProfile` values, or `--context` differs from them. |
+| **`SEAM-PROTOCOL-001`** | `error` | Provider and consumer manifests declare different `protocolProfile` values. |
+| **`SEAM-APPROVAL-001`** | `error` | The consumer sets `expectedRequiresApproval` and the provider's `requiresApproval` (default `false`) differs. |
+| **`SEAM-INPUT-001`** | `error` / `warning` | The consumer requires an argument the provider does not guarantee. For a frontend tool whose provider declares the argument as optional, this is a `warning`. |
+| **`SEAM-INPUT-002`** | `error` | Parameter enum mismatch: every value the provider allows must be in the consumer's enum. |
+| **`SEAM-INPUT-003`** | `error` | Parameter scalar type mismatch (the provider's type must be assignable to the consumer's, e.g. `integer` to `number`). |
+| **`SEAM-RESULT-001`** | `error` | Result root type mismatch or missing structured return schema (covariance). |
+| **`SEAM-RESULT-002`** | `error` | Required result property missing from provider return schema (covariance). |
+| **`SEAM-RESULT-003`** | `error` | Result property scalar type or enum incompatible with consumer expectation (covariance): every value the provider can return must be accepted. Optional properties are compared when the provider declares them. |
+| **`SEAM-RESULT-004`** | `error` | Result format mismatch (e.g. json vs text). |
+| **`SEAM-SCHEMA-001`** | `unknown` | Schema contains a construct outside the safe subset (e.g., `not`, `$ref`, `if`, tuples), or one the checker does not compare yet: nested object or array arguments. |
 
 A consumer requirement can also set `fallbackPolicy` (`"fail-fast"`, the default, or `"silent-ignore"`, which accepts a missing tool but not an incompatible one) and `expectedRequiresApproval` (a boolean compared with the provider's `requiresApproval`; omit it to skip the check). `defineToolContract` accepts `requiresApproval` and writes it as `expectedRequiresApproval`.
 
@@ -376,7 +376,7 @@ A consumer requirement can also set `fallbackPolicy` (`"fail-fast"`, the default
 
 ## 🛠️ Contributing / Local Development
 
-For developing AIK itself, this repository uses pnpm workspaces (Node >= 22.12, pnpm >= 10.26.1):
+For developing Toolseam itself, this repository uses pnpm workspaces (Node >= 22.12, pnpm >= 10.26.1):
 
 ```bash
 git clone https://github.com/DevJoaoLopes/agent-interaction-kit.git

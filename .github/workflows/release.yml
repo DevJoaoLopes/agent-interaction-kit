@@ -15,7 +15,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: aik-release
+  group: toolseam-release
   cancel-in-progress: false
 
 jobs:
@@ -79,7 +79,7 @@ jobs:
           app-id: ${{ vars.RELEASE_APP_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
-          repositories: agent-interaction-kit
+          repositories: ${{ github.event.repository.name }}
       - uses: googleapis/release-please-action@5c625bfb5d1ff62eadeeb3772007f7f66fdcf071 # v4.4.1
         if: steps.preflight.outputs.should_run == 'true'
         id: rp
@@ -186,10 +186,10 @@ jobs:
         run: |
           pnpm check
           pnpm knip
-          pnpm --filter @agent-interaction-kit/core typecheck
+          pnpm --filter @toolseam/core typecheck
           pnpm test
           pnpm build:core
-          pnpm --filter @agent-interaction-kit/mastra typecheck
+          pnpm --filter @toolseam/mastra typecheck
           pnpm build:mastra
 
       - name: Inspect, pack, and smoke tarball
@@ -213,8 +213,8 @@ jobs:
 
           # mastra is versioned in lockstep with core and depends on ^$VERSION.
           node scripts/release/pack-inspect.mjs packages/mastra
-          pnpm --filter @agent-interaction-kit/mastra pack --pack-destination dist-package
-          MASTRA_TARBALL_NAME="agent-interaction-kit-mastra-$VERSION.tgz"
+          pnpm --filter @toolseam/mastra pack --pack-destination dist-package
+          MASTRA_TARBALL_NAME="toolseam-mastra-$VERSION.tgz"
           MASTRA_TARBALL_PATH="dist-package/$MASTRA_TARBALL_NAME"
           MASTRA_INTEGRITY=$(node scripts/release/publish-decision.mjs sri-hash "$MASTRA_TARBALL_PATH")
           echo "mastra_tarball_name=$MASTRA_TARBALL_NAME" >> "$GITHUB_OUTPUT"
@@ -303,7 +303,7 @@ jobs:
           TARBALL_PATH: ${{ steps.pack.outputs.tarball_path }}
           LOCAL_INTEGRITY: ${{ steps.pack.outputs.integrity }}
         run: |
-          PACKAGE="@agent-interaction-kit/core"
+          PACKAGE="@toolseam/core"
           SPEC="$PACKAGE@$VERSION"
           echo "Checking registry for $SPEC..."
 
@@ -331,7 +331,7 @@ jobs:
 
             echo "Integrity verified ($LOCAL_INTEGRITY). Package already published."
 
-            CURRENT_HEAD=$(npm view @agent-interaction-kit/core "dist-tags.$NPM_CHANNEL" 2>/dev/null || echo "")
+            CURRENT_HEAD=$(npm view @toolseam/core "dist-tags.$NPM_CHANNEL" 2>/dev/null || echo "")
             if [ -n "$CURRENT_HEAD" ]; then
               CMP=$(node scripts/release/publish-decision.mjs compare-semver "$VERSION" "$CURRENT_HEAD")
               if [ "$CMP" -lt 0 ]; then
@@ -358,7 +358,7 @@ jobs:
           MASTRA_TARBALL_PATH: ${{ steps.pack.outputs.mastra_tarball_path }}
           LOCAL_INTEGRITY: ${{ steps.pack.outputs.mastra_integrity }}
         run: |
-          SPEC="@agent-interaction-kit/mastra@$VERSION"
+          SPEC="@toolseam/mastra@$VERSION"
           echo "Checking registry for $SPEC..."
 
           set +e
@@ -387,7 +387,7 @@ jobs:
         env:
           VERSION: ${{ steps.verify_release.outputs.version }}
         run: |
-          SPEC="@agent-interaction-kit/core@$VERSION"
+          SPEC="@toolseam/core@$VERSION"
           echo "Waiting for $SPEC to become available in registry..."
           FOUND=false
           for i in {1..12}; do
@@ -408,7 +408,7 @@ jobs:
           echo "Running smoke test on published spec $SPEC..."
           node scripts/release/smoke-package.mjs "$SPEC" "$VERSION"
 
-          MASTRA_SPEC="@agent-interaction-kit/mastra@$VERSION"
+          MASTRA_SPEC="@toolseam/mastra@$VERSION"
           for i in {1..12}; do
             if npm view "$MASTRA_SPEC" version >/dev/null 2>&1; then break; fi
             if [ "$i" = 12 ]; then

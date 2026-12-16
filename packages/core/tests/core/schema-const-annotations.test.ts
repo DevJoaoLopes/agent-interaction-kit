@@ -55,7 +55,7 @@ describe("const, $schema and draft 2020-12 annotations", () => {
     expect(report.diagnostics).toEqual([]);
   });
 
-  it("allows $schema and draft 2020-12 annotations without AIK-SCHEMA-001", () => {
+  it("allows $schema and draft 2020-12 annotations without SEAM-SCHEMA-001", () => {
     const schema = {
       $schema: "https://json-schema.org/draft/2020-12/schema",
       $id: "https://example.com/weather",
@@ -79,7 +79,7 @@ describe("const, $schema and draft 2020-12 annotations", () => {
     expect(report.diagnostics).toEqual([]);
   });
 
-  it("does not report AIK-SCHEMA-001 for $defs when there is no $ref", () => {
+  it("does not report SEAM-SCHEMA-001 for $defs when there is no $ref", () => {
     const schema = {
       type: "object",
       $defs: { city: { type: "string" } },
@@ -92,7 +92,7 @@ describe("const, $schema and draft 2020-12 annotations", () => {
     expect(report.diagnostics).toEqual([]);
   });
 
-  it("returns unknown with AIK-SCHEMA-001 when the schema uses a $ref", () => {
+  it("returns unknown with SEAM-SCHEMA-001 when the schema uses a $ref", () => {
     const schema = {
       type: "object",
       $defs: { city: { type: "string" } },
@@ -102,7 +102,7 @@ describe("const, $schema and draft 2020-12 annotations", () => {
     const { provider, consumer } = pairWithResultSchema(schema);
     const report = evaluateCompatibility(provider, consumer);
     expect(report.status).toBe("unknown");
-    const diag = report.diagnostics.find((item) => item.code === "AIK-SCHEMA-001");
+    const diag = report.diagnostics.find((item) => item.code === "SEAM-SCHEMA-001");
     expect(diag).toBeDefined();
     expect(diag?.path).toBe("/returns/schema/properties/city/$ref");
   });

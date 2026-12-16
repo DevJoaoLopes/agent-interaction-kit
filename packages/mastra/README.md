@@ -1,12 +1,12 @@
-# @agent-interaction-kit/mastra
+# @toolseam/mastra
 
-Export an [Agent Interaction Kit](https://github.com/DevJoaoLopes/agent-interaction-kit) provider manifest (`aik.provider.json`) from the tools of a [Mastra](https://mastra.ai) agent, so `aik check` can compare it with what the UI expects.
+Export an [Toolseam](https://github.com/DevJoaoLopes/agent-interaction-kit) provider manifest (`toolseam.provider.json`) from the tools of a [Mastra](https://mastra.ai) agent, so `toolseam check` can compare it with what the UI expects.
 
 Requires `@mastra/core` `^1.29.0` (tested with 1.86.0) and Node.js 22.13 or later.
 
 ```typescript
 import { writeFile } from "node:fs/promises";
-import { exportProviderManifest } from "@agent-interaction-kit/mastra";
+import { exportProviderManifest } from "@toolseam/mastra";
 import { weatherAgent } from "./mastra/agents/weather-agent";
 
 const manifest = await exportProviderManifest({
@@ -16,10 +16,10 @@ const manifest = await exportProviderManifest({
   contextProfile: "default",
 });
 
-await writeFile("aik.provider.json", `${JSON.stringify(manifest, null, 2)}\n`);
+await writeFile("toolseam.provider.json", `${JSON.stringify(manifest, null, 2)}\n`);
 ```
 
-Then run `aik check --provider aik.provider.json --consumer aik.consumer.json --strict` in CI.
+Then run `toolseam check --provider toolseam.provider.json --consumer toolseam.consumer.json --strict` in CI.
 
 You can also pass a record of tools instead of an agent: `exportProviderManifest({ tools, ...metadata })`.
 

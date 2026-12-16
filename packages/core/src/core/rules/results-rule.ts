@@ -42,7 +42,7 @@ function checkSchemaPair(
   if (cSchema.type && pSchema.type && !schemaTypesEqual(cSchema.type, pSchema.type)) {
     if (basePath !== ROOT_PATH && scalarsIncompatible(cSchema.type, pSchema.type)) {
       diagnostics.push({
-        code: "AIK-RESULT-003",
+        code: "SEAM-RESULT-003",
         severity: "error",
         toolName,
         path: `${basePath}/type`,
@@ -56,7 +56,7 @@ function checkSchemaPair(
     }
     if (basePath === ROOT_PATH || !(isScalarType(cSchema.type) && isScalarType(pSchema.type))) {
       diagnostics.push({
-        code: "AIK-RESULT-001",
+        code: "SEAM-RESULT-001",
         severity: "error",
         toolName,
         path: `${basePath}/type`,
@@ -77,7 +77,7 @@ function checkSchemaPair(
     const unaccepted = providerValues && valuesNotAccepted(providerValues, consumerEnum);
     if (!providerValues || (unaccepted && unaccepted.length > 0)) {
       diagnostics.push({
-        code: "AIK-RESULT-003",
+        code: "SEAM-RESULT-003",
         severity: "error",
         toolName,
         path: `${basePath}/enum`,
@@ -92,7 +92,7 @@ function checkSchemaPair(
 
   if (!readerConstIsGuaranteed(cSchema, pSchema)) {
     diagnostics.push({
-      code: "AIK-RESULT-001",
+      code: "SEAM-RESULT-001",
       severity: "error",
       toolName,
       path: `${basePath}/const`,
@@ -130,7 +130,7 @@ function checkSchemaPair(
       const fieldPath = `${basePath}/properties/${segment}`;
       if (!(reqProp in pProps)) {
         diagnostics.push({
-          code: "AIK-RESULT-002",
+          code: "SEAM-RESULT-002",
           severity: "error",
           toolName,
           path: fieldPath,
@@ -140,7 +140,7 @@ function checkSchemaPair(
       }
       if (!pRequired.has(reqProp)) {
         diagnostics.push({
-          code: "AIK-RESULT-002",
+          code: "SEAM-RESULT-002",
           severity: "error",
           toolName,
           path: fieldPath,
@@ -210,7 +210,7 @@ export function checkResults(
     consumerExpectedReturns.format !== providerReturns.format
   ) {
     diagnostics.push({
-      code: "AIK-RESULT-004",
+      code: "SEAM-RESULT-004",
       severity: "error",
       toolName,
       path: "/returns/format",
@@ -222,7 +222,7 @@ export function checkResults(
 
   if (unsupportedPath) {
     diagnostics.push({
-      code: "AIK-SCHEMA-001",
+      code: "SEAM-SCHEMA-001",
       severity: "unknown",
       toolName,
       path: `/returns/schema${unsupportedPath}`,
@@ -237,7 +237,7 @@ export function checkResults(
 
   if (!providerReturns || !providerReturns.schema) {
     diagnostics.push({
-      code: "AIK-RESULT-001",
+      code: "SEAM-RESULT-001",
       severity: "error",
       toolName,
       message: `Tool "${toolName}": consumer expects structured return schema, but provider declares none.`,

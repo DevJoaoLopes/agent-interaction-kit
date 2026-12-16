@@ -1,12 +1,12 @@
 # Website Operations and Vercel Configuration Guide
 
-This document defines the operational procedures, project configuration, security boundaries, deployment gates, and environment inventory for hosting the `agent-interaction-kit` documentation website (`apps/website`) on Vercel.
+This document defines the operational procedures, project configuration, security boundaries, deployment gates, and environment inventory for hosting the Toolseam documentation website (`apps/website`) on Vercel.
 
 ---
 
 ## 1. Overview and Architecture
 
-The documentation website for `agent-interaction-kit` is located in `apps/website`. It is built with Astro and React as a fully static site (`output: "static"`). During its build process (`pnpm build`), it compiles the core package (`@agent-interaction-kit/core`) and validates the live documentation examples against the compiled AIK binary before generating production HTML/assets in `dist`.
+The documentation website for Toolseam is located in `apps/website`. It is built with Astro and React as a fully static site (`output: "static"`). During its build process (`pnpm build`), it compiles the core package (`@toolseam/core`) and validates the live documentation examples against the compiled Toolseam binary before generating production HTML/assets in `dist`.
 
 Deployments are divided into two distinct operational flows:
 
@@ -22,8 +22,8 @@ Deployments are divided into two distinct operational flows:
 │                        Production Promotion Workflow                        │
 │                                                                             │
 │  Commit on main   ──► GitHub Actions Gate    ──► CLI Deploy & Promote       │
-│  (Tag or Site PR)     (CI & Publication Check)   (agent-interaction-kit     │
-│                                                   .vercel.app)              │
+│  (Tag or Site PR)     (CI & Publication Check)   (toolseam.vercel.app)      │
+│                                                                             │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -36,8 +36,8 @@ Deployments are divided into two distinct operational flows:
 
 ### 2.1 Target Hostname
 
-- **Desired Hostname**: `agent-interaction-kit.vercel.app`
-- **Canonical Production Origin**: `https://agent-interaction-kit.vercel.app`
+- **Desired Hostname**: `toolseam.vercel.app`
+- **Canonical Production Origin**: `https://toolseam.vercel.app`
 
 ### 2.2 Hostname Availability Verification
 
@@ -47,9 +47,9 @@ Deployments are divided into two distinct operational flows:
 
 ### 2.3 Collision Fallback Runbook
 
-If `agent-interaction-kit.vercel.app` is already claimed or reserved by another Vercel account:
+If `toolseam.vercel.app` is already claimed or reserved by another Vercel account:
 1. Do **not** proceed with automated promotion.
-2. Pause the setup task and notify the maintainer (`DevJoaoLopes`) to select an alternative prefix (for example, `aik-docs.vercel.app` or `agent-interaction-kit-docs.vercel.app`).
+2. Pause the setup task and notify the maintainer (`DevJoaoLopes`) to select an alternative prefix (for example, `toolseam-docs.vercel.app` or `toolseam-site.vercel.app`).
 3. Update `SITE_URL` in GitHub Actions repository variables once the alternative hostname is claimed and confirmed.
 4. **Scope boundary**: Purchasing or configuring custom domains (such as `agentinteractionkit.dev`) is explicitly out of scope for current milestones.
 
@@ -61,13 +61,13 @@ When importing or configuring the project in the Vercel Dashboard:
 
 | Configuration Field | Required Value | Rationale |
 | --- | --- | --- |
-| **Project Name** | `agent-interaction-kit` | Matches repository and scope name. |
+| **Project Name** | `toolseam` | Matches the npm scope name. |
 | **Framework Preset** | `Astro` | Configures Vercel's Astro build optimizations. |
 | **Root Directory** | `apps/website` | Isolates the website workspace inside the monorepo. |
 | **Include files outside Root Directory** | **Enabled / Checked** | **Mandatory**. The website depends on `packages/core` via `workspace:*` and uses the root `pnpm-lock.yaml`. |
 | **Node.js Version** | `24.x` | Aligns with the modern Node runtime required by Astro 5+ and the website workspace. |
 | **Install Command** | `pnpm install --frozen-lockfile` | Ensures deterministic workspace installation using the root lockfile. |
-| **Build Command** | `pnpm build` | Triggers `prebuild` (which compiles `@agent-interaction-kit/core` and validates example manifests) before `astro build`. |
+| **Build Command** | `pnpm build` | Triggers `prebuild` (which compiles `@toolseam/core` and validates example manifests) before `astro build`. |
 | **Output Directory** | `dist` | Astro's default static build output directory. |
 | **Production Branch** | `main` | Defines the branch designated for production promotions. |
 
@@ -103,7 +103,7 @@ To prevent Vercel from automatically promoting commits on `main` before package 
 2. **Production Promotions**:
    - Promoted only by GitHub Actions using `pnpm exec vercel promote "$DEPLOYMENT_URL" --yes --token "$VERCEL_TOKEN"`.
    - Requires explicit inputs: verified Git SHA, release tag, and package version confirmed on the npm registry.
-   - Concurrency group `aik-site-production` prevents overlapping deployments.
+   - Concurrency group `toolseam-site-production` prevents overlapping deployments.
 
 ---
 
@@ -124,7 +124,7 @@ Production deployment credentials are strictly isolated within a dedicated GitHu
 | `VERCEL_TOKEN` | Actions Secret | Environment (`vercel-production`) | Personal access token with project deploy permissions, used by the deploy workflow. |
 | `VERCEL_ORG_ID` | Actions Variable | Repository | Vercel team ID or user account ID (found in Project Settings -> General). |
 | `VERCEL_PROJECT_ID` | Actions Variable | Repository | Vercel project unique identifier (found in Project Settings -> General). |
-| `SITE_URL` | Actions Variable | Repository | Canonical HTTPS production origin: `https://agent-interaction-kit.vercel.app`. |
+| `SITE_URL` | Actions Variable | Repository | Canonical HTTPS production origin: `https://toolseam.vercel.app`. |
 
 ### 5.3 CLI Setup Commands for Maintainer
 
@@ -132,7 +132,7 @@ Production deployment credentials are strictly isolated within a dedicated GitHu
 # Set repository-level configuration variables
 gh variable set VERCEL_ORG_ID --body "<VERCEL_ORG_ID>" --repo DevJoaoLopes/agent-interaction-kit
 gh variable set VERCEL_PROJECT_ID --body "<VERCEL_PROJECT_ID>" --repo DevJoaoLopes/agent-interaction-kit
-gh variable set SITE_URL --body "https://agent-interaction-kit.vercel.app" --repo DevJoaoLopes/agent-interaction-kit
+gh variable set SITE_URL --body "https://toolseam.vercel.app" --repo DevJoaoLopes/agent-interaction-kit
 
 # Set environment-scoped secret (prompts interactively to avoid shell history logging)
 gh secret set VERCEL_TOKEN --env vercel-production --repo DevJoaoLopes/agent-interaction-kit
@@ -144,7 +144,7 @@ gh secret set VERCEL_TOKEN --env vercel-production --repo DevJoaoLopes/agent-int
 
 - **No Secrets in Vercel Dashboard**: The Vercel project does not need and must not be configured with repository write credentials, npm publishing tokens (`NPM_TOKEN`), GitHub App private keys (`RELEASE_APP_PRIVATE_KEY`), or Agamenon validation tokens.
 - **Static Artifacts**: The website contains no server-side runtime (`output: "static"`). All HTML, CSS, JavaScript, and example manifests are static files served from Vercel's global Edge CDN. No secrets exist in the generated client bundle.
-- **Build Metadata Isolation**: Public variables passed during build (`PUBLIC_AIK_VERSION`, `PUBLIC_AIK_RELEASE_TAG`, `PUBLIC_SITE_SHA`, `SITE_URL`) contain non-sensitive release metadata and are not secrets.
+- **Build Metadata Isolation**: Public variables passed during build (`PUBLIC_TOOLSEAM_VERSION`, `PUBLIC_TOOLSEAM_RELEASE_TAG`, `PUBLIC_SITE_SHA`, `SITE_URL`) contain non-sensitive release metadata and are not secrets.
 - **Token Least Privilege**: The `VERCEL_TOKEN` is only accessible to workflows running on `main` that have satisfied upstream CI and package smoke tests. PRs from branches or forks cannot access `vercel-production`.
 
 ---
@@ -153,7 +153,7 @@ gh secret set VERCEL_TOKEN --env vercel-production --repo DevJoaoLopes/agent-int
 
 ### 7.1 Vercel Plan Suitability
 
-The `agent-interaction-kit` project operates under Vercel's **Hobby (Personal)** plan for non-commercial open-source usage:
+The `toolseam` project operates under Vercel's **Hobby (Personal)** plan for non-commercial open-source usage:
 
 - **Bandwidth**: 100 GB / month (more than sufficient for static documentation and example JSON files).
 - **Build Execution**: 100 build execution hours / month.
@@ -162,14 +162,14 @@ The `agent-interaction-kit` project operates under Vercel's **Hobby (Personal)**
 
 ### 7.2 Explicit Exclusions
 
-- **Custom Domain Purchases**: Purchasing a domain name (such as `.dev` or `.com`) is out of scope for the current milestones. All production URLs target the official `agent-interaction-kit.vercel.app` subdomain.
+- **Custom Domain Purchases**: Purchasing a domain name (such as `.dev` or `.com`) is out of scope for the current milestones. All production URLs target the official `toolseam.vercel.app` subdomain.
 - **Serverless / SSR Functions**: No dynamic backend API or Serverless Functions are deployed. If dynamic API functionality is needed in the future, architectural review and resource sizing must be conducted first.
 
 ---
 
 ## 8. Operator Setup Checklist
 
-1. [ ] **Verify Hostname**: Log into Vercel dashboard and verify `agent-interaction-kit.vercel.app` is available and assigned to the project.
+1. [ ] **Verify Hostname**: Log into Vercel dashboard and verify `toolseam.vercel.app` is available and assigned to the project.
 2. [ ] **Link Repository**: Import `DevJoaoLopes/agent-interaction-kit` with root directory `apps/website` and workspace inclusion enabled.
 3. [ ] **Verify Node & Commands**: Set Node `24.x`, build `pnpm build`, output `dist`.
 4. [ ] **Verify `vercel.json`**: Confirm that automatic deployment on `main` is disabled via `apps/website/vercel.json`.

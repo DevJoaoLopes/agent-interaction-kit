@@ -1,6 +1,6 @@
-import { createProviderManifest, toolFromJsonSchema } from "@agent-interaction-kit/core/builders";
-import type { ExecutionSide, ProviderManifest } from "@agent-interaction-kit/core/contracts";
 import { isStandardSchemaWithJSON, standardSchemaToJSONSchema } from "@mastra/core/schema";
+import { createProviderManifest, toolFromJsonSchema } from "@toolseam/core/builders";
+import type { ExecutionSide, ProviderManifest } from "@toolseam/core/contracts";
 
 export type MastraToolLike = object;
 
@@ -50,7 +50,7 @@ export async function exportProviderManifest(
     const tool = value as ToolFields;
     if (tool.execute === undefined && tool.inputSchema === undefined) {
       throw new TypeError(
-        `exportProviderManifest: tool "${name}" has neither execute nor inputSchema, so it is not a Mastra tool AIK can describe.`,
+        `exportProviderManifest: tool "${name}" has neither execute nor inputSchema, so it is not a Mastra tool Toolseam can describe.`,
       );
     }
     const executionSide: ExecutionSide =

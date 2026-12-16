@@ -66,7 +66,7 @@ describe("optional result fields", () => {
     );
     expect(report.status).toBe("fail");
     expect(report.diagnostics.map((d) => [d.code, d.path])).toEqual([
-      ["AIK-RESULT-003", "/returns/schema/properties/count/type"],
+      ["SEAM-RESULT-003", "/returns/schema/properties/count/type"],
     ]);
   });
 
@@ -77,7 +77,7 @@ describe("optional result fields", () => {
     );
     expect(report.status).toBe("fail");
     expect(report.diagnostics.map((d) => [d.code, d.path])).toEqual([
-      ["AIK-RESULT-003", "/returns/schema/properties/meta/properties/total/type"],
+      ["SEAM-RESULT-003", "/returns/schema/properties/meta/properties/total/type"],
     ]);
   });
 
@@ -121,7 +121,7 @@ describe("result enums", () => {
     expect(report.status).toBe("fail");
     expect(report.diagnostics).toEqual([
       expect.objectContaining({
-        code: "AIK-RESULT-003",
+        code: "SEAM-RESULT-003",
         severity: "error",
         path: "/returns/schema/properties/state/enum",
         actual: ["open", "closed", "archived"],
@@ -134,7 +134,7 @@ describe("result enums", () => {
     const report = withReturns(object({ state: { type: "string" } }, ["state"]), consumer);
     expect(report.status).toBe("fail");
     expect(report.diagnostics.map((d) => [d.code, d.path])).toEqual([
-      ["AIK-RESULT-003", "/returns/schema/properties/state/enum"],
+      ["SEAM-RESULT-003", "/returns/schema/properties/state/enum"],
     ]);
   });
 
@@ -150,7 +150,7 @@ describe("result enums", () => {
     );
     expect(report.status).toBe("fail");
     expect(report.diagnostics.map((d) => [d.code, d.path])).toEqual([
-      ["AIK-RESULT-003", "/returns/schema/properties/unit/enum"],
+      ["SEAM-RESULT-003", "/returns/schema/properties/unit/enum"],
     ]);
   });
 
@@ -169,7 +169,7 @@ describe("result enums", () => {
     );
     expect(report.status).toBe("fail");
     expect(report.diagnostics.map((d) => [d.code, d.actual])).toEqual([
-      ["AIK-RESULT-003", [{ x: 1 }, { x: 2 }]],
+      ["SEAM-RESULT-003", [{ x: 1 }, { x: 2 }]],
     ]);
   });
 
@@ -191,7 +191,7 @@ describe("result enums", () => {
     );
     expect(report.status).toBe("fail");
     expect(report.diagnostics.map((d) => [d.code, d.actual])).toEqual([
-      ["AIK-RESULT-003", ["archived"]],
+      ["SEAM-RESULT-003", ["archived"]],
     ]);
   });
 });

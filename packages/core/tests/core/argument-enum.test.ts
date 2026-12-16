@@ -54,7 +54,7 @@ function pair(
 }
 
 describe.each(["backend", "frontend"] as const)("argument enums (%s tool)", (side) => {
-  it("fails with AIK-INPUT-002 when the provider can send a value the consumer does not accept", () => {
+  it("fails with SEAM-INPUT-002 when the provider can send a value the consumer does not accept", () => {
     const { provider, consumer } = pair(
       side,
       { type: "string", enum: ["a", "b", "c"] },
@@ -62,7 +62,7 @@ describe.each(["backend", "frontend"] as const)("argument enums (%s tool)", (sid
     );
     const report = evaluateCompatibility(provider, consumer);
     expect(report.status).toBe("fail");
-    const diag = report.diagnostics.find((d) => d.code === "AIK-INPUT-002");
+    const diag = report.diagnostics.find((d) => d.code === "SEAM-INPUT-002");
     expect(diag?.severity).toBe("error");
     expect(diag?.path).toBe("/parameters/properties/status/enum");
     expect(diag?.message).toContain('"c"');
@@ -87,7 +87,7 @@ describe.each(["backend", "frontend"] as const)("argument enums (%s tool)", (sid
     expect(report.diagnostics).toEqual([]);
   });
 
-  it("fails with AIK-INPUT-002 when the provider is unrestricted and the consumer has an enum", () => {
+  it("fails with SEAM-INPUT-002 when the provider is unrestricted and the consumer has an enum", () => {
     const { provider, consumer } = pair(
       side,
       { type: "string" },
@@ -95,7 +95,7 @@ describe.each(["backend", "frontend"] as const)("argument enums (%s tool)", (sid
     );
     const report = evaluateCompatibility(provider, consumer);
     expect(report.status).toBe("fail");
-    const diag = report.diagnostics.find((d) => d.code === "AIK-INPUT-002");
+    const diag = report.diagnostics.find((d) => d.code === "SEAM-INPUT-002");
     expect(diag?.message).toContain("does not restrict");
   });
 
@@ -106,7 +106,7 @@ describe.each(["backend", "frontend"] as const)("argument enums (%s tool)", (sid
     const rejected = pair(side, { type: "string", const: "z" }, { type: "string", enum: ["a"] });
     const report = evaluateCompatibility(rejected.provider, rejected.consumer);
     expect(report.status).toBe("fail");
-    expect(report.diagnostics.find((d) => d.code === "AIK-INPUT-002")?.message).toContain('"z"');
+    expect(report.diagnostics.find((d) => d.code === "SEAM-INPUT-002")?.message).toContain('"z"');
   });
 });
 
@@ -115,7 +115,7 @@ describe.each(["backend", "frontend"] as const)("argument enum values (%s tool)"
     const status = { enum: [{ code: 1, tags: ["a"] }] };
     const { provider, consumer } = pair(side, structuredClone(status), structuredClone(status));
     const report = evaluateCompatibility(provider, consumer);
-    expect(report.diagnostics.filter((d) => d.code === "AIK-INPUT-002")).toEqual([]);
+    expect(report.diagnostics.filter((d) => d.code === "SEAM-INPUT-002")).toEqual([]);
     expect(report.status).toBe("pass");
   });
 
@@ -128,7 +128,7 @@ describe.each(["backend", "frontend"] as const)("argument enum values (%s tool)"
     const report = evaluateCompatibility(provider, consumer);
     expect(report.status).toBe("fail");
     expect(report.diagnostics.map((d) => [d.code, d.actual])).toEqual([
-      ["AIK-INPUT-002", [{ code: 1 }, { code: 2 }]],
+      ["SEAM-INPUT-002", [{ code: 1 }, { code: 2 }]],
     ]);
   });
 
@@ -151,6 +151,6 @@ describe.each(["backend", "frontend"] as const)("argument enum values (%s tool)"
     );
     const report = evaluateCompatibility(provider, consumer);
     expect(report.status).toBe("fail");
-    expect(report.diagnostics.map((d) => [d.code, d.actual])).toEqual([["AIK-INPUT-002", ["b"]]]);
+    expect(report.diagnostics.map((d) => [d.code, d.actual])).toEqual([["SEAM-INPUT-002", ["b"]]]);
   });
 });

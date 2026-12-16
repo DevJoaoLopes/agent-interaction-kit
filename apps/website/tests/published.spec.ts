@@ -7,8 +7,8 @@ test("serves documented release metadata and usable pages", async ({ page, reque
   expect(typeof info.version).toBe("string");
   expect(typeof info.siteSha).toBe("string");
   expect(info.siteSha.trim()).not.toBe("");
-  if (process.env.PUBLIC_AIK_VERSION || !process.env.SITE_TEST_URL) {
-    expect(info.version).toBe(process.env.PUBLIC_AIK_VERSION || "unreleased");
+  if (process.env.PUBLIC_TOOLSEAM_VERSION || !process.env.SITE_TEST_URL) {
+    expect(info.version).toBe(process.env.PUBLIC_TOOLSEAM_VERSION || "unreleased");
   }
   if (process.env.PUBLIC_SITE_SHA || !process.env.SITE_TEST_URL) {
     expect(info.siteSha).toBe(process.env.PUBLIC_SITE_SHA || "local");
@@ -30,7 +30,7 @@ test("serves documented release metadata and usable pages", async ({ page, reque
   }
   for (const id of ["quickstart-check", "docs-check", "docs-dlx"]) {
     await expect(page.locator(`code[data-doc-command="${id}"]`)).toContainText(
-      /check\s+(?:\\\s+)?--provider aik\.provider\.json\s+(?:\\\s+)?--consumer aik\.consumer\.json --strict$/,
+      /check\s+(?:\\\s+)?--provider toolseam\.provider\.json\s+(?:\\\s+)?--consumer toolseam\.consumer\.json --strict$/,
     );
   }
 });

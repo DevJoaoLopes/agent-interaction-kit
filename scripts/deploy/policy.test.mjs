@@ -763,14 +763,14 @@ test("isGitAncestor: correctly checks git ancestry", (t) => {
   assert.equal(isGitAncestor("abc", ""), false);
   assert.equal(isGitAncestor("abc", "abc"), true);
 
-  const cwd = mkdtempSync(path.join(os.tmpdir(), "aik-ancestry-"));
+  const cwd = mkdtempSync(path.join(os.tmpdir(), "toolseam-ancestry-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   const git = (...args) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
   git("init", "--quiet");
   const commit = (message) => {
     git(
       "-c",
-      "user.name=AIK Test",
+      "user.name=Toolseam Test",
       "-c",
       "user.email=test@example.invalid",
       "-c",

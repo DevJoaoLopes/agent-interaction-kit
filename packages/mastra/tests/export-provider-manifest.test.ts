@@ -1,7 +1,7 @@
-import { parseProviderManifest } from "@agent-interaction-kit/core/contracts";
-import { evaluateCompatibility } from "@agent-interaction-kit/core/core";
 import { Agent } from "@mastra/core/agent";
 import { createTool } from "@mastra/core/tools";
+import { parseProviderManifest } from "@toolseam/core/contracts";
+import { evaluateCompatibility } from "@toolseam/core/core";
 import { describe, expect, expectTypeOf, it } from "vitest";
 import { z } from "zod";
 import { type MastraAgentLike, exportProviderManifest } from "../src/index.js";

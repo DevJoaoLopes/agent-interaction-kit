@@ -36,11 +36,11 @@ function pair(
 }
 
 describe("context profile compatibility", () => {
-  it("fails with AIK-CONTEXT-001 when the manifests declare different context profiles", () => {
+  it("fails with SEAM-CONTEXT-001 when the manifests declare different context profiles", () => {
     const { provider, consumer } = pair("production", "staging");
     const report = evaluateCompatibility(provider, consumer);
     expect(report.status).toBe("fail");
-    const diag = report.diagnostics.find((item) => item.code === "AIK-CONTEXT-001");
+    const diag = report.diagnostics.find((item) => item.code === "SEAM-CONTEXT-001");
     expect(diag).toBeDefined();
     expect(diag?.severity).toBe("error");
     expect(diag?.path).toBe("/contextProfile");
@@ -53,8 +53,8 @@ describe("context profile compatibility", () => {
     consumer.requires.push({ toolName: "missing", executionSide: "backend" });
     const report = evaluateCompatibility(provider, consumer);
     expect(report.diagnostics.map((item) => item.code).sort()).toEqual([
-      "AIK-CONTEXT-001",
-      "AIK-TOOL-001",
+      "SEAM-CONTEXT-001",
+      "SEAM-TOOL-001",
     ]);
     expect(report.checkedTools).toEqual(["ping", "missing"]);
   });
@@ -67,7 +67,7 @@ describe("context profile compatibility", () => {
   });
 
   it("exits with 1, not 2, when the context profiles differ", async () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aik-context-"));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "toolseam-context-"));
     const { provider, consumer } = pair("production", "staging");
     const providerPath = path.join(dir, "provider.json");
     const consumerPath = path.join(dir, "consumer.json");
@@ -93,14 +93,14 @@ describe("context profile compatibility", () => {
     expect(report.contextProfile).toBe("production");
   });
 
-  it("fails with AIK-CONTEXT-001 when the requested context differs from both manifests", () => {
+  it("fails with SEAM-CONTEXT-001 when the requested context differs from both manifests", () => {
     const { provider, consumer } = pair("production", "production");
     const report = evaluateCompatibility(provider, consumer, "staging");
     expect(report.status).toBe("fail");
     expect(report.contextProfile).toBe("staging");
     expect(report.diagnostics).toEqual([
       expect.objectContaining({
-        code: "AIK-CONTEXT-001",
+        code: "SEAM-CONTEXT-001",
         path: "/contextProfile",
         expected: "staging",
         actual: "production",
@@ -115,12 +115,12 @@ describe("context profile compatibility", () => {
     expect(report.diagnostics).toEqual([]);
   });
 
-  it("reports one AIK-CONTEXT-001 against the requested context when the manifests also differ", () => {
+  it("reports one SEAM-CONTEXT-001 against the requested context when the manifests also differ", () => {
     const { provider, consumer } = pair("production", "staging");
     const report = evaluateCompatibility(provider, consumer, "staging");
     expect(report.diagnostics).toEqual([
       expect.objectContaining({
-        code: "AIK-CONTEXT-001",
+        code: "SEAM-CONTEXT-001",
         expected: "staging",
         actual: "production",
       }),
@@ -132,7 +132,7 @@ describe("context profile compatibility", () => {
     ["production", 0, "production"],
     ["staging", 1, "staging"],
   ])("runCheck with --context %s exits %i", async (context, expectedExit, label) => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aik-context-flag-"));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "toolseam-context-flag-"));
     const { provider, consumer } = pair("production", "production");
     const providerPath = path.join(dir, "provider.json");
     const consumerPath = path.join(dir, "consumer.json");

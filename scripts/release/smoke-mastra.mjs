@@ -31,9 +31,9 @@ function resolveSource(source, name, version) {
 
 export function smokeMastra(mastraSource, coreSource, version, { execFn = spawnSync } = {}) {
   channelFor(version);
-  const mastra = resolveSource(mastraSource, "@agent-interaction-kit/mastra", version);
-  const core = resolveSource(coreSource, "@agent-interaction-kit/core", version);
-  const cwd = mkdtempSync(path.join(os.tmpdir(), "aik-mastra-smoke-"));
+  const mastra = resolveSource(mastraSource, "@toolseam/mastra", version);
+  const core = resolveSource(coreSource, "@toolseam/core", version);
+  const cwd = mkdtempSync(path.join(os.tmpdir(), "toolseam-mastra-smoke-"));
   const run = (cmd, args) =>
     execFn(cmd, args, {
       cwd,
@@ -45,7 +45,7 @@ export function smokeMastra(mastraSource, coreSource, version, { execFn = spawnS
   try {
     writeFileSync(
       path.join(cwd, "package.json"),
-      JSON.stringify({ name: "aik-mastra-smoke", private: true, type: "module" }),
+      JSON.stringify({ name: "toolseam-mastra-smoke", private: true, type: "module" }),
     );
     const install = run("npm", [
       "install",
@@ -62,11 +62,11 @@ export function smokeMastra(mastraSource, coreSource, version, { execFn = spawnS
 
     const installed = (name) =>
       JSON.parse(readFileSync(path.join(cwd, "node_modules", name, "package.json"), "utf8"));
-    const mastraPkg = installed("@agent-interaction-kit/mastra");
+    const mastraPkg = installed("@toolseam/mastra");
     assert.equal(mastraPkg.version, version, "Installed mastra version mismatch");
-    assert.equal(installed("@agent-interaction-kit/core").version, version);
+    assert.equal(installed("@toolseam/core").version, version);
     assert.equal(
-      mastraPkg.dependencies["@agent-interaction-kit/core"],
+      mastraPkg.dependencies["@toolseam/core"],
       `^${version}`,
       "mastra must depend on the core version released with it",
     );
@@ -75,8 +75,8 @@ export function smokeMastra(mastraSource, coreSource, version, { execFn = spawnS
       "--input-type=module",
       "-e",
       `
-      import { exportProviderManifest } from "@agent-interaction-kit/mastra";
-      import { parseProviderManifest } from "@agent-interaction-kit/core/contracts";
+      import { exportProviderManifest } from "@toolseam/mastra";
+      import { parseProviderManifest } from "@toolseam/core/contracts";
       import { createTool } from "@mastra/core/tools";
       import { z } from "zod";
       const tools = {

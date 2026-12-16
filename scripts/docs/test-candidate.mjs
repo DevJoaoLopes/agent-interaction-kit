@@ -19,31 +19,23 @@ let tarball;
 
 function buildSite() {
   if (built) return;
-  candidateDir = mkdtempSync(path.join(os.tmpdir(), "aik-docs-candidate-"));
-  const prebuild = spawnSync("pnpm", ["--filter", "@agent-interaction-kit/website", "prebuild"], {
+  candidateDir = mkdtempSync(path.join(os.tmpdir(), "toolseam-docs-candidate-"));
+  const prebuild = spawnSync("pnpm", ["--filter", "@toolseam/website", "prebuild"], {
     cwd: root,
     encoding: "utf8",
   });
   assert.equal(prebuild.status, 0, prebuild.stdout + prebuild.stderr);
   const build = spawnSync(
     "pnpm",
-    [
-      "--filter",
-      "@agent-interaction-kit/website",
-      "exec",
-      "astro",
-      "build",
-      "--outDir",
-      candidateDir,
-    ],
+    ["--filter", "@toolseam/website", "exec", "astro", "build", "--outDir", candidateDir],
     {
       cwd: root,
       encoding: "utf8",
       env: {
         ...process.env,
-        PUBLIC_AIK_VERSION: candidateIdentity.expectedVersion,
+        PUBLIC_TOOLSEAM_VERSION: candidateIdentity.expectedVersion,
         PUBLIC_SITE_SHA: candidateIdentity.expectedSiteSha,
-        PUBLIC_AIK_RELEASE_TAG: `v${candidateIdentity.expectedVersion}`,
+        PUBLIC_TOOLSEAM_RELEASE_TAG: `v${candidateIdentity.expectedVersion}`,
         VERCEL_ENV: "preview",
       },
     },
@@ -60,7 +52,7 @@ export function sitePage(route) {
 export function getCoreTarball() {
   if (tarball) return tarball;
   buildSite();
-  packDir = mkdtempSync(path.join(os.tmpdir(), "aik-docs-test-"));
+  packDir = mkdtempSync(path.join(os.tmpdir(), "toolseam-docs-test-"));
   const result = spawnSync("npm", ["pack", "--json", "--pack-destination", packDir], {
     cwd: path.join(root, "packages/core"),
     encoding: "utf8",

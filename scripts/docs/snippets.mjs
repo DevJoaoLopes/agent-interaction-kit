@@ -45,11 +45,7 @@ function install(command, version) {
     "Unsupported install command",
   );
   assert.equal(args.length, 5, "Unsupported install arguments");
-  assert.equal(
-    args[4],
-    `@agent-interaction-kit/core@${version}`,
-    "Snippet version/package mismatch",
-  );
+  assert.equal(args[4], `@toolseam/core@${version}`, "Snippet version/package mismatch");
 }
 
 function check(command, prefix) {
@@ -64,22 +60,18 @@ export function parseSnippets(docs, version) {
   commands.push({
     page: "/docs/",
     id: "quickstart-check",
-    args: check(snippet(docs, "quickstart-check"), ["npx", "--no-install", "aik"]),
+    args: check(snippet(docs, "quickstart-check"), ["npx", "--no-install", "toolseam"]),
   });
   install(snippet(docs, "docs-install"), version);
   commands.push({
     page: "/docs/",
     id: "docs-check",
-    args: check(snippet(docs, "docs-check"), ["npx", "--no-install", "aik"]),
+    args: check(snippet(docs, "docs-check"), ["npx", "--no-install", "toolseam"]),
   });
   commands.push({
     page: "/docs/",
     id: "docs-dlx",
-    args: check(snippet(docs, "docs-dlx"), [
-      "pnpm",
-      "dlx",
-      `@agent-interaction-kit/core@${version}`,
-    ]),
+    args: check(snippet(docs, "docs-dlx"), ["pnpm", "dlx", `@toolseam/core@${version}`]),
   });
   const script = JSON.parse(snippet(docs, "docs-script"));
   assert.deepEqual(Object.keys(script), ["scripts"], "Unsupported package snippet");
@@ -87,7 +79,7 @@ export function parseSnippets(docs, version) {
   commands.push({
     page: "/docs/",
     id: "docs-script",
-    args: check(script.scripts["test:contracts"], ["aik"]),
+    args: check(script.scripts["test:contracts"], ["toolseam"]),
   });
   const ci = snippet(docs, "docs-ci");
   assert.match(

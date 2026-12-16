@@ -19,7 +19,7 @@ const chapters = [
   {
     label: "02 / THE CHECK",
     title: "Catch it before your users do.",
-    detail: "AIK-RESULT-002 · Missing required result field: total",
+    detail: "SEAM-RESULT-002 · Missing required result field: total",
     status: "FAIL · exit 1",
     field: "amount",
     price: "$ —",
@@ -56,12 +56,12 @@ function Scene({ stage }: { stage: number }) {
             {"\n}"}
           </code>
         </pre>
-        <span className="panel-filename">aik.provider.json</span>
+        <span className="panel-filename">toolseam.provider.json</span>
       </article>
-      <div className="check-bridge" aria-label="AIK contract check">
+      <div className="check-bridge" aria-label="Toolseam contract check">
         <span className="bridge-line" />
         <div className="check-mark">
-          aik<small>check</small>
+          toolseam<small>check</small>
         </div>
         <span className="bridge-line" />
       </div>
@@ -105,7 +105,7 @@ export default function ContractStory() {
     <section
       ref={target}
       className={`contract-story ${enhanced && !reduce ? "is-enhanced" : ""}`}
-      aria-label="How AIK detects a breaking contract"
+      aria-label="How Toolseam detects a breaking contract"
     >
       <div className="animated-story shell" aria-hidden={!enhanced || !!reduce}>
         <div className="chapter-line">

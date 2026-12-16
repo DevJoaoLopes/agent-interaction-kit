@@ -16,7 +16,7 @@ describe("MAF .NET tools export (examples/maf-dotnet)", () => {
   let dir: string;
 
   beforeEach(() => {
-    dir = fs.mkdtempSync(path.join(os.tmpdir(), "aik-maf-"));
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), "toolseam-maf-"));
     vi.spyOn(console, "log").mockImplementation(() => {});
   });
 
@@ -26,7 +26,7 @@ describe("MAF .NET tools export (examples/maf-dotnet)", () => {
   });
 
   async function generate(): Promise<string> {
-    const provider = path.join(dir, "aik.provider.json");
+    const provider = path.join(dir, "toolseam.provider.json");
     const code = await runManifest({
       from: "tools-json",
       input: path.join(mafDir, "tools.json"),
@@ -51,7 +51,7 @@ describe("MAF .NET tools export (examples/maf-dotnet)", () => {
     expect(byName.getWeather.returns.schema.properties.note.type).toEqual(["string", "null"]);
   });
 
-  it("passes aik check --strict against a consumer that matches", async () => {
+  it("passes toolseam check --strict against a consumer that matches", async () => {
     const code = await runCheck({
       provider: await generate(),
       consumer: path.join(mafDir, "consumer.json"),
@@ -63,7 +63,7 @@ describe("MAF .NET tools export (examples/maf-dotnet)", () => {
     expect(code).toBe(0);
   });
 
-  it("fails aik check when the consumer expects another type than the exported schema", async () => {
+  it("fails toolseam check when the consumer expects another type than the exported schema", async () => {
     const consumer = JSON.parse(fs.readFileSync(path.join(mafDir, "consumer.json"), "utf-8"));
     consumer.requires[0].expectedParameters.properties.city = { type: "integer" };
     const consumerPath = path.join(dir, "consumer-breaking.json");

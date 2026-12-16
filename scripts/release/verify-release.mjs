@@ -21,8 +21,8 @@ export function verifyRelease(options = {}) {
 
   assert.equal(
     manifest.name,
-    "@agent-interaction-kit/core",
-    `Expected package name @agent-interaction-kit/core, got ${manifest.name}`,
+    "@toolseam/core",
+    `Expected package name @toolseam/core, got ${manifest.name}`,
   );
   assert.equal(
     manifest.private,
@@ -30,7 +30,7 @@ export function verifyRelease(options = {}) {
     `Expected package to be public (manifest.private undefined), got ${manifest.private}`,
   );
 
-  // @agent-interaction-kit/mastra is released in lockstep with core.
+  // @toolseam/mastra is released in lockstep with core.
   const mastraPath =
     options.mastraManifestPath ?? path.resolve(cwd, "packages/mastra/package.json");
   assert.ok(existsSync(mastraPath), `Expected the mastra package manifest at ${mastraPath}`);
@@ -38,7 +38,7 @@ export function verifyRelease(options = {}) {
   assert.equal(
     mastra.version,
     manifest.version,
-    `Expected @agent-interaction-kit/mastra version ${mastra.version} to equal core ${manifest.version}`,
+    `Expected @toolseam/mastra version ${mastra.version} to equal core ${manifest.version}`,
   );
 
   const git =

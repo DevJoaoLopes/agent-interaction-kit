@@ -1,6 +1,6 @@
-# Contributing to Agent Interaction Kit
+# Contributing to Toolseam
 
-Thank you for your interest in contributing to **Agent Interaction Kit (AIK)**! We welcome contributions from everyone—whether you are reporting an issue, improving documentation, submitting a bug fix, or proposing a new contract evaluation feature.
+Thank you for your interest in contributing to **Toolseam**! We welcome contributions from everyone—whether you are reporting an issue, improving documentation, submitting a bug fix, or proposing a new contract evaluation feature.
 
 Please read through this guide to understand our repository structure, development workflow, and conventions.
 
@@ -8,16 +8,16 @@ Please read through this guide to understand our repository structure, developme
 
 ## Workspace Structure
 
-Agent Interaction Kit is organized as a monorepo managed with `pnpm` workspaces:
+Toolseam is organized as a monorepo managed with `pnpm` workspaces:
 
-- **[`packages/core`](packages/core)**: The core library and CLI (`@agent-interaction-kit/core`). Contains the Consumer-Driven Contract (CDC) engine, schema compatibility checker, manifest parsers, report formatters, and the `aik` executable.
+- **[`packages/core`](packages/core)**: The core library and CLI (`@toolseam/core`). Contains the Consumer-Driven Contract (CDC) engine, schema compatibility checker, manifest parsers, report formatters, and the `toolseam` executable.
 - **[`apps/website`](apps/website)**: The public showcase and documentation website built with Astro and Tailwind CSS.
 
 ---
 
 ## Prerequisites
 
-- **Node.js**: `v24` (or latest LTS). The `@agent-interaction-kit/core` runtime targets Node.js `>= 22.12`, but workspace tooling runs on Node 24.
+- **Node.js**: `v24` (or latest LTS). The `@toolseam/core` runtime targets Node.js `>= 22.12`, but workspace tooling runs on Node 24.
 - **pnpm**: `v10` (matching the version configured in GitHub Actions workflows).
 
 ---
@@ -48,7 +48,7 @@ Before submitting changes, ensure the repository verification commands run clean
 > [!NOTE]
 > If running `pnpm test:web` for the first time, install the Chromium browser binary:
 > ```bash
-> pnpm --filter @agent-interaction-kit/website exec playwright install chromium
+> pnpm --filter @toolseam/website exec playwright install chromium
 > ```
 
 ---
@@ -64,7 +64,7 @@ Because PRs are merged to `main` using **Squash and Merge**, the **Pull Request 
 #### Standard Scopes
 
 Common scopes used in this repository:
-- `core`: Changes to `@agent-interaction-kit/core` (library, engine, reporters, CLI).
+- `core`: Changes to `@toolseam/core` (library, engine, reporters, CLI).
 - `website`: Changes to `apps/website` (landing page, docs, styles).
 - `deps`: Dependency and lockfile updates.
 
@@ -83,7 +83,7 @@ docs(website): clarify setup instructions
 
 To keep our releases predictable and reliable:
 
-1. **Website-only changes do not publish npm packages**: Changes scoped solely to `apps/website` or website documentation deploy to the website and do not trigger a release of `@agent-interaction-kit/core` to npm.
+1. **Website-only changes do not publish npm packages**: Changes scoped solely to `apps/website` or website documentation deploy to the website and do not trigger a release of `@toolseam/core` to npm.
 2. **Dependency and lockfile changes**: Any dependency or `pnpm-lock.yaml` modification affecting `packages/core` must be evaluated for release impact and appropriate semver version bump.
 3. **Bot release branches**: Automated release branches created by release automation must not receive manual product edits. If product fixes are needed, merge them into `main` first via regular PR.
 4. **Maintainer review**: The maintainer reviews version bumps, generated changelogs, and release PRs before merging to publish.
