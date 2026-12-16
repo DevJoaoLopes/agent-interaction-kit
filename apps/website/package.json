@@ -14,7 +14,7 @@
     "format:check": "prettier --check \"src/**/*.astro\" \"src/**/*.css\""
   },
   "dependencies": {
-    "@fontsource/inter": "^5.2.0",
+    "@fontsource/inter": "^5.3.2",
     "@fontsource/source-serif-4": "^5.2.0",
     "@radix-ui/react-tabs": "^1.2.4",
     "astro": "7.4.7",
