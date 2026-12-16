@@ -1,0 +1,79 @@
+---
+interface AvailableFramework {
+  name: string;
+  href: string;
+  logo: string;
+  logoWidth: number;
+  logoHeight: number;
+}
+
+const availableFrameworks: readonly AvailableFramework[] = [
+  {
+    name: "Mastra",
+    href: "/docs/",
+    logo: "/mastra.svg",
+    logoWidth: 34,
+    logoHeight: 21,
+  },
+  {
+    name: "Microsoft Agent Framework",
+    href: "/docs/",
+    logo: "/brands/maf.svg",
+    logoWidth: 28,
+    logoHeight: 28,
+  },
+];
+
+const soonFrameworks = [
+  "LangGraph",
+  "Pydantic AI",
+  "Google ADK",
+  "OpenAI Agents SDK",
+  "CrewAI",
+] as const;
+---
+
+<section class="framework-support" aria-label="Framework support">
+  <div class="framework-support-header">
+    <span class="eyebrow">FRAMEWORK SUPPORT</span>
+    <h2>What runs today, and what comes next.</h2>
+    <p class="framework-support-lead">
+      Read the docs for active frameworks, or see which native adapters are planned next.
+    </p>
+  </div>
+  <div class="framework-grid-available">
+    {
+      availableFrameworks.map((framework) => (
+        <a class="framework-card framework-card-available" href={framework.href}>
+          <span class="framework-card-identity">
+            <span class="framework-card-icon" aria-hidden="true">
+              <img
+                src={framework.logo}
+                width={framework.logoWidth}
+                height={framework.logoHeight}
+                alt=""
+              />
+            </span>
+            <span class="framework-card-name">{framework.name}</span>
+          </span>
+          <span class="framework-card-meta">
+            <span class="framework-badge framework-badge-available">Available</span>
+            <span class="framework-card-arrow" aria-hidden="true">
+              ↗
+            </span>
+          </span>
+        </a>
+      ))
+    }
+  </div>
+  <div class="framework-grid-soon">
+    {
+      soonFrameworks.map((name) => (
+        <button type="button" class="framework-card framework-card-soon" disabled>
+          <span class="framework-card-name">{name}</span>
+          <span class="framework-badge framework-badge-soon">Soon</span>
+        </button>
+      ))
+    }
+  </div>
+</section>
