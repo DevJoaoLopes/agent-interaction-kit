@@ -176,6 +176,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Require every test group
+        shell: bash
         env:
           LINT: ${{ needs.lint.result }}
           CORE: ${{ needs.core-matrix.result }}
@@ -185,10 +186,10 @@ jobs:
           MASTRA: ${{ needs.mastra.result }}
           DOTNET: ${{ needs.dotnet.result }}
         run: |
-          test "$LINT" = success
-          test "$CORE" = success
-          test "$WEBSITE" = success
-          test "$DEPLOY" = success
-          test "$SMOKE" = success
-          test "$MASTRA" = success
-          test "$DOTNET" = success
+          for group in LINT CORE WEBSITE DEPLOY SMOKE MASTRA DOTNET; do
+            result="${!group}"
+            if ! test "$result" = success; then
+              printf '%s=%s\n' "$group" "$result" >&2
+              exit 1
+            fi
+          done
