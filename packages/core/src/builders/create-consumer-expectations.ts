@@ -1,3 +1,4 @@
+import { CONSUMER_SCHEMA_URL } from "../contracts/schemas.js";
 import type { ConsumerExpectations, ConsumerRequirement } from "../contracts/types.js";
 
 export interface CreateConsumerExpectationsInput {
@@ -12,7 +13,8 @@ export interface CreateConsumerExpectationsInput {
 export function createConsumerExpectations(
   input: CreateConsumerExpectationsInput,
 ): ConsumerExpectations {
-  const manifest: ConsumerExpectations = {
+  return {
+    $schema: input.$schema ?? CONSUMER_SCHEMA_URL,
     schemaVersion: input.schemaVersion ?? "1.0.0",
     consumer: { ...input.consumer },
     protocolProfile: input.protocolProfile,
@@ -27,8 +29,4 @@ export function createConsumerExpectations(
         : {}),
     })),
   };
-  if (input.$schema !== undefined) {
-    manifest.$schema = input.$schema;
-  }
-  return manifest;
 }

@@ -52,6 +52,8 @@ describe("runManifest", () => {
 
     expect(code).toBe(0);
     expect(readJson(output)).toEqual({
+      $schema:
+        "https://github.com/DevJoaoLopes/toolseam/raw/main/packages/core/schemas/provider.schema.json",
       schemaVersion: "1.0.0",
       producer: { name: "weather-agent", version: "1.2.0", buildId: "git-a1b2c3" },
       protocolProfile: "ag-ui@0.1",
@@ -148,6 +150,8 @@ describe("runManifest", () => {
 
     expect(code).toBe(0);
     expect(readJson(output)).toEqual({
+      $schema:
+        "https://github.com/DevJoaoLopes/toolseam/raw/main/packages/core/schemas/provider.schema.json",
       schemaVersion: "1.0.0",
       producer: { name: "booking-agent", version: "3.1.0", buildId: "git-f00d" },
       protocolProfile: "ag-ui@0.1",

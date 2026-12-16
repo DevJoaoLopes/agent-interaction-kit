@@ -1,0 +1,101 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/DevJoaoLopes/toolseam/raw/main/packages/core/schemas/consumer.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "consumer", "protocolProfile", "contextProfile", "requires"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^1(?:\\.\\d+)*$"
+    },
+    "consumer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "buildId"],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "buildId": {
+          "type": "string"
+        }
+      }
+    },
+    "protocolProfile": {
+      "type": "string"
+    },
+    "contextProfile": {
+      "type": "string"
+    },
+    "requires": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["toolName", "executionSide"],
+        "properties": {
+          "toolName": {
+            "type": "string"
+          },
+          "executionSide": {
+            "enum": ["backend", "frontend"]
+          },
+          "expectedParameters": {
+            "type": "object",
+            "properties": {
+              "properties": {
+                "type": "object"
+              },
+              "required": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "type": {
+                "const": "object"
+              }
+            }
+          },
+          "expectedReturns": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "format": {
+                "enum": ["json", "text", "raw"]
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "properties": {
+                    "type": "object"
+                  },
+                  "required": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "fallbackPolicy": {
+            "enum": ["fail-fast", "silent-ignore"]
+          },
+          "expectedRequiresApproval": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

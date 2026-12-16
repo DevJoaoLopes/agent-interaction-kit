@@ -69,6 +69,7 @@
   "scripts": {
     "toolseam": "node dist/bin/toolseam.js",
     "build": "tsup",
+    "generate:schemas": "node --experimental-strip-types scripts/generate-schemas.mjs && biome format --write schemas",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",

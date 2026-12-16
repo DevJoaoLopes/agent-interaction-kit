@@ -1,4 +1,5 @@
 {
+  "$schema": "https://github.com/DevJoaoLopes/toolseam/raw/main/packages/core/schemas/provider.schema.json",
   "schemaVersion": "1.0.0",
   "producer": { "name": "corpus", "version": "1.0.0", "buildId": "corpus" },
   "protocolProfile": "ag-ui@0.1",

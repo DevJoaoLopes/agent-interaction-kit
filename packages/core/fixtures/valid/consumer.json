@@ -1,5 +1,5 @@
 {
-  "$schema": "https://aik.dev/schemas/v1/consumer.json",
+  "$schema": "https://github.com/DevJoaoLopes/toolseam/raw/main/packages/core/schemas/consumer.schema.json",
   "schemaVersion": "1.0.0",
   "consumer": {
     "name": "portal-web-frontend",

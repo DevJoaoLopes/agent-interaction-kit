@@ -1,5 +1,5 @@
 {
-  "$schema": "https://aik.dev/schemas/v1/provider.json",
+  "$schema": "https://github.com/DevJoaoLopes/toolseam/raw/main/packages/core/schemas/provider.schema.json",
   "schemaVersion": "1.0.0",
   "producer": {
     "name": "enterprise-agent-backend",

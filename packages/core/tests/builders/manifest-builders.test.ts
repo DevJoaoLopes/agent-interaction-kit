@@ -19,7 +19,6 @@ describe("manifest builders", () => {
       unknown
     >;
     const built = createProviderManifest({
-      $schema: raw.$schema as string,
       schemaVersion: raw.schemaVersion as string,
       producer: raw.producer as { name: string; version: string; buildId: string },
       protocolProfile: raw.protocolProfile as string,
@@ -41,7 +40,6 @@ describe("manifest builders", () => {
       unknown
     >;
     const built = createConsumerExpectations({
-      $schema: raw.$schema as string,
       schemaVersion: raw.schemaVersion as string,
       consumer: raw.consumer as { name: string; version: string; buildId: string },
       protocolProfile: raw.protocolProfile as string,
@@ -55,6 +53,19 @@ describe("manifest builders", () => {
     if (parsedBuilt.ok && parsedFixture.ok) {
       expect(parsedBuilt.data).toEqual(parsedFixture.data);
     }
+  });
+
+  it("preserves an explicitly supplied $schema annotation", () => {
+    const $schema = "https://example.com/manifest.json";
+    const party = { name: "test", version: "1.0.0", buildId: "b1" };
+    const profiles = { $schema, protocolProfile: "ag-ui@0.1", contextProfile: "default" };
+
+    expect(createProviderManifest({ ...profiles, producer: party, tools: [] }).$schema).toBe(
+      $schema,
+    );
+    expect(createConsumerExpectations({ ...profiles, consumer: party, requires: [] }).$schema).toBe(
+      $schema,
+    );
   });
 
   it("defaults schemaVersion to 1.0.0 and accepts tools declared with as const satisfies", () => {
