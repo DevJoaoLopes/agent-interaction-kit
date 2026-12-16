@@ -36,7 +36,7 @@ function buildSite() {
         PUBLIC_TOOLSEAM_VERSION: candidateIdentity.expectedVersion,
         PUBLIC_SITE_SHA: candidateIdentity.expectedSiteSha,
         PUBLIC_TOOLSEAM_RELEASE_TAG: `v${candidateIdentity.expectedVersion}`,
-        VERCEL_ENV: "preview",
+        PUBLIC_DEPLOY_ENV: "preview",
       },
     },
   );

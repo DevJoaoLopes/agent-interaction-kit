@@ -43,6 +43,7 @@ test("deploy-website.yml: parses cleanly and defines workflow_call and workflow_
 
   // Trigger: workflow_dispatch
   assert.ok(doc.on?.workflow_dispatch, "Must define workflow_dispatch trigger");
+  assert.deepEqual(doc.on.workflow_run, { workflows: ["CI Matrix"], types: ["completed"] });
   const dispatchInputs = doc.on.workflow_dispatch.inputs;
   assert.ok(dispatchInputs["site-sha"]);
   assert.ok(dispatchInputs["release-tag"]);
@@ -58,7 +59,7 @@ test("deploy-website.yml: enforces security boundaries, permissions, and concurr
   const doc = YAML.parse(raw);
 
   // Concurrency group and settings
-  assert.deepEqual(doc.concurrency, {
+  assert.deepEqual(doc.jobs.deploy.concurrency, {
     group: "toolseam-site-production",
     "cancel-in-progress": false,
   });
@@ -75,11 +76,19 @@ test("deploy-website.yml: enforces security boundaries, permissions, and concurr
   assert.doesNotMatch(raw, /RELEASE_APP_ID/);
   assert.doesNotMatch(raw, /id-token:\s*write/);
 
-  // Dedicated vercel-production environment
+  // Dedicated Cloudflare Pages environment on the protected branch.
   const deployJob = doc.jobs?.deploy;
   assert.ok(deployJob, "Must define deploy job");
   assert.equal(deployJob["runs-on"], "ubuntu-latest");
-  assert.equal(deployJob.environment, "vercel-production");
+  assert.equal(deployJob.environment, "cloudflare-pages");
+  assert.match(deployJob.if, /github\.ref == 'refs\/heads\/main'/);
+  assert.match(deployJob.if, /vars\.CLOUDFLARE_ACCOUNT_ID != ''/);
+  assert.match(deployJob.if, /vars\.SITE_URL != ''/);
+  assert.match(deployJob.if, /github\.event\.workflow_run\.event == 'push'/);
+  assert.doesNotMatch(
+    raw,
+    /CLOUDFLARE_PRODUCTION_ENABLED|CLOUDFLARE_PREVIEW_ACCOUNT_ID|CLOUDFLARE_PREVIEW_API_TOKEN|cloudflare-production|cloudflare-preview|toolseam-preview/,
+  );
 });
 
 test("deploy-website.yml: pins action SHAs with human-readable version comments", () => {
@@ -93,6 +102,16 @@ test("deploy-website.yml: pins action SHAs with human-readable version comments"
 
   // setup-node pinned
   assert.match(raw, /actions\/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1\s+#\s+v7\.1\.0/);
+
+  // wrangler-action and download-artifact pinned
+  assert.match(
+    raw,
+    /cloudflare\/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0\s+#\s+v4\.1\.3/,
+  );
+  assert.match(
+    raw,
+    /actions\/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333\s+#\s+v8\.0\.2/,
+  );
 });
 
 test("deploy-website.yml: verifies ancestry, inputs, quality gates, candidate deployment, and promotion", () => {
@@ -101,6 +120,31 @@ test("deploy-website.yml: verifies ancestry, inputs, quality gates, candidate de
   // Input validation step
   assert.ok(raw.includes("^[0-9a-fA-F]{40}$"), "Must validate 40-hex SHA");
   assert.match(raw, /EXPECTED_TAG="v\$\{PKG_VERSION\}"/);
+
+  // The runner builds a static bundle without deploy credentials.
+  const { steps } = YAML.parse(raw).jobs.deploy;
+  const validateStep = steps.find((step) => step.name === "Validate input parameters");
+  assert.ok(validateStep, "Must define Validate input parameters step");
+  const runValidate = (reason) =>
+    spawnSync("bash", ["--noprofile", "--norc", "-eo", "pipefail", "-c", validateStep.run], {
+      encoding: "utf8",
+      env: {
+        SITE_SHA: "a".repeat(40),
+        RELEASE_TAG: "v1.0.0-beta.1",
+        PKG_VERSION: "1.0.0-beta.1",
+        REASON: reason,
+      },
+    });
+  for (const allowedReason of ["release", "website", "recovery"]) {
+    assert.equal(runValidate(allowedReason).status, 0, `${allowedReason} must be accepted`);
+  }
+  for (const disallowedReason of ["preview", "manual", "", "RELEASE"]) {
+    assert.notEqual(
+      runValidate(disallowedReason).status,
+      0,
+      `reason=${disallowedReason} must not deploy`,
+    );
+  }
 
   // Ancestry check against origin/main
   assert.match(raw, /git merge-base --is-ancestor/);
@@ -112,17 +156,32 @@ test("deploy-website.yml: verifies ancestry, inputs, quality gates, candidate de
   assert.match(raw, /pnpm typecheck/);
   assert.match(raw, /pnpm test/);
 
-  // Vercel CLI workflow
-  assert.match(raw, /pnpm exec vercel pull --yes --environment=production/);
+  assert.equal(
+    existsSync(path.join(root, "apps/website/vercel.json")),
+    false,
+    "apps/website/vercel.json must be removed",
+  );
+  const build = steps.find((step) => step.name === "Build production bundle");
+  assert.match(build.run, /pnpm --filter @toolseam\/website build/);
+  assert.match(build.run, /rm -rf "\$RUNNER_TEMP\/pages-production"/);
+  assert.equal(build.env.PUBLIC_DEPLOY_ENV, "production");
+  assert.doesNotMatch(JSON.stringify(build), /secrets\./);
+  assert.doesNotMatch(raw, /(?:exec|npx) vercel|VERCEL_TOKEN/);
+  const verifyProject = steps.find((step) => step.name === "Verify production Pages project");
+  assert.match(verifyProject.run, /pages\.mjs" project toolseam --require-site "\$SITE_URL"/);
+  for (const step of steps) {
+    if (step.uses?.startsWith("cloudflare/wrangler-action@")) {
+      assert.doesNotMatch(step.with?.command ?? "", /vercel/i);
+    }
+  }
   assert.match(raw, /PUBLIC_TOOLSEAM_VERSION/);
   assert.match(raw, /PUBLIC_TOOLSEAM_RELEASE_TAG/);
   assert.match(raw, /PUBLIC_SITE_SHA/);
   assert.match(raw, /SITE_URL/);
-  assert.match(raw, /VERCEL_ENV: production/);
-  assert.match(raw, /pnpm exec vercel build --prod/);
-  assert.match(raw, /pnpm exec vercel deploy --prebuilt --prod --skip-domain/);
 
-  // Candidate verification before promotion
+  // Candidate verification before promotion (with readiness retry before checks)
+  const verifyCandidateStep = steps.find((step) => step.name === "Verify candidate deployment URL");
+  assert.match(verifyCandidateStep.run, /attempt \$i\/6/);
   assert.match(raw, /node scripts\/docs\/verify-published\.mjs/);
   assert.match(raw, /SITE_TEST_URL="\$DEPLOY_URL"\s+pnpm test:web/);
 
@@ -132,8 +191,24 @@ test("deploy-website.yml: verifies ancestry, inputs, quality gates, candidate de
   assert.match(raw, /git merge-base --is-ancestor/);
   assert.match(raw, /Recovery deployment bypasses freshness checks/);
 
-  // Vercel promotion
-  assert.match(raw, /pnpm exec vercel promote "\$DEPLOY_URL" --yes/);
+  // The hosted candidate must pass all checks before the same files go to main.
+  const stage = steps.findIndex((step) => step.id === "deploy_candidate");
+  const verify = steps.findIndex((step) => step.name === "Verify candidate deployment URL");
+  const freshness = steps.findIndex((step) =>
+    step.name?.startsWith("Revalidate freshness immediately"),
+  );
+  const promote = steps.findIndex((step) => step.name === "Promote to production");
+  assert.ok(stage >= 0 && stage < verify && verify < freshness && freshness < promote);
+  assert.match(
+    steps[stage].with.command,
+    /pages deploy assets --project-name=toolseam --branch=site-candidate\b/,
+  );
+  assert.match(
+    steps[promote].with.command,
+    /pages deploy assets --project-name=toolseam --branch=main\b/,
+  );
+  assert.equal(steps[stage].with.workingDirectory, steps[promote].with.workingDirectory);
+  assert.ok(steps.slice(stage + 1, promote + 1).every((step) => !step.if));
 
   // Public domain verification
   assert.match(raw, /\/version\.json/);
@@ -143,6 +218,88 @@ test("deploy-website.yml: verifies ancestry, inputs, quality gates, candidate de
   assert.match(raw, /\/examples\/consumer\.json/);
   assert.match(raw, /rel=\\"canonical\\"/);
   assert.match(raw, /attempt \$\{i\}\/12/);
+});
+
+test("PR previews upload static data from a successful same-repository PR run", () => {
+  const ciRaw = readFileSync(ciWorkflowPath, "utf8");
+  const { jobs: ci } = YAML.parse(ciRaw);
+  const { jobs } = YAML.parse(readFileSync(deployWorkflowPath, "utf8"));
+  assert.doesNotMatch(ciRaw, /CLOUDFLARE_PREVIEW_ACCOUNT_ID/);
+  assert.equal(ci.website.environment, undefined);
+  assert.doesNotMatch(JSON.stringify(ci.website), /secrets\./);
+  const artifact = ci.website.steps.find((step) => step.with?.name === "website-preview");
+  assert.match(artifact.if, /github\.event_name == 'pull_request'/);
+  assert.match(artifact.if, /github\.event\.pull_request\.base\.ref == 'main'/);
+  assert.match(artifact.if, /github\.event\.pull_request\.head\.repo\.id == github\.repository_id/);
+  assert.match(artifact.if, /vars\.CLOUDFLARE_ACCOUNT_ID != ''/);
+  assert.equal(artifact.with.path, "apps/website/dist/");
+
+  const preview = jobs.preview;
+  assert.equal(preview.environment.name, "cloudflare-pages");
+  assert.deepEqual(preview.concurrency, {
+    group: "toolseam-site-preview-${{ github.event.workflow_run.pull_requests[0].number }}",
+    "cancel-in-progress": true,
+  });
+  assert.match(preview.if, /github\.ref == 'refs\/heads\/main'/);
+  assert.match(preview.if, /github\.event\.workflow_run\.event == 'pull_request'/);
+  assert.match(preview.if, /github\.event\.workflow_run\.conclusion == 'success'/);
+  assert.match(
+    preview.if,
+    /github\.event\.workflow_run\.head_repository\.id == github\.repository_id/,
+  );
+  assert.match(preview.if, /github\.event\.workflow_run\.pull_requests\[0\]\.base\.ref == 'main'/);
+  assert.match(preview.if, /vars\.CLOUDFLARE_ACCOUNT_ID != ''/);
+  assert.deepEqual(preview.permissions, { actions: "read", contents: "read" });
+
+  // Preview checks artifact presence before downloading and validates PR number.
+  const meta = preview.steps[0];
+  assert.equal(meta.id, "preview_meta");
+  assert.ok(meta.run.includes("^[1-9][0-9]*$"), "Must validate positive integer PR number");
+  assert.match(meta.run, /gh api "repos\/\$REPO\/actions\/runs\/\$RUN_ID\/artifacts/);
+  assert.match(meta.run, /has_artifact=false/);
+  assert.ok(
+    preview.steps
+      .slice(1)
+      .every((step) => step.if === "steps.preview_meta.outputs.has_artifact == 'true'"),
+    "All preview steps after artifact check must skip cleanly when artifact is absent",
+  );
+
+  const checkout = preview.steps.find((step) => step.uses?.startsWith("actions/checkout@"));
+  assert.equal(checkout.with.ref, "${{ github.sha }}");
+  assert.equal(checkout.with["persist-credentials"], false);
+  const download = preview.steps.find((step) =>
+    step.uses?.startsWith("actions/download-artifact@"),
+  );
+  assert.equal(download.with.name, artifact.with.name);
+  assert.equal(download.with["run-id"], "${{ github.event.workflow_run.id }}");
+  assert.match(download.with.path, /\$\{\{ runner\.temp \}\}/);
+
+  const verifyAssets = preview.steps.find(
+    (step) => step.name === "Verify static assets and clean working directory",
+  );
+  assert.match(verifyAssets.run, /entries\.length !== 1 \|\| entries\[0\] !== "assets"/);
+  assert.match(verifyAssets.run, /pages\.mjs assets "\$PREVIEW_WORKDIR\/assets"/);
+
+  const verifyProject = preview.steps.find((step) => step.name === "Verify Pages project");
+  assert.match(verifyProject.run, /pages\.mjs project toolseam$/m);
+  assert.doesNotMatch(verifyProject.run, /--require-site/);
+
+  assert.doesNotMatch(JSON.stringify(preview), /cache|pnpm install/);
+  const publish = preview.steps.find((step) => step.id === "publish_preview");
+  assert.equal(
+    publish.with.command,
+    "pages deploy assets --project-name=toolseam --branch=pr-${{ steps.preview_meta.outputs.pr_number }}",
+  );
+  assert.equal(publish.with.apiToken, "${{ secrets.CLOUDFLARE_API_TOKEN }}");
+  assert.equal(publish.with.accountId, "${{ vars.CLOUDFLARE_ACCOUNT_ID }}");
+
+  const summary = preview.steps.find(
+    (step) => step.name === "Verify preview classification and publish the URL",
+  );
+  assert.equal(
+    summary.env.ALIAS_URL,
+    "${{ steps.publish_preview.outputs.pages-deployment-alias-url }}",
+  );
 });
 
 test("website-main.yml: parses cleanly and triggers on CI Matrix push to main", () => {
@@ -251,6 +408,7 @@ test("docs-health.yml: parses cleanly, triggers on weekly schedule and workflow_
   assert.match(raw, /actions\/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1\s+#\s+v7\.1\.0/);
 
   // Invocations of verify-published.mjs and test:web
+  assert.doesNotMatch(raw, /vercel/i);
   assert.match(raw, /node scripts\/docs\/verify-published\.mjs/);
   assert.match(raw, /pnpm test:web/);
 });
@@ -357,11 +515,13 @@ test("ci.yml: CI required accepts only success from every required group", () =>
   assert.ok(multi.stderr.includes("CORE=cancelled\n"));
 });
 
-test("all workflows pin checkout, pnpm setup, and setup-node to the same SHA and version comment", () => {
+test("all workflows pin every external action to a full 40-hex SHA and version comment", () => {
   const expectedPins = {
     "actions/checkout": "3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1",
     "pnpm/action-setup": "73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1",
     "actions/setup-node": "949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0",
+    "actions/download-artifact": "9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2",
+    "cloudflare/wrangler-action": "953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3",
   };
   const workflowsDir = path.join(root, ".github/workflows");
   const workflowFiles = readdirSync(workflowsDir).filter((file) => file.endsWith(".yml"));
@@ -369,8 +529,16 @@ test("all workflows pin checkout, pnpm setup, and setup-node to the same SHA and
 
   for (const file of workflowFiles) {
     const raw = readFileSync(path.join(workflowsDir, file), "utf8");
-    for (const match of raw.matchAll(/uses:\s*([\w-]+\/[\w-]+)@(\S+(?:\s+#\s+\S+)?)/g)) {
-      const [, action, pin] = match;
+    for (const match of raw.matchAll(/^\s*-?\s*uses:\s*([^\n]+)$/gm)) {
+      const target = match[1].trim();
+      if (target.startsWith("./")) continue;
+      const pinMatch = /^([\w-]+\/[\w-]+)@([0-9a-f]{40})\s+#\s+v\d+\.\d+\.\d+$/.exec(target);
+      assert.ok(
+        pinMatch,
+        `${file}: external action must be pinned to 40-hex SHA + version comment (got: ${target})`,
+      );
+      const [, action] = pinMatch;
+      const pin = target.slice(action.length + 1);
       if (action in expectedPins) {
         assert.equal(pin, expectedPins[action], `${file}: ${action}`);
         seen.add(action);
