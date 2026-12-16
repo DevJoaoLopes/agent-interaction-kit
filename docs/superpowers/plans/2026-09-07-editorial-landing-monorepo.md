@@ -89,7 +89,7 @@ LICENSE
 
 - [ ] Tornar o pacote raiz privado, com nome distinto; criar `pnpm-workspace.yaml` para `apps/*` e `packages/*`.
 - [ ] Mover código, CLI, testes e configurações específicas para `packages/core` com mudanças mecânicas separadas das funcionais.
-- [ ] Preservar nome npm `@agent-interaction-kit/core`, versão, subpath exports, tipos, binário `aik`, comportamento e formato dos relatórios.
+- [ ] Preservar nome npm `@toolseam/core`, versão, subpath exports, tipos, binário `aik`, comportamento e formato dos relatórios.
 - [ ] Distribuir dependências por proprietário: runtime do core no core; Astro/React/Motion no site; ferramentas globais na raiz quando apropriado.
 - [ ] Manter README e licença no pacote publicado; revisar links relativos, fixtures, caminhos de testes e instruções das skills após a movimentação.
 - [ ] Criar scripts raiz previsíveis: `dev:web`, `build`, `build:core`, `build:web`, `test`, `typecheck`, `check` e `test:web`.
@@ -103,7 +103,7 @@ Aceite: a reorganização não altera o contrato público do pacote nem inclui o
 
 ## 3. Construir a base visual e os assets
 
-- [ ] Criar `@agent-interaction-kit/website` privado, com Astro em saída estática e integração React.
+- [ ] Criar `@toolseam/website` privado, com Astro em saída estática e integração React.
 - [ ] Configurar Tailwind e aliases seguindo a integração compatível com as versões instaladas.
 - [ ] Implementar tokens semânticos próprios e componentes Astro para conteúdo estático.
 - [ ] Adicionar apenas os componentes shadcn necessários, por exemplo abas do quickstart e menu mobile. Evitar hidratar links/botões estáticos sem necessidade.
@@ -124,7 +124,7 @@ Aceite: primeira dobra reconhecível como a Editorial revisada, com logos legív
 - [ ] Seção curta “Two manifests. One check.” com exemplo utilizável e comando de cópia.
 - [ ] `/docs` inicial com instalação, exemplo dos dois manifestos, execução, interpretação dos estados e CI. Reutilizar conteúdo verificado; não criar portal completo de documentação neste PR.
 - [ ] Conferir disponibilidade e nome real do pacote publicado antes de apresentar instalação npm. Enquanto não publicado, fornecer instrução de checkout/build que funcione.
-- [ ] Validar a invocação do binário do pacote scoped. Preferir `pnpm exec aik` após instalação local ou `npx --package @agent-interaction-kit/core aik …`; não depender de `npx aik` como se fosse o nome do pacote.
+- [ ] Validar a invocação do binário do pacote scoped. Preferir `pnpm exec aik` após instalação local ou `npx --package @toolseam/core aik …`; não depender de `npx aik` como se fosse o nome do pacote.
 - [ ] Footer simples com repositório, documentação e licença. Não adicionar métricas, clientes ou depoimentos fictícios.
 - [ ] Configurar título, descrição, favicon, imagem Open Graph, sitemap e canonical usando a URL de produção configurada; previews sem indexação e sem canonicals fictícios.
 

@@ -3,7 +3,7 @@
 **Data:** 2026-09-07  
 **Status:** Aprovado para Implementação  
 **Escopo Inicial:** Marco M1 (Contratos CDC, Motor de Compatibilidade, CLI e Fixtures)  
-**Repositório:** `agent-interaction-kit`
+**Repositório:** `toolseam`
 
 ---
 
@@ -38,7 +38,7 @@ Fornecer uma ferramenta determinística e orientada a contratos para detectar qu
 ## 3. Estrutura de Diretórios e Módulos
 
 ```
-agent-interaction-kit/
+toolseam/
 ├── .github/
 │   └── workflows/
 │       └── ci.yml               # Pipeline de integração contínua

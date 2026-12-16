@@ -27,8 +27,8 @@ Toolseam is organized as a monorepo managed with `pnpm` workspaces:
 Clone the repository and install dependencies:
 
 ```bash
-git clone https://github.com/DevJoaoLopes/agent-interaction-kit.git
-cd agent-interaction-kit
+git clone https://github.com/DevJoaoLopes/toolseam.git
+cd toolseam
 pnpm install --frozen-lockfile
 ```
 

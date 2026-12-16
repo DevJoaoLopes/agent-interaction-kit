@@ -22,7 +22,7 @@ The core remains independently buildable on Node 22.12.
 
 ## Vercel project configuration
 
-Import `DevJoaoLopes/agent-interaction-kit` in the intended Vercel account/team:
+Import `DevJoaoLopes/toolseam` in the intended Vercel account/team:
 
 | Setting | Value | Rationale |
 | --- | --- | --- |

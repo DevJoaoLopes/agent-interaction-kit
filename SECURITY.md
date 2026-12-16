@@ -10,7 +10,7 @@ If you discover a security vulnerability or suspect a security flaw in Toolseam,
 
 Please report vulnerabilities privately via **GitHub Security Advisories**:
 
-👉 **[Submit a Security Advisory](https://github.com/DevJoaoLopes/agent-interaction-kit/security/advisories/new)**
+👉 **[Submit a Security Advisory](https://github.com/DevJoaoLopes/toolseam/security/advisories/new)**
 
 ### What to Include
 

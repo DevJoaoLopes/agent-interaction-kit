@@ -10,7 +10,7 @@ body:
         
         > [!IMPORTANT]
         > If you have found a potential security vulnerability, please do **not** file a public issue.
-        > Submit it privately via [GitHub Security Advisories](https://github.com/DevJoaoLopes/agent-interaction-kit/security/advisories/new).
+        > Submit it privately via [GitHub Security Advisories](https://github.com/DevJoaoLopes/toolseam/security/advisories/new).
   - type: input
     id: toolseam-version
     attributes:

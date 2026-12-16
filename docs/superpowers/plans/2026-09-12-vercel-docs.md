@@ -27,7 +27,7 @@ Entradas do promotor: `site-sha`, `release-tag`, `package-version`, `reason` (`r
 
 ## Task 1: Projeto Vercel e hostname
 
-- [ ] Concluir a atribuição autenticada de `agent-interaction-kit.vercel.app`. Registrar URL aceita, project ID, org/team ID; 404 anterior não é evidência suficiente. Se indisponível, pausar apenas essa tarefa para o mantenedor escolher outro hostname.
+- [ ] Concluir a atribuição autenticada de `toolseam.vercel.app`. Registrar URL aceita, project ID, org/team ID; 404 anterior não é evidência suficiente. Se indisponível, pausar apenas essa tarefa para o mantenedor escolher outro hostname.
 - [ ] Importar o repositório na Vercel, root directory `apps/website`, framework Astro, Node 24, incluir arquivos fora do root para workspace. Build command `pnpm build`, output `dist`; o prebuild existente compila o core e valida exemplos. Usar lockfile da raiz e instalação frozen do workspace.
 - [ ] Criar `apps/website/vercel.json`:
 
@@ -88,7 +88,7 @@ Preservar canonical e noindex existentes; produção precisa de `SITE_URL` e `VE
 
 ```typescript
 export default function Quickstart({ version }: { version: string }) {
-  const install = `npm install --save-dev --save-exact @agent-interaction-kit/core@${version}`;
+  const install = `npm install --save-dev --save-exact @toolseam/core@${version}`;
   const check = "npx --no-install aik check \\\n  --provider aik.provider.json \\\n  --consumer aik.consumer.json --strict";
   // Manter o JSX e o comportamento de tabs/clipboard existentes,
   // alterando o label da primeira tab para "1. Install".
@@ -99,7 +99,7 @@ Quando `version === "unreleased"`, mostrar instruções de preview/desenvolvimen
 - [ ] Nos READMEs/site, usar o mesmo onboarding público:
 
 ```bash
-npm install --save-dev --save-exact @agent-interaction-kit/core@1.0.0-beta.1
+npm install --save-dev --save-exact @toolseam/core@1.0.0-beta.1
 npx --no-install aik check --provider aik.provider.json --consumer aik.consumer.json --strict
 ```
 
@@ -119,7 +119,7 @@ O exemplo fixa a primeira beta; na documentação gerada do site usar a versão 
 - [ ] Documentar execução avulsa separadamente:
 
 ```bash
-pnpm dlx @agent-interaction-kit/core@1.0.0-beta.1 check \
+pnpm dlx @toolseam/core@1.0.0-beta.1 check \
   --provider aik.provider.json --consumer aik.consumer.json --strict
 ```
 

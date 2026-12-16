@@ -1,6 +1,6 @@
 # @toolseam/mastra
 
-Export an [Toolseam](https://github.com/DevJoaoLopes/agent-interaction-kit) provider manifest (`toolseam.provider.json`) from the tools of a [Mastra](https://mastra.ai) agent, so `toolseam check` can compare it with what the UI expects.
+Export an [Toolseam](https://github.com/DevJoaoLopes/toolseam) provider manifest (`toolseam.provider.json`) from the tools of a [Mastra](https://mastra.ai) agent, so `toolseam check` can compare it with what the UI expects.
 
 Requires `@mastra/core` `^1.29.0` (tested with 1.86.0) and Node.js 22.13 or later.
 
