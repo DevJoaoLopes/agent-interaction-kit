@@ -8,6 +8,7 @@ the generated provider manifest.
 from __future__ import annotations
 
 import json
+import os
 import stat
 import sys
 import tempfile
@@ -194,10 +195,10 @@ def export_tools_json_file(
     destination.parent.mkdir(parents=True, exist_ok=True)
     target = destination.resolve()
     try:
-        target_mode = target.stat().st_mode
+        target_stat = target.stat()
     except FileNotFoundError:
-        target_mode = None
-    if target_mode is not None and not stat.S_ISREG(target_mode):
+        target_stat = None
+    if target_stat is not None and not stat.S_ISREG(target_stat.st_mode):
         raise OSError(f"Export destination must be a regular file: {destination}")
 
     temp_file = tempfile.NamedTemporaryFile(
@@ -207,8 +208,16 @@ def export_tools_json_file(
     try:
         with temp_file:
             temp_file.write(encoded)
-        if target_mode is not None:
-            temp_path.chmod(target_mode & 0o777)
+            if target_stat is not None and os.name == "posix":
+                descriptor = temp_file.fileno()
+                staged_stat = os.fstat(descriptor)
+                owner = target_stat.st_uid if staged_stat.st_uid != target_stat.st_uid else -1
+                group = target_stat.st_gid if staged_stat.st_gid != target_stat.st_gid else -1
+                if owner != -1 or group != -1:
+                    temp_file.flush()
+                    os.fchown(descriptor, owner, group)
+        if target_stat is not None:
+            temp_path.chmod(target_stat.st_mode & 0o777)
         temp_path.replace(target)
     except BaseException:
         temp_path.unlink(missing_ok=True)

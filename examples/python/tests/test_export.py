@@ -109,6 +109,21 @@ def corpus_track_event_tool() -> ToolDeclaration:
 
 
 class ToolseamPythonExporterTests(unittest.TestCase):
+    def _target_with_distinct_group(self, directory: Path) -> Path:
+        target = directory / "tools.json"
+        target.write_bytes(b'{"tools":[]}')
+        target.chmod(0o640)
+        default_group = target.stat().st_gid
+        groups = {os.getegid(), *os.getgroups()} - {default_group}
+        for group in sorted(groups):
+            try:
+                os.chown(target, -1, group)
+            except PermissionError:
+                continue
+            if target.stat().st_gid == group:
+                return target
+        self.skipTest("no usable group different from the default file group")
+
     def test_sample_tools_payload_and_fixture_match(self) -> None:
         payload = export_tools_payload(sample_tools())
         self.assertIn("tools", payload)
@@ -257,6 +272,49 @@ class ToolseamPythonExporterTests(unittest.TestCase):
             export_tools_json_file(sample_tools(), target)
 
             self.assertEqual(oct(target.stat().st_mode & 0o777), "0o640")
+
+    @unittest.skipUnless(os.name == "posix", "requires POSIX ownership")
+    def test_replacement_preserves_distinct_owning_group(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            target = self._target_with_distinct_group(Path(tmp))
+            previous = target.stat()
+
+            export_tools_json_file(sample_tools(), target)
+
+            updated = target.stat()
+            self.assertEqual(updated.st_gid, previous.st_gid)
+            self.assertEqual(updated.st_uid, previous.st_uid)
+            self.assertEqual(updated.st_mode & 0o777, 0o640)
+            self.assertEqual(target.read_bytes(), (FIXTURES_DIR / "tools.json").read_bytes())
+
+    @unittest.skipUnless(os.name == "posix", "requires POSIX ownership")
+    def test_failed_group_change_keeps_previous_export_and_removes_temp_file(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            target = self._target_with_distinct_group(Path(tmp))
+            previous = target.read_bytes()
+            previous_group = target.stat().st_gid
+
+            with patch.object(os, "fchown", side_effect=PermissionError("group change denied")):
+                with self.assertRaisesRegex(PermissionError, "group change denied"):
+                    export_tools_json_file(sample_tools(), target)
+
+            self.assertEqual(target.read_bytes(), previous)
+            self.assertEqual(target.stat().st_gid, previous_group)
+            self.assertEqual(list(target.parent.iterdir()), [target])
+
+    @unittest.skipUnless(os.name == "posix", "requires POSIX ownership")
+    def test_failed_ownership_check_keeps_previous_export_and_removes_temp_file(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "tools.json"
+            previous = b'{"tools":[]}'
+            target.write_bytes(previous)
+
+            with patch.object(os, "fstat", side_effect=PermissionError("ownership check denied")):
+                with self.assertRaisesRegex(PermissionError, "ownership check denied"):
+                    export_tools_json_file(sample_tools(), target)
+
+            self.assertEqual(target.read_bytes(), previous)
+            self.assertEqual(list(target.parent.iterdir()), [target])
 
     @unittest.skipUnless(os.name == "posix", "requires POSIX permission bits")
     def test_new_export_is_owner_only(self) -> None:
