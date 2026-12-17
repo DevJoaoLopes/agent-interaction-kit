@@ -13,7 +13,7 @@ const {
   title = "Toolseam — Keep your agent and UI in sync",
   description = "Catch breaking tool contracts between AI agents and frontend apps in CI, before deployment. Open-source contract testing with Toolseam.",
 } = Astro.props;
-const production = import.meta.env.VERCEL_ENV === "production" && !!Astro.site;
+const production = import.meta.env.PUBLIC_DEPLOY_ENV === "production" && !!Astro.site;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
 ---
 

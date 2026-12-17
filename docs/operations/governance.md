@@ -196,7 +196,7 @@ GitHub rulesets allow binding a required status check to an `integration_id` (Gi
 
 ### Fork Safety:
 
-Workflows execute on `pull_request` triggers using read-only tokens (`contents: read`, `pull-requests: read`). No secrets are passed to fork PRs. External previews (e.g. Vercel preview deploys) are not listed as blocking required status checks, preventing forks or external service outages from blocking repository work.
+Workflows execute on `pull_request` triggers using read-only tokens (`contents: read`, `pull-requests: read`). No secrets are passed to fork PRs. The Cloudflare Pages preview uploader runs separately after successful same-repository PR CI, and its deployment is not a required check.
 
 ---
 

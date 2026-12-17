@@ -8,7 +8,7 @@ The two packages are released together: release-please versions `packages/core` 
 
 ## 1. Release Architecture and Observable States
 
-The release lifecycle of `@toolseam/core` and `@toolseam/mastra` coordinates three distributed systems: **GitHub** (source of truth and tag origin), **npm** (package registry and artifact distributor), and **Vercel** (documentation and website hosting).
+The release lifecycle of `@toolseam/core` and `@toolseam/mastra` coordinates three distributed systems: **GitHub** (source of truth and tag origin), **npm** (package registry and artifact distributor), and **Cloudflare Pages** (documentation and website hosting).
 
 Because distributed networks do not support atomic multi-system transactions, the release pipeline is organized into three distinct, observable states:
 
@@ -57,7 +57,7 @@ The website deployment pipeline (`apps/website`) requires a verified `publicatio
 
 This gate guarantees:
 1. **Zero Phantom Releases**: The documentation website never advertises or links to a version that consumers cannot actually install via `npm i @toolseam/core`.
-2. **Race Condition Prevention**: Prevents Vercel production promotions from finishing before npm finishes CDN replication.
+2. **Race Condition Prevention**: Prevents website production promotions from finishing before npm finishes CDN replication.
 3. **Cryptographic Integrity**: Proves that the exact bytes published to npm match the audited build from the tagged Git commit.
 
 ---
@@ -198,7 +198,7 @@ Trusted publishing needs npm CLI 11.5.1 or later and Node 22.14.0 or later; the 
 
 ### Phase 6: Enable Automated Publishing & Test Reconciliation
 
-1. **Enable automated publishing in GitHub** after confirming both beta versions match the CI hashes. Complete [Vercel setup](./accounts.md#step-3-vercel-project-registration-and-configuration) before reconciliation, which can trigger the production website workflow.
+1. **Enable automated publishing in GitHub** after confirming both beta versions match the CI hashes. Complete [Cloudflare Pages setup](./accounts.md#step-3-cloudflare-pages-setup) before setting `SITE_URL` and running reconciliation, which can trigger the production website workflow.
    ```bash
    gh variable set NPM_PUBLISH_ENABLED --body "true" --repo DevJoaoLopes/toolseam
    ```

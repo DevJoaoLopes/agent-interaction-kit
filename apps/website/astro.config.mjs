@@ -2,13 +2,8 @@ import react from "@astrojs/react";
 import starlight from "@astrojs/starlight";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
-
-const production = process.env.VERCEL_ENV === "production";
-const origin =
-  process.env.SITE_URL ||
-  (production && process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : undefined);
+const production = process.env.PUBLIC_DEPLOY_ENV === "production";
+const origin = process.env.SITE_URL || undefined;
 
 const head = [{ tag: "meta", attrs: { name: "theme-color", content: "#101010" } }];
 if (!production || !origin) {

@@ -9,80 +9,46 @@ pnpm install --frozen-lockfile
 pnpm dev:web
 ```
 
-`pnpm build:web` builds the core first, validates the website examples against it, then generates `apps/website/dist`. The browser never receives the Node CLI or Ajv. 
+`pnpm build:web` builds the core first, validates the website examples against it, then generates `apps/website/dist`. The browser never receives the Node CLI or Ajv.
 
 Run the test suite locally:
 
 ```sh
 pnpm test:docs    # Validates doc snippets, manifest schemas, and consumer installation
 pnpm test:web     # Runs Playwright browser and accessibility checks on built site
+pnpm test:deploy  # Checks Pages workflow boundaries and promotion policy
+```
+
+For a credential-free Pages simulation, run `pnpm build:web` and then:
+
+```sh
+node scripts/deploy/pages.mjs assets apps/website/dist
+npx wrangler@4.174.0 pages dev apps/website/dist --ip 127.0.0.1 --port 8788
+# In a second terminal:
+SITE_TEST_URL=http://127.0.0.1:8788 pnpm test:web
 ```
 
 The core remains independently buildable on Node 22.12.
 
-## Vercel project configuration
+## GitHub Actions and Cloudflare Pages
 
-Import `DevJoaoLopes/toolseam` in the intended Vercel account/team:
+The `toolseam` Pages project uses Direct Upload. There is no Git integration, Pages build, or Pages Function. [Maintainer setup and cutover](../operations/website.md) lists the required Cloudflare and GitHub settings.
 
-| Setting | Value | Rationale |
-| --- | --- | --- |
-| Framework | Astro | Astro static build optimizations |
-| Root Directory | `apps/website` | Isolates website workspace |
-| Node.js | 24.x | Modern Node runtime for Astro 7 |
-| Install Command | `pnpm install --frozen-lockfile` | Deterministic root lockfile install |
-| Build Command | `pnpm build` | Compiles core, validates examples, builds site |
-| Output Directory | `dist` | Static build artifacts |
-| Production Branch | `main` | Production branch reference |
+### PR previews
 
-Enable inclusion of workspace files outside the Root Directory in Vercel project settings. Vercel must see the root lockfile and `packages/core`.
+CI builds PRs without a deployment environment or deploy credentials. For a same-repository PR targeting `main`, it saves the static output (`apps/website/dist/`) after website tests pass (once `CLOUDFLARE_ACCOUNT_ID` is configured). When the full CI Matrix succeeds, `deploy-website.yml` runs from trusted `main` in the `cloudflare-pages` environment, checks for the artifact (skipping cleanly if absent), downloads it outside the checkout, verifies static-only files and a clean working directory, and uploads to `--project-name=toolseam --branch=pr-<number>` without touching `main`. It publishes the preview URL and branch alias in the job summary. Fork PRs run normal CI without preview upload or secret access.
 
-PR branches produce isolated preview deployments automatically through the Vercel Git integration. Previews emit `noindex` and disallow crawling to prevent search engine indexing.
+### Production promotion
 
-## Production gating and promotion architecture
+`website-main.yml` calls the reusable workflow only after successful CI on a website-only `main` push and resolution of a verified `publication.json`. `release.yml` calls it after verified package publication. Maintainers can also dispatch it from `main` with an explicit SHA and verified publication details.
 
-Automatic promotion to production on merge or push to `main` is disabled at the project configuration level in `apps/website/vercel.json`:
+1. `deploy-website.yml` runs on `main` in the `cloudflare-pages` environment with `contents: read` and the shared `toolseam-site-production` concurrency lock. It requires both `CLOUDFLARE_ACCOUNT_ID` and `SITE_URL` to be configured (skipping cleanly before setup).
+2. It validates `site-sha`, `release-tag`, `package-version`, and `reason` (`release`, `website`, or `recovery`), verifies candidate ancestry on `origin/main`, checks out the exact SHA and runs lint, unused dependency analysis, typechecking and tests.
+3. It builds the production bundle once in Actions, verifies the `toolseam` Direct Upload project and attached `SITE_URL` domain, and uploads the bundle to the non-production `site-candidate` branch. `verify-published.mjs` and Playwright verify that deployment's HTTPS URL against the expected npm version and site SHA.
+4. It rechecks SemVer and Git ancestry against live `/version.json` immediately before promotion. Deliberate `recovery` can bypass that freshness check; it still requires a `main` ancestor and successful candidate verification.
+5. It uploads the same static files to the production branch `main`, then checks the configured public origin: `/version.json`, `/`, `/docs/`, `/examples/provider.json`, `/examples/consumer.json`, `/robots.txt`, and `/sitemap.xml`.
 
-```json
-{
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "git": {
-    "deploymentEnabled": {
-      "main": false
-    }
-  }
-}
-```
-
-Production promotion happens strictly through automated GitHub Actions workflows:
-
-1. **`deploy-website.yml` (Reusable Promotion Workflow)**:
-   - Runs in the isolated `vercel-production` environment with strict `contents: read` permissions.
-   - Enforces concurrency locking (`toolseam-site-production`, `cancel-in-progress: false`).
-   - Requires verified inputs: `site-sha` (40-hex Git SHA), `release-tag`, `package-version`, and promotion `reason` (`release`, `website`, or `recovery`).
-   - Verifies that `site-sha` is an ancestor of `origin/main`.
-   - Runs candidate quality gates (`pnpm check`, `pnpm knip`, `pnpm typecheck`, `pnpm test`).
-   - Performs prebuilt candidate deployment using `vercel deploy --prebuilt --prod --skip-domain`.
-   - Verifies the candidate deployment URL with `scripts/docs/verify-published.mjs` and Playwright tests (`pnpm test:web`).
-   - Revalidates SemVer and Git ancestry freshness immediately before promotion to prevent downgrades or out-of-order promotions.
-   - Promotes the deployment with `vercel promote`.
-   - Verifies the public production origin (`/version.json`, `/`, `/docs/`, `/examples/provider.json`, `/examples/consumer.json`, `/robots.txt`, `/sitemap.xml`).
-
-2. **`website-main.yml` (Website-Only Main Promotion)**:
-   - Triggers on successful completion of the `CI Matrix` workflow for pushes to `main`.
-   - Uses `scripts/deploy/policy.mjs` to classify changed files.
-   - If changes are strictly website-only (e.g. `apps/website/`, `docs/deployment/`), resolves the latest verified published release and invokes `deploy-website.yml`.
-   - If changes include core or shared packages, promotion is skipped and deferred to the formal release workflow.
-
-3. **`release.yml` (Release Promotion)**:
-   - Upon successful npm publication of `@toolseam/core` and GitHub release creation, verifies `publication.json` on the npm registry and triggers `deploy-website.yml`.
-
-## Production origin and hostnames
-
-- **Canonical Origin**: `SITE_URL` repository variable is set to `https://toolseam.vercel.app`.
-- Preview and local builds emit `noindex` and disallow crawling; no fake canonical is generated.
-- Custom domain purchases (e.g. `agentinteractionkit.dev`) are deferred to future operational milestones.
-
-Never commit credentials, `.env`, or `.vercel`. Production credentials (`VERCEL_TOKEN`) are restricted to the `vercel-production` environment and only accessible on `main`.
+Production takes its canonical origin from `SITE_URL` and requires verified release/source metadata through `PUBLIC_DEPLOY_ENV=production`. PR previews and default local builds omit the origin and production marker; they emit `noindex` and disallow crawling.
 
 ## Scheduled health monitoring (`docs-health.yml`)
 
@@ -93,7 +59,7 @@ The continuous health of the published documentation and live website is monitor
   - Manual: `workflow_dispatch` for on-demand verification.
 - **Security**: Strictly read-only permissions (`contents: read`).
 - **Health Verification**:
-  1. Queries live `/version.json` from the production site (`${{ vars.SITE_URL }}` or `https://toolseam.vercel.app`).
+  1. Queries live `/version.json` at the configured production `SITE_URL`.
   2. Parses published `version` and `siteSha`.
   3. Executes `node scripts/docs/verify-published.mjs "$TARGET_URL" --expected-version "$VERSION" --expected-site-sha "$SHA"`, which downloads the public example manifests and runs consumer onboarding commands in an isolated environment against the live published npm package.
   4. Executes Playwright browser tests against the live site (`SITE_TEST_URL="$TARGET_URL" pnpm test:web`).

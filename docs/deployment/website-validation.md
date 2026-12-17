@@ -1,19 +1,19 @@
 # Website deployment and architecture validation
 
-## Validated architecture
+## Deployment architecture
 
-The Toolseam website (`apps/website`) has been validated under a production-hardened, zero-secrets architecture:
+The Toolseam website (`apps/website`) keeps deploy credentials out of static builds:
 
 - **Static Generation**: Built with Astro 7 (`astro@7.3.1`) and React 19 (`react@19.2.8`) using static output (`output: "static"`).
 - **Core Integration**: The prebuild pipeline compiles `@toolseam/core` and validates example manifests before generating production HTML and assets in `dist`. The browser bundle contains zero Node CLI or Ajv runtime code.
 - **Verified Release Metadata**: Builds inject non-sensitive build metadata (`PUBLIC_TOOLSEAM_VERSION`, `PUBLIC_TOOLSEAM_RELEASE_TAG`, `PUBLIC_SITE_SHA`, `SITE_URL`). This metadata is exposed via the static `/version.json` endpoint and rendered in the site footer (`data-testid="release-version"`).
 - **Zero-Secrets Posture**:
-  - The Vercel project holds no npm publishing tokens, GitHub App private keys, or write tokens.
-  - Pull request previews run without credentials and emit `noindex` headers and robots directives.
-  - Production deployments use a dedicated GitHub deployment environment (`vercel-production`) with strict `contents: read` permissions and concurrency locking (`toolseam-site-production`).
+  - Cloudflare Pages needs no npm publishing tokens, GitHub App private keys, or repository write tokens.
+  - PR builds run without deploy credentials. After green CI on same-repository PRs targeting `main`, the trusted uploader on `main` publishes static previews to a non-production `pr-<number>` branch; preview responses emit `noindex`. Fork PRs never receive deploy credentials.
+  - Production promotions and preview uploads use a dedicated `main`-only GitHub deployment environment (`cloudflare-pages`) with strict read-only permissions and concurrency locking (`toolseam-site-production` for production, per-PR for previews).
 - **Production Gating**:
-  - Vercel Git auto-deployment on `main` is disabled in `apps/website/vercel.json` (`git.deploymentEnabled.main: false`).
-  - Production promotions occur strictly through GitHub Actions (`deploy-website.yml`), triggered either by verified npm releases (`release.yml`) or by CI-verified website-only changes on `main` (`website-main.yml`).
+  - The Cloudflare Pages project uses Direct Upload without a Git connection or Pages Functions.
+  - GitHub Actions (`deploy-website.yml`) promotes production after verified npm releases (`release.yml`), CI-verified website-only changes on `main` (`website-main.yml`), or an explicit maintainer dispatch from `main`.
 
 ---
 
@@ -24,7 +24,7 @@ Production promotion is governed by four progressive verification tiers:
 ```text
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │ 1. Candidate Pre-Promote Proof                                             │
-│    • vercel deploy --prebuilt --prod --skip-domain                          │
+│    • Wrangler uploads the bundle to the non-production site-candidate branch │
 │    • scripts/docs/verify-published.mjs against candidate URL + npm release  │
 │    • Playwright test suite against candidate URL (SITE_TEST_URL)            │
 └─────────────────────────────────────────────────────────────────────────────┘
@@ -40,7 +40,7 @@ Production promotion is governed by four progressive verification tiers:
                                       ▼
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │ 3. Post-Promotion Public Domain Verification                                │
-│    • vercel promote "$DEPLOY_URL" --yes                                     │
+│    • Wrangler uploads the verified bundle to the production branch main    │
 │    • Poll production /version.json until CDN serves new version and SHA     │
 │    • Verify /, /docs/, canonical links, robots.txt, sitemap.xml             │
 │    • Verify /examples/provider.json and /examples/consumer.json schemas     │
@@ -62,11 +62,10 @@ All test suites and static analysis gates pass deterministically across the mono
 
 | Verification Suite | Command | Metric | Status |
 | --- | --- | --- | --- |
-| **Core Unit & E2E Tests** | `pnpm test` | 81 tests passing (7 test files) | Passing |
-| **Deployment Policy & Workflows** | `pnpm test:deploy` | 25 tests passing (2 test files) | Passing |
-| **Documentation & Snippets** | `pnpm test:docs` | 56 tests passing (2 test files) | Passing |
-| **Release Packaging & Verification** | `node --test scripts/release/*.test.mjs` | 39 tests passing (2 test files) | Passing |
-| **Full Release Matrix** | `pnpm test:release` | 120 tests passing across release, docs, deploy | Passing |
+| **Core & Mastra Unit/E2E Tests** | `pnpm test` | 272 tests passing (32 test files) | Passing |
+| **Deployment Policy & Workflows** | `pnpm test:deploy` | 32 tests passing (3 test files) | Passing |
+| **Documentation & Snippets** | `pnpm test:docs` | 69 tests passing (5 test files) | Passing |
+| **Release Packaging & Verification** | `pnpm test:release` | 48 tests passing (5 test files) | Passing |
 | **Website Playwright E2E & A11y** | `pnpm test:web` | 14 tests passing across 5 viewports | Passing |
 | **Code Formatting & Linting** | `pnpm check` | Biome + Prettier Astro clean (0 errors) | Passing |
 | **Type Checking** | `pnpm typecheck` | TypeScript (`tsc --noEmit`) + Astro check clean | Passing |

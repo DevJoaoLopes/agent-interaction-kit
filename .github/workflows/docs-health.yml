@@ -45,7 +45,7 @@ jobs:
         env:
           SITE_URL: ${{ vars.SITE_URL }}
         run: |
-          TARGET_URL="${SITE_URL:-https://toolseam.vercel.app}"
+          TARGET_URL="$SITE_URL"
           TARGET_URL="${TARGET_URL%/}"
           echo "Querying live site metadata from $TARGET_URL/version.json..."
           VERSION_JSON=$(curl -fsSL "$TARGET_URL/version.json")
