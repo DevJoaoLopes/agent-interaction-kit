@@ -11,6 +11,9 @@
     "packages/mastra": {
       "project": ["src/**/*.ts!", "tests/**/*.ts"]
     },
+    "packages/ai": {
+      "project": ["src/**/*.ts!", "tests/**/*.ts"]
+    },
     "apps/website": {
       "entry": ["src/pages/**/*.{astro,ts,tsx}!"],
       "project": ["src/**/*.{astro,ts,tsx,css,mdx}!"]

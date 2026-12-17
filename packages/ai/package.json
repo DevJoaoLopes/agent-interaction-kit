@@ -1,0 +1,61 @@
+{
+  "name": "@toolseam/ai",
+  "version": "0.1.0",
+  "description": "Export Toolseam provider manifests from AI SDK tool definitions",
+  "license": "MIT",
+  "author": "João Victor Lopes (https://github.com/DevJoaoLopes)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DevJoaoLopes/toolseam.git",
+    "directory": "packages/ai"
+  },
+  "bugs": {
+    "url": "https://github.com/DevJoaoLopes/toolseam/issues"
+  },
+  "homepage": "https://github.com/DevJoaoLopes/toolseam#readme",
+  "keywords": [
+    "ai-agents",
+    "ai-sdk",
+    "tool-calling",
+    "contract-testing",
+    "consumer-driven-contracts",
+    "cloudflare-agents",
+    "ag-ui"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "check": "biome check ."
+  },
+  "dependencies": {
+    "@toolseam/core": "workspace:^"
+  },
+  "peerDependencies": {
+    "ai": "^6.0.0 || ^7.0.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4",
+    "@types/node": "^22.13.1",
+    "ai": "7.1.4",
+    "tsup": "^8.4.0",
+    "typescript": "^5.7.3",
+    "vitest": "^4.1.12",
+    "zod": "4.6.7"
+  }
+}
