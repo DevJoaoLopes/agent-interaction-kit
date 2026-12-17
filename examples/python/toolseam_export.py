@@ -8,6 +8,7 @@ the generated provider manifest.
 from __future__ import annotations
 
 import json
+import stat
 import sys
 import tempfile
 from dataclasses import dataclass
@@ -191,15 +192,24 @@ def export_tools_json_file(
     encoded = _encode_tools_json(tools)
     destination = Path(output_path)
     destination.parent.mkdir(parents=True, exist_ok=True)
+    target = destination.resolve()
+    try:
+        target_mode = target.stat().st_mode
+    except FileNotFoundError:
+        target_mode = None
+    if target_mode is not None and not stat.S_ISREG(target_mode):
+        raise OSError(f"Export destination must be a regular file: {destination}")
 
     temp_file = tempfile.NamedTemporaryFile(
-        mode="wb", dir=destination.parent, prefix=".toolseam-", delete=False
+        mode="wb", dir=target.parent, prefix=".toolseam-", delete=False
     )
     temp_path = Path(temp_file.name)
     try:
         with temp_file:
             temp_file.write(encoded)
-        temp_path.replace(destination)
+        if target_mode is not None:
+            temp_path.chmod(target_mode & 0o777)
+        temp_path.replace(target)
     except BaseException:
         temp_path.unlink(missing_ok=True)
         raise

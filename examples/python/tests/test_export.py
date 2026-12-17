@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 PYTHON_DIR = Path(__file__).resolve().parent.parent
 REPO_ROOT = PYTHON_DIR.parent.parent
@@ -245,7 +247,48 @@ class ToolseamPythonExporterTests(unittest.TestCase):
             self.assertEqual(target.read_bytes(), export_tools_json(tools).encode("utf-8"))
             self.assertEqual(list(target.parent.iterdir()), [target])
 
-    def test_removes_temporary_file_when_destination_cannot_be_replaced(self) -> None:
+    @unittest.skipUnless(os.name == "posix", "requires POSIX permission bits")
+    def test_replacement_preserves_existing_access_mode(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "tools.json"
+            target.write_bytes(b'{"tools":[]}')
+            target.chmod(0o640)
+
+            export_tools_json_file(sample_tools(), target)
+
+            self.assertEqual(oct(target.stat().st_mode & 0o777), "0o640")
+
+    @unittest.skipUnless(os.name == "posix", "requires POSIX permission bits")
+    def test_new_export_is_owner_only(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "tools.json"
+
+            export_tools_json_file(sample_tools(), target)
+
+            self.assertEqual(target.stat().st_mode & 0o077, 0)
+
+    @unittest.skipUnless(os.name == "posix", "requires POSIX symlinks")
+    def test_export_follows_symlink_and_returns_requested_path(self) -> None:
+        expected = (FIXTURES_DIR / "tools.json").read_bytes()
+        for existing_target in (True, False):
+            with self.subTest(existing_target=existing_target), tempfile.TemporaryDirectory() as tmp:
+                directory = Path(tmp)
+                target = directory / "exports" / "tools.json"
+                target.parent.mkdir()
+                if existing_target:
+                    target.write_bytes(b'{"tools":[]}')
+                    target.chmod(0o640)
+                link = directory / "tools.json"
+                link.symlink_to(target.relative_to(directory))
+
+                self.assertEqual(export_tools_json_file(sample_tools(), link), link)
+
+                self.assertTrue(link.is_symlink())
+                self.assertEqual(target.read_bytes(), expected)
+                if existing_target:
+                    self.assertEqual(oct(target.stat().st_mode & 0o777), "0o640")
+
+    def test_rejects_directory_destination_without_changing_contents(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "tools.json"
             target.mkdir()
@@ -257,6 +300,19 @@ class ToolseamPythonExporterTests(unittest.TestCase):
 
             self.assertEqual(list(target.parent.iterdir()), [target])
             self.assertEqual(existing.read_text(encoding="utf-8"), "keep")
+
+    def test_removes_temporary_file_when_replace_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "tools.json"
+            previous = b'{"tools":[]}'
+            target.write_bytes(previous)
+
+            with patch.object(Path, "replace", side_effect=PermissionError("replace failed")):
+                with self.assertRaisesRegex(PermissionError, "replace failed"):
+                    export_tools_json_file(sample_tools(), target)
+
+            self.assertEqual(target.read_bytes(), previous)
+            self.assertEqual(list(target.parent.iterdir()), [target])
 
     def test_rejects_invalid_declarations_without_writing_file(self) -> None:
         valid = corpus_weather_tool()

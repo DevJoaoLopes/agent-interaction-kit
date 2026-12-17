@@ -43,6 +43,8 @@ fixtures/expected.provider.json  expected provider manifest produced by toolseam
 
    Every tool requires an explicit `parameters` schema. For a zero-argument tool, use `parameters={"type": "object", "properties": {}}`. If `execution_side` is omitted, a callable `handler` implies `"backend"` and a declaration without a handler implies `"frontend"`. The exporter does not inspect the handler's signature or call it. Invalid declarations and values that cannot be encoded as UTF-8 JSON leave the previous export intact.
 
+   File exports follow symlinks and atomically replace the resolved target, preserving an existing regular file's access permission bits. New files are owner-only on POSIX (`0600`, subject to the process umask).
+
 2. From the repository root, build the CLI using the [setup below](#run-the-tests). Generate the provider manifest from `tools.json`, then check it against your consumer expectations file:
 
    ```bash
