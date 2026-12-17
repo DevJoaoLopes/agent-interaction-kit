@@ -7,6 +7,7 @@ allowBuilds:
 # Security patches for transitive dev and website dependencies, kept within the
 # same major version (Dependabot cannot update these transitive pins).
 overrides:
+  '@astrojs/starlight>@astrojs/mdx': 8.1.6
   '@tootallnate/once@<2.0.1': ^2.0.1
   ajv@>=8.0.0 <8.18.0: ^8.20.0
   brace-expansion@<1.1.21: ^1.1.21

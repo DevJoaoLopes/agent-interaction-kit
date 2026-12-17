@@ -1,6 +1,6 @@
 export function GET({ site }: { site: URL | undefined }) {
   const urls = site
-    ? ["/", "/docs/"]
+    ? ["/", "/docs/", "/docs/diagnostics/"]
         .map((path) => `<url><loc>${new URL(path, site).href.replaceAll("&", "&amp;")}</loc></url>`)
         .join("")
     : "";
