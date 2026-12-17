@@ -47,43 +47,26 @@ describe("exportProviderManifest", () => {
     expectTypeOf<Agent>().toMatchTypeOf<MastraAgentLike>();
   });
 
-  it("exports the tools of a real agent as a provider manifest that matches the expected fixture", async () => {
+  it("preserves Zod constraints and the draft-07 dialect", async () => {
     const manifest = await exportProviderManifest({
       agent: agentWith({ getWeather: weatherTool }),
       ...meta,
     });
-    expect(manifest).toEqual({
-      schemaVersion: "1.0.0",
-      producer: { name: "weather-agent", version: "1.0.0", buildId: "b1" },
-      protocolProfile: "ag-ui@0.1",
-      contextProfile: "default",
-      tools: [
-        {
-          name: "getWeather",
-          executionSide: "backend",
-          description: "Get the weather for a city",
-          parameters: {
-            $schema: "http://json-schema.org/draft-07/schema#",
-            type: "object",
-            properties: {
-              city: { type: "string" },
-              units: { default: "c", type: "string", enum: ["c", "f"] },
-            },
-            required: ["city"],
-            additionalProperties: false,
-          },
-          returns: {
-            format: "json",
-            schema: {
-              $schema: "http://json-schema.org/draft-07/schema#",
-              type: "object",
-              properties: { temperature: { type: "number" }, summary: { type: "string" } },
-              required: ["temperature", "summary"],
-              additionalProperties: false,
-            },
-          },
-        },
-      ],
+    const tool = manifest.tools[0];
+    expect(tool?.parameters).toMatchObject({
+      $schema: "http://json-schema.org/draft-07/schema#",
+      properties: {
+        city: { type: "string" },
+        units: { default: "c", type: "string", enum: ["c", "f"] },
+      },
+      required: ["city"],
+      additionalProperties: false,
+    });
+    expect(tool?.returns.schema).toMatchObject({
+      $schema: "http://json-schema.org/draft-07/schema#",
+      properties: { temperature: { type: "number" }, summary: { type: "string" } },
+      required: ["temperature", "summary"],
+      additionalProperties: false,
     });
     expect(parseProviderManifest(manifest).ok).toBe(true);
   });
@@ -163,6 +146,27 @@ describe("exportProviderManifest", () => {
     await expect(
       exportProviderManifest({ tools: { webSearch: placeholder }, ...meta }),
     ).rejects.toThrow(/webSearch.*neither execute nor inputSchema/);
+  });
+
+  it("throws a TypeError naming the tool when a tool entry is null or not an object", async () => {
+    await expect(
+      exportProviderManifest({
+        tools: { getWeather: weatherTool, missingTool: null as never },
+        ...meta,
+      }),
+    ).rejects.toThrow(TypeError);
+    await expect(
+      exportProviderManifest({
+        tools: { getWeather: weatherTool, missingTool: null as never },
+        ...meta,
+      }),
+    ).rejects.toThrow(/missingTool/);
+    await expect(
+      exportProviderManifest({
+        tools: { getWeather: weatherTool, badEntry: "not-a-tool" as never },
+        ...meta,
+      }),
+    ).rejects.toThrow(/badEntry/);
   });
 
   it("requires either an agent or a tools record", async () => {

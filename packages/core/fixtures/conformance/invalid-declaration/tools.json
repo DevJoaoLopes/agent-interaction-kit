@@ -1,0 +1,6 @@
+{
+  "tools": [
+    { "name": "confirmBooking", "executionSide": "frontend", "parameters": { "type": "object" } },
+    { "name": "confirmBooking", "executionSide": "backend", "parameters": { "type": "object" } }
+  ]
+}

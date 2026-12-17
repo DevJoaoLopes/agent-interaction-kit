@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0.0",
+  "producer": { "name": "corpus", "version": "1.0.0", "buildId": "corpus" },
+  "protocolProfile": "ag-ui@0.1",
+  "contextProfile": "default",
+  "tools": [
+    {
+      "name": "trackEvent",
+      "executionSide": "backend",
+      "description": "Record an analytics event.",
+      "parameters": {
+        "type": "object",
+        "properties": { "name": { "description": "Event name.", "type": "string" } },
+        "required": ["name"]
+      },
+      "returns": { "format": "json" }
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.0.0",
+  "producer": { "name": "corpus", "version": "1.0.0", "buildId": "corpus" },
+  "protocolProfile": "ag-ui@0.1",
+  "contextProfile": "default",
+  "tools": [
+    {
+      "name": "confirmBooking",
+      "executionSide": "frontend",
+      "description": "Ask the user to confirm a booking.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "bookingId": { "description": "Booking id.", "type": "string" },
+          "note": {
+            "description": "Optional note shown to the user.",
+            "type": ["string", "null"],
+            "default": null
+          }
+        },
+        "required": ["bookingId"]
+      },
+      "returns": {
+        "format": "json",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "confirmed": { "type": "boolean" },
+            "reason": { "type": ["string", "null"] }
+          },
+          "required": ["confirmed", "reason"]
+        }
+      }
+    }
+  ]
+}
