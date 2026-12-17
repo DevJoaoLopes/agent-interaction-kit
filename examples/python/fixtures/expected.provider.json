@@ -1,0 +1,114 @@
+{
+  "$schema": "https://github.com/DevJoaoLopes/toolseam/raw/main/packages/core/schemas/provider.schema.json",
+  "schemaVersion": "1.0.0",
+  "producer": {
+    "name": "python-agent",
+    "version": "1.0.0",
+    "buildId": "fixture"
+  },
+  "protocolProfile": "ag-ui@0.1",
+  "contextProfile": "default",
+  "tools": [
+    {
+      "name": "getWeather",
+      "executionSide": "backend",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string",
+            "description": "City name."
+          },
+          "unit": {
+            "type": "string",
+            "enum": ["Celsius", "Fahrenheit"],
+            "default": "Celsius"
+          },
+          "days": {
+            "type": ["integer", "null"],
+            "default": null,
+            "description": "Forecast horizon in days."
+          }
+        },
+        "required": ["city"]
+      },
+      "returns": {
+        "format": "json",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "city": {
+              "type": "string"
+            },
+            "temperature": {
+              "type": "number"
+            },
+            "unit": {
+              "type": "string",
+              "enum": ["Celsius", "Fahrenheit"]
+            },
+            "note": {
+              "type": ["string", "null"]
+            }
+          },
+          "required": ["city", "temperature", "unit", "note"]
+        }
+      },
+      "description": "Get the current weather for a city."
+    },
+    {
+      "name": "trackEvent",
+      "executionSide": "backend",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Event name."
+          }
+        },
+        "required": ["name"]
+      },
+      "returns": {
+        "format": "json"
+      },
+      "description": "Record an analytics event."
+    },
+    {
+      "name": "confirmBooking",
+      "executionSide": "frontend",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "bookingId": {
+            "type": "string",
+            "description": "Booking id."
+          },
+          "note": {
+            "type": ["string", "null"],
+            "default": null,
+            "description": "Optional note shown to the user."
+          }
+        },
+        "required": ["bookingId"]
+      },
+      "returns": {
+        "format": "json",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "confirmed": {
+              "type": "boolean"
+            },
+            "reason": {
+              "type": ["string", "null"]
+            }
+          },
+          "required": ["confirmed", "reason"]
+        }
+      },
+      "description": "Ask the user to confirm a booking.",
+      "requiresApproval": true
+    }
+  ]
+}

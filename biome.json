@@ -10,6 +10,7 @@
       "examples/maf-dotnet/**/bin/**",
       "examples/maf-dotnet/**/obj/**",
       "examples/maf-dotnet/fixtures/tools.json",
+      "examples/python/fixtures/tools.json",
       "apps/website/src/styles/**"
     ]
   },

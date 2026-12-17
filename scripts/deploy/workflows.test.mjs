@@ -471,6 +471,7 @@ test("ci.yml: CI required accepts only success from every required group", () =>
     SMOKE: "${{ needs.package-smoke.result }}",
     MASTRA: "${{ needs.mastra.result }}",
     DOTNET: "${{ needs.dotnet.result }}",
+    PYTHON: "${{ needs.python.result }}",
   };
   assert.deepEqual(step.env, expectedResults);
   assert.deepEqual([...required.needs].sort(), [
@@ -480,6 +481,7 @@ test("ci.yml: CI required accepts only success from every required group", () =>
     "lint",
     "mastra",
     "package-smoke",
+    "python",
     "website",
   ]);
 
@@ -520,6 +522,7 @@ test("all workflows pin every external action to a full 40-hex SHA and version c
     "actions/checkout": "3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1",
     "pnpm/action-setup": "73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1",
     "actions/setup-node": "949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0",
+    "actions/setup-python": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0",
     "actions/download-artifact": "9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2",
     "cloudflare/wrangler-action": "953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3",
   };
