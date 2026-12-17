@@ -57,6 +57,8 @@ jobs:
       - run: pnpm --filter @toolseam/core typecheck
       - run: pnpm test
       - run: pnpm build:core
+      - run: pnpm --filter @toolseam/ai typecheck
+      - run: pnpm build:ai
 
   website:
     runs-on: ubuntu-latest
