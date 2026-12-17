@@ -1,0 +1,137 @@
+{
+  "tools": [
+    {
+      "name": "getWeather",
+      "description": "Get the current weather for a city.",
+      "executionSide": "backend",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string",
+            "description": "City name."
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "Celsius",
+              "Fahrenheit"
+            ],
+            "default": "Celsius"
+          },
+          "days": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "default": null,
+            "description": "Forecast horizon in days."
+          }
+        },
+        "required": [
+          "city"
+        ]
+      },
+      "returns": {
+        "format": "json",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "city": {
+              "type": "string"
+            },
+            "temperature": {
+              "type": "number"
+            },
+            "unit": {
+              "type": "string",
+              "enum": [
+                "Celsius",
+                "Fahrenheit"
+              ]
+            },
+            "note": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "city",
+            "temperature",
+            "unit",
+            "note"
+          ]
+        }
+      }
+    },
+    {
+      "name": "trackEvent",
+      "description": "Record an analytics event.",
+      "executionSide": "backend",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Event name."
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "returns": {
+        "format": "json"
+      }
+    },
+    {
+      "name": "confirmBooking",
+      "description": "Ask the user to confirm a booking.",
+      "executionSide": "frontend",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "bookingId": {
+            "type": "string",
+            "description": "Booking id."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null,
+            "description": "Optional note shown to the user."
+          }
+        },
+        "required": [
+          "bookingId"
+        ]
+      },
+      "returns": {
+        "format": "json",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "confirmed": {
+              "type": "boolean"
+            },
+            "reason": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "confirmed",
+            "reason"
+          ]
+        }
+      },
+      "requiresApproval": true
+    }
+  ]
+}

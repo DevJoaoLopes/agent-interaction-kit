@@ -203,10 +203,35 @@ jobs:
           dotnet run --project ToolseamToolsExport -- fixtures/tools.json
           git diff --exit-code -- fixtures/tools.json
 
+  python:
+    name: Python exporter
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: "pnpm"
+      - name: Build the CLI for Python conformance tests
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build:core
+      - run: python3 -m unittest discover -s examples/python/tests -v
+      - name: Regenerate the Python fixture and require no diff
+        run: |
+          python3 examples/python/toolseam_export.py examples/python/fixtures/tools.json
+          git diff --exit-code -- examples/python/fixtures/tools.json
+
   required:
     name: CI required
     if: ${{ always() }}
-    needs: [lint, core-matrix, website, deploy-tests, package-smoke, mastra, dotnet]
+    needs: [lint, core-matrix, website, deploy-tests, package-smoke, mastra, dotnet, python]
     runs-on: ubuntu-latest
     steps:
       - name: Require every test group
@@ -219,9 +244,10 @@ jobs:
           SMOKE: ${{ needs.package-smoke.result }}
           MASTRA: ${{ needs.mastra.result }}
           DOTNET: ${{ needs.dotnet.result }}
+          PYTHON: ${{ needs.python.result }}
         run: |
           failed=0
-          for group in LINT CORE WEBSITE DEPLOY SMOKE MASTRA DOTNET; do
+          for group in LINT CORE WEBSITE DEPLOY SMOKE MASTRA DOTNET PYTHON; do
             result="${!group}"
             if ! test "$result" = success; then
               printf '%s=%s\n' "$group" "$result" >&2
