@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import sys
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping
@@ -34,8 +35,24 @@ class ToolDeclaration:
     requires_approval: bool = False
 
 
-def _is_schema_mapping(value: Any) -> bool:
-    return isinstance(value, Mapping)
+def _normalize_schema(value: Any, name: str, field: str) -> dict[str, Any]:
+    if not isinstance(value, Mapping):
+        raise TypeError(f'Tool "{name}" {field} must be a JSON Schema object.')
+
+    schema = dict(value)
+    # Match the provider manifest's root schema checks and retain other keywords.
+    if "properties" in schema:
+        properties = schema["properties"]
+        if not isinstance(properties, Mapping):
+            raise TypeError(f'Tool "{name}" {field}.properties must be an object.')
+        schema["properties"] = dict(properties)
+    if "required" in schema:
+        required = schema["required"]
+        if not isinstance(required, (list, tuple)) or not all(
+            isinstance(item, str) for item in required
+        ):
+            raise TypeError(f'Tool "{name}" {field}.required must be an array of strings.')
+    return schema
 
 
 def _normalize_tool(raw: ToolDeclaration | Mapping[str, Any], index: int) -> dict[str, Any]:
@@ -80,22 +97,15 @@ def _normalize_tool(raw: ToolDeclaration | Mapping[str, Any], index: int) -> dic
     else:
         resolved_side = "backend" if callable(handler) else "frontend"
 
-    if parameters is None and handler is None:
+    if parameters is None:
         raise ValueError(
-            f'Tool "{name}" has neither handler nor parameters, so Toolseam cannot describe it.'
+            f'Tool "{name}" requires an explicit parameters schema, even for zero arguments.'
         )
 
-    if parameters is None:
-        resolved_parameters: dict[str, Any] = {"type": "object", "properties": {}}
-    else:
-        if not _is_schema_mapping(parameters):
-            raise TypeError(f'Tool "{name}" parameters must be a JSON Schema object.')
-        param_type = parameters.get("type")
-        if param_type is not None and param_type != "object":
-            raise ValueError(
-                f'Tool "{name}" parameters must describe object arguments (got type={param_type!r}).'
-            )
-        resolved_parameters = dict(parameters)
+    resolved_parameters = _normalize_schema(parameters, name, "parameters")
+    param_type = resolved_parameters.setdefault("type", "object")
+    if param_type != "object":
+        raise ValueError(f'Tool "{name}" parameters.type must be "object", got {param_type!r}.')
 
     if not isinstance(returns_format, str) or returns_format not in _RETURN_FORMATS:
         raise ValueError(
@@ -104,9 +114,7 @@ def _normalize_tool(raw: ToolDeclaration | Mapping[str, Any], index: int) -> dic
 
     returns_payload: dict[str, Any] = {"format": returns_format}
     if returns_schema is not None:
-        if not _is_schema_mapping(returns_schema):
-            raise TypeError(f'Tool "{name}" returns_schema must be a JSON Schema object.')
-        returns_payload["schema"] = dict(returns_schema)
+        returns_payload["schema"] = _normalize_schema(returns_schema, name, "returns.schema")
 
     if not isinstance(requires_approval, bool):
         raise TypeError(f'Tool "{name}" requires_approval must be a boolean.')
@@ -141,21 +149,60 @@ def export_tools_payload(
     return {"tools": descriptors}
 
 
+def _encode_json(value: Any) -> bytes:
+    text = json.dumps(value, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+    return text.encode("utf-8")
+
+
+def _encode_tools_json(tools: Iterable[ToolDeclaration | Mapping[str, Any]]) -> bytes:
+    payload = export_tools_payload(tools)
+    try:
+        return _encode_json(payload)
+    except (TypeError, ValueError):
+        # Retry by field only on failure so the encoder can identify the declaration.
+        for tool in payload["tools"]:
+            fields = {
+                "name": tool["name"],
+                "description": tool.get("description"),
+                "parameters": tool["parameters"],
+                "returns.schema": tool["returns"].get("schema"),
+            }
+            for field, value in fields.items():
+                try:
+                    _encode_json(value)
+                except (TypeError, ValueError) as error:
+                    name = json.dumps(tool["name"])
+                    raise ValueError(
+                        f"Tool {name} {field} cannot be encoded as UTF-8 JSON: {error}"
+                    ) from error
+        raise
+
+
 def export_tools_json(tools: Iterable[ToolDeclaration | Mapping[str, Any]]) -> str:
     """Serialize validated tool declarations to deterministic UTF-8 tools-json."""
-    payload = export_tools_payload(tools)
-    return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
+    return _encode_tools_json(tools).decode("utf-8")
 
 
 def export_tools_json_file(
     tools: Iterable[ToolDeclaration | Mapping[str, Any]],
     output_path: str | Path,
 ) -> Path:
-    """Validate and write tools-json to disk only after every declaration succeeds."""
-    serialized = export_tools_json(tools)
+    """Validate and encode every declaration before atomically replacing the export."""
+    encoded = _encode_tools_json(tools)
     destination = Path(output_path)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    destination.write_text(serialized, encoding="utf-8")
+
+    temp_file = tempfile.NamedTemporaryFile(
+        mode="wb", dir=destination.parent, prefix=".toolseam-", delete=False
+    )
+    temp_path = Path(temp_file.name)
+    try:
+        with temp_file:
+            temp_file.write(encoded)
+        temp_path.replace(destination)
+    except BaseException:
+        temp_path.unlink(missing_ok=True)
+        raise
     return destination
 
 

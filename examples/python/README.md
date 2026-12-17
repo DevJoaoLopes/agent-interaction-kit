@@ -11,17 +11,20 @@ fixtures/expected.provider.json  expected provider manifest produced by toolseam
 
 ## Use it
 
-1. Describe your tools as `ToolDeclaration` entries (or mappings with the same keys) and write `tools.json`:
+1. With `toolseam_export.py` on your Python import path, describe your tools as `ToolDeclaration` entries (or mappings with the same keys) and write `tools.json`:
 
    ```python
    from toolseam_export import ToolDeclaration, export_tools_json_file
+
+   def get_weather(city: str) -> dict[str, float]:
+       return {"temperature": 20.0}  # Example result.
 
    export_tools_json_file(
        [
            ToolDeclaration(
                name="getWeather",
                description="Get the current weather for a city.",
-               execution_side="backend",
+               handler=get_weather,
                parameters={
                    "type": "object",
                    "properties": {"city": {"type": "string"}},
@@ -38,16 +41,19 @@ fixtures/expected.provider.json  expected provider manifest produced by toolseam
    )
    ```
 
-   If `execution_side` is omitted, a tool with a callable `handler` becomes `"backend"` and a declaration without `handler` becomes `"frontend"`. Duplicate names, missing names, non-object parameter roots, invalid return formats, non-object result schemas, or tools with neither `handler` nor `parameters` raise before any file is written.
+   Every tool requires an explicit `parameters` schema. For a zero-argument tool, use `parameters={"type": "object", "properties": {}}`. If `execution_side` is omitted, a callable `handler` implies `"backend"` and a declaration without a handler implies `"frontend"`. The exporter does not inspect the handler's signature or call it. Invalid declarations and values that cannot be encoded as UTF-8 JSON leave the previous export intact.
 
-2. Generate the provider manifest and run `toolseam check --strict`:
+2. From the repository root, build the CLI using the [setup below](#run-the-tests). Generate the provider manifest from `tools.json`, then check it against your consumer expectations file:
 
    ```bash
-   npx --no-install toolseam manifest --from tools-json tools.json \
-     --producer-name python-agent --producer-version 1.0.0 --build-id "$GIT_SHA" \
+   node packages/core/dist/bin/toolseam.js manifest --from tools-json tools.json \
+     --producer-name python-agent --producer-version 1.0.0 --build-id "$(git rev-parse HEAD)" \
      -o toolseam.provider.json
-   npx --no-install toolseam check --provider toolseam.provider.json --consumer toolseam.consumer.json --strict
+   node packages/core/dist/bin/toolseam.js check --provider toolseam.provider.json \
+     --consumer toolseam.consumer.json --strict
    ```
+
+   To try both commands with sample data, generate `tools.json` with `python3 examples/python/toolseam_export.py tools.json` and pass `packages/core/fixtures/conformance/round-trip/consumer.json` as `--consumer`.
 
 ## Run the tests
 

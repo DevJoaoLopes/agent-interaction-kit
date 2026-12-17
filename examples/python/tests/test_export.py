@@ -151,6 +151,113 @@ class ToolseamPythonExporterTests(unittest.TestCase):
         self.assertEqual(payload["tools"][0]["executionSide"], "backend")
         self.assertEqual(payload["tools"][1]["executionSide"], "frontend")
 
+    def test_callable_requires_an_explicit_parameters_schema(self) -> None:
+        def search_docs(query: str) -> str:
+            return query
+
+        with self.assertRaisesRegex(ValueError, r'"searchDocs".*parameters'):
+            export_tools_payload([ToolDeclaration(name="searchDocs", handler=search_docs)])
+
+        empty_schema = {"type": "object", "properties": {}}
+        payload = export_tools_payload(
+            [ToolDeclaration(name="ping", handler=lambda: "pong", parameters=empty_schema)]
+        )
+        self.assertEqual(payload["tools"][0]["parameters"], empty_schema)
+        self.assertEqual(payload["tools"][0]["executionSide"], "backend")
+
+    def test_defaults_missing_parameters_type_and_preserves_schema_keywords(self) -> None:
+        parameters = {
+            "$ref": "#/definitions/args",
+            "definitions": {"args": {"type": "object", "additionalProperties": False}},
+        }
+        result = {"type": ["array", "null"], "items": {"type": "string"}}
+        payload = export_tools_payload(
+            [ToolDeclaration(name="listDocs", parameters=parameters, returns_schema=result)]
+        )
+        self.assertEqual(payload["tools"][0]["parameters"], {"type": "object", **parameters})
+        self.assertNotIn("type", parameters)
+        self.assertEqual(payload["tools"][0]["returns"]["schema"], result)
+
+    def test_rejects_invalid_schema_boundaries_without_replacing_file(self) -> None:
+        invalid_cases = [
+            ("parameters.type", {"parameters": {"type": None}}),
+            ("parameters.properties", {"parameters": {"properties": []}}),
+            ("parameters.required", {"parameters": {"required": "city"}}),
+            ("parameters.required", {"parameters": {"required": [1]}}),
+            ("returns.schema.properties", {"returns_schema": {"properties": []}}),
+            ("returns.schema.required", {"returns_schema": {"required": None}}),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "tools.json"
+            previous = export_tools_json(sample_tools()).encode("utf-8")
+            for field, invalid_fields in invalid_cases:
+                with self.subTest(field=field, invalid_fields=invalid_fields):
+                    target.write_bytes(previous)
+                    invalid = {"name": "broken", "parameters": {"type": "object"}, **invalid_fields}
+                    with self.assertRaises((ValueError, TypeError)) as caught:
+                        export_tools_json_file([corpus_weather_tool(), invalid], target)
+                    self.assertIn('"broken"', str(caught.exception))
+                    self.assertIn(field, str(caught.exception))
+                    self.assertEqual(target.read_bytes(), previous)
+
+    def test_rejects_non_finite_numbers_without_replacing_file(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "tools.json"
+            previous = export_tools_json(sample_tools()).encode("utf-8")
+            for value in (float("nan"), float("inf"), float("-inf")):
+                with self.subTest(value=value):
+                    target.write_bytes(previous)
+                    invalid = ToolDeclaration(
+                        name="badDefault",
+                        parameters={"properties": {"city": {"default": value}}},
+                    )
+                    with self.assertRaisesRegex(ValueError, r'"badDefault".*parameters'):
+                        export_tools_json_file([corpus_weather_tool(), invalid], target)
+                    self.assertEqual(target.read_bytes(), previous)
+
+    def test_unencodable_description_leaves_previous_file_intact(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "tools.json"
+            previous = export_tools_json(sample_tools()).encode("utf-8")
+            target.write_bytes(previous)
+            invalid = ToolDeclaration(
+                name="badDescription",
+                description="lone surrogate: \ud800",
+                parameters={"type": "object"},
+            )
+            with self.assertRaises(ValueError) as caught:
+                export_tools_json_file([corpus_weather_tool(), invalid], target)
+            self.assertEqual(target.read_bytes(), previous)
+            self.assertIn('"badDescription"', str(caught.exception))
+            self.assertIn("description", str(caught.exception))
+            self.assertEqual(list(target.parent.iterdir()), [target])
+
+    def test_replaces_export_without_changing_open_readers(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "tools.json"
+            previous = export_tools_json(sample_tools()).encode("utf-8")
+            target.write_bytes(previous)
+            tools = [corpus_weather_tool()]
+
+            with target.open("rb") as reader:
+                self.assertEqual(export_tools_json_file(tools, target), target)
+                self.assertEqual(reader.read(), previous)
+            self.assertEqual(target.read_bytes(), export_tools_json(tools).encode("utf-8"))
+            self.assertEqual(list(target.parent.iterdir()), [target])
+
+    def test_removes_temporary_file_when_destination_cannot_be_replaced(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "tools.json"
+            target.mkdir()
+            existing = target / "existing"
+            existing.write_text("keep", encoding="utf-8")
+
+            with self.assertRaises(OSError):
+                export_tools_json_file(sample_tools(), target)
+
+            self.assertEqual(list(target.parent.iterdir()), [target])
+            self.assertEqual(existing.read_text(encoding="utf-8"), "keep")
+
     def test_rejects_invalid_declarations_without_writing_file(self) -> None:
         valid = corpus_weather_tool()
         invalid_cases = [
@@ -208,7 +315,7 @@ class ToolseamPythonExporterTests(unittest.TestCase):
                 ],
             ),
             (
-                "neither handler nor parameters",
+                "missing parameters",
                 [valid, ToolDeclaration(name="emptyTool")],
             ),
         ]
