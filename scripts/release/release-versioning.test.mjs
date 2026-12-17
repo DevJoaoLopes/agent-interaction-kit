@@ -8,6 +8,7 @@ import { configSchema, manifestSchema } from "release-please";
 import { Version } from "release-please/build/src/version.js";
 import { DefaultVersioningStrategy } from "release-please/build/src/versioning-strategies/default.js";
 import { PrereleaseVersioningStrategy } from "release-please/build/src/versioning-strategies/prerelease.js";
+import { channelFor } from "./policy.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 
@@ -256,27 +257,38 @@ test("release-please honors Release-As footer note", async () => {
   );
 });
 
-test(".release-please-manifest.json parses cleanly and aligns with package.json", () => {
+test("the release manifest, both packages, and the CLI version marker agree", () => {
   const manifestPath = path.join(root, ".release-please-manifest.json");
   assert.ok(existsSync(manifestPath), ".release-please-manifest.json must exist");
 
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-  assert.equal(manifest["packages/core"], "0.1.0");
+  const version = manifest["packages/core"];
+  assert.equal(typeof version, "string", "the release manifest must specify a core version");
+  assert.doesNotThrow(() => channelFor(version));
 
   const corePkg = JSON.parse(readFileSync(path.join(root, "packages/core/package.json"), "utf8"));
   assert.equal(corePkg.name, "@toolseam/core");
-  assert.equal(corePkg.version, manifest["packages/core"]);
-});
+  assert.equal(corePkg.version, version, "@toolseam/core must match the release manifest");
 
-test("extra-files path packages/core/src/index.ts exists with release-please marker", () => {
+  const mastraPkg = JSON.parse(
+    readFileSync(path.join(root, "packages/mastra/package.json"), "utf8"),
+  );
+  assert.equal(mastraPkg.version, version, "@toolseam/mastra must match the release manifest");
+
   const config = JSON.parse(readFileSync(path.join(root, "release-please-config.json"), "utf8"));
   const extraFileRel = config.packages["packages/core"]["extra-files"][0].path;
   const extraFilePath = path.join(root, "packages/core", extraFileRel);
 
   assert.ok(existsSync(extraFilePath), `Extra file ${extraFilePath} must exist`);
-  const content = readFileSync(extraFilePath, "utf8");
-  assert.match(content, /x-release-please-version/);
-  assert.match(content, /"0\.1\.0"/);
+  const markerLines = readFileSync(extraFilePath, "utf8")
+    .split("\n")
+    .filter((line) => line.includes("x-release-please-version"));
+  assert.equal(markerLines.length, 1, "expected exactly one release-please version marker");
+  assert.equal(
+    markerLines[0].trim(),
+    `export const TOOLSEAM_VERSION = "${version}"; // x-release-please-version`,
+    "the marked TOOLSEAM_VERSION declaration must match the release manifest",
+  );
 });
 
 test("prerelease beta bump progression: 1.0.0-beta.1 + fix/feat/breaking -> 1.0.0-beta.2", () => {

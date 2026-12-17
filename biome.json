@@ -16,6 +16,7 @@
   },
   "formatter": {
     "enabled": true,
+    "ignore": ["packages/core/package.json", "packages/mastra/package.json"],
     "indentStyle": "space",
     "indentWidth": 2,
     "lineWidth": 100
