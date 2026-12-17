@@ -35,7 +35,14 @@ jobs:
       fail-fast: false
       matrix:
         node-version: [22.x, 24.x]
-        os: [ubuntu-latest, macos-latest]
+        # macos-latest removed from the required matrix (issue #86): across
+        # multiple days and solo main/PR runs (49811557758, 49834348322,
+        # 49840692721, 50084975017), hosted macOS jobs were cancelled with zero
+        # steps after ~15 minutes queued with GitHub annotations:
+        # "The job was not acquired by Runner of type hosted even after multiple attempts"
+        # and "Due to capacity constraints, jobs targeting macOS arm64 runners
+        # may experience longer queue times."
+        os: [ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
