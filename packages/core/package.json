@@ -1,6 +1,6 @@
 {
   "name": "@toolseam/core",
-  "version": "0.1.0",
+  "version": "1.0.0-beta.1",
   "description": "Consumer-driven contract tests for the tools between AI agents and the UI that executes or renders them",
   "license": "MIT",
   "author": "João Victor Lopes (https://github.com/DevJoaoLopes)",
@@ -65,7 +65,9 @@
   "engines": {
     "node": ">=22.12.0"
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "toolseam": "node dist/bin/toolseam.js",
     "build": "tsup",
