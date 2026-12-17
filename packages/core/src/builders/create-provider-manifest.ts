@@ -1,3 +1,4 @@
+import { PROVIDER_SCHEMA_URL } from "../contracts/schemas.js";
 import type { ProviderManifest, ToolDescriptor } from "../contracts/types.js";
 
 export interface CreateProviderManifestInput {
@@ -10,7 +11,8 @@ export interface CreateProviderManifestInput {
 }
 
 export function createProviderManifest(input: CreateProviderManifestInput): ProviderManifest {
-  const manifest: ProviderManifest = {
+  return {
+    $schema: input.$schema ?? PROVIDER_SCHEMA_URL,
     schemaVersion: input.schemaVersion ?? "1.0.0",
     producer: { ...input.producer },
     protocolProfile: input.protocolProfile,
@@ -21,8 +23,4 @@ export function createProviderManifest(input: CreateProviderManifestInput): Prov
       returns: { ...tool.returns },
     })),
   };
-  if (input.$schema !== undefined) {
-    manifest.$schema = input.$schema;
-  }
-  return manifest;
 }

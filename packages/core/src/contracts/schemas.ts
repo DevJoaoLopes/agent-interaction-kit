@@ -1,7 +1,12 @@
 // Manifest-level objects reject unknown keys. Parameter and return schemas are
-// JSON Schema documents, so they keep `additionalProperties` open and only the
-// keywords Toolseam reads (`required`, `properties`) are type-checked.
+// JSON Schema documents, so they keep `additionalProperties` open and only
+// the keywords Toolseam relies on are checked.
 const SCHEMA_VERSION_PATTERN = "^1(?:\\.\\d+)*$";
+const DRAFT_07 = "http://json-schema.org/draft-07/schema#";
+const SCHEMA_BASE_URL = "https://github.com/DevJoaoLopes/toolseam/raw/main/packages/core/schemas";
+
+export const PROVIDER_SCHEMA_URL = `${SCHEMA_BASE_URL}/provider.schema.json`;
+export const CONSUMER_SCHEMA_URL = `${SCHEMA_BASE_URL}/consumer.schema.json`;
 
 const jsonSchemaObject = {
   type: "object",
@@ -9,6 +14,12 @@ const jsonSchemaObject = {
     properties: { type: "object" },
     required: { type: "array", items: { type: "string" } },
   },
+};
+
+// Legacy manifests can omit the root type. When present, it must be "object".
+const argumentSchema = {
+  ...jsonSchemaObject,
+  properties: { ...jsonSchemaObject.properties, type: { const: "object" } },
 };
 
 const returnDescriptor = (required: string[]) => ({
@@ -33,6 +44,8 @@ const party = {
 };
 
 export const providerManifestSchema = {
+  $schema: DRAFT_07,
+  $id: PROVIDER_SCHEMA_URL,
   type: "object",
   additionalProperties: false,
   required: ["schemaVersion", "producer", "protocolProfile", "contextProfile", "tools"],
@@ -44,6 +57,7 @@ export const providerManifestSchema = {
     contextProfile: { type: "string" },
     tools: {
       type: "array",
+      description: "Tool names must be unique. The Toolseam parser enforces this rule.",
       items: {
         type: "object",
         additionalProperties: false,
@@ -52,7 +66,7 @@ export const providerManifestSchema = {
           name: { type: "string" },
           executionSide: { enum: ["backend", "frontend"] },
           description: { type: "string" },
-          parameters: jsonSchemaObject,
+          parameters: argumentSchema,
           returns: returnDescriptor(["format"]),
           requiresApproval: { type: "boolean" },
         },
@@ -62,6 +76,8 @@ export const providerManifestSchema = {
 };
 
 export const consumerExpectationsSchema = {
+  $schema: DRAFT_07,
+  $id: CONSUMER_SCHEMA_URL,
   type: "object",
   additionalProperties: false,
   required: ["schemaVersion", "consumer", "protocolProfile", "contextProfile", "requires"],
@@ -80,7 +96,7 @@ export const consumerExpectationsSchema = {
         properties: {
           toolName: { type: "string" },
           executionSide: { enum: ["backend", "frontend"] },
-          expectedParameters: jsonSchemaObject,
+          expectedParameters: argumentSchema,
           expectedReturns: returnDescriptor([]),
           fallbackPolicy: { enum: ["fail-fast", "silent-ignore"] },
           expectedRequiresApproval: { type: "boolean" },

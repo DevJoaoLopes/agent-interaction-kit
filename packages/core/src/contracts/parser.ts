@@ -11,75 +11,36 @@ const validateConsumer = ajv.compile(consumerExpectationsSchema);
 
 function formatValidationError(subject: string, error: ErrorObject): string {
   const location = error.instancePath || "(root)";
+  const message =
+    error.keyword === "const"
+      ? `must be equal to ${JSON.stringify(error.params.allowedValue)}`
+      : error.message;
   const extra =
     error.keyword === "additionalProperties"
       ? `: "${(error.params as { additionalProperty: string }).additionalProperty}"`
       : "";
-  return `${subject}: Validation error at ${location}: ${error.message}${extra}`;
+  return `${subject}: Validation error at ${location}: ${message}${extra}`;
 }
 
-function formatCustomError(subject: string, message: string): string {
-  return `${subject}: ${message}`;
-}
-
-function collectProviderToolErrors(parsed: object): string[] {
+function collectDuplicateToolErrors(parsed: object): string[] {
   const tools = (parsed as { tools?: unknown }).tools;
   if (!Array.isArray(tools)) {
     return [];
   }
   const errors: string[] = [];
   const seen = new Set<string>();
-  for (const [index, tool] of tools.entries()) {
+  for (const tool of tools) {
     if (!tool || typeof tool !== "object") {
       continue;
     }
-    const record = tool as { name?: unknown; parameters?: unknown };
-    if (typeof record.name === "string") {
-      if (seen.has(record.name)) {
-        errors.push(
-          formatCustomError("Provider manifest", `Duplicate tool name "${record.name}".`),
-        );
-      }
-      seen.add(record.name);
-    }
-    const parameters = record.parameters;
-    if (parameters && typeof parameters === "object") {
-      const type = (parameters as { type?: unknown }).type;
-      if (type !== undefined && type !== "object") {
-        errors.push(
-          formatCustomError(
-            "Provider manifest",
-            `Validation error at /tools/${index}/parameters/type: must be equal to "object"`,
-          ),
-        );
-      }
-    }
-  }
-  return errors;
-}
-
-function collectConsumerRequirementErrors(parsed: object): string[] {
-  const requires = (parsed as { requires?: unknown }).requires;
-  if (!Array.isArray(requires)) {
-    return [];
-  }
-  const errors: string[] = [];
-  for (const [index, requirement] of requires.entries()) {
-    if (!requirement || typeof requirement !== "object") {
+    const { name } = tool as { name?: unknown };
+    if (typeof name !== "string") {
       continue;
     }
-    const expected = (requirement as { expectedParameters?: unknown }).expectedParameters;
-    if (expected && typeof expected === "object") {
-      const type = (expected as { type?: unknown }).type;
-      if (type !== undefined && type !== "object") {
-        errors.push(
-          formatCustomError(
-            "Consumer expectations",
-            `Validation error at /requires/${index}/expectedParameters/type: must be equal to "object"`,
-          ),
-        );
-      }
+    if (seen.has(name)) {
+      errors.push(`Provider manifest: Duplicate tool name "${name}".`);
     }
+    seen.add(name);
   }
   return errors;
 }
@@ -102,7 +63,7 @@ export function parseProviderManifest(input: string | object): Result<ProviderMa
     );
   }
   if (parsed && typeof parsed === "object") {
-    errors.push(...collectProviderToolErrors(parsed));
+    errors.push(...collectDuplicateToolErrors(parsed));
   }
   if (errors.length > 0) {
     return { ok: false, errors };
@@ -130,9 +91,6 @@ export function parseConsumerExpectations(input: string | object): Result<Consum
         formatValidationError("Consumer expectations", error),
       ),
     );
-  }
-  if (parsed && typeof parsed === "object") {
-    errors.push(...collectConsumerRequirementErrors(parsed));
   }
   if (errors.length > 0) {
     return { ok: false, errors };

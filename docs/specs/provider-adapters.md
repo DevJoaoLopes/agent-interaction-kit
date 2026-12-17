@@ -19,9 +19,11 @@ The provider manifest is the shared interface. Serialize it as UTF-8 JSON. Both 
 | `producer` | Object with the string fields `name`, `version`, and `buildId`. Use the supplied identity and preserve the build identifier across repeated exports of the same build. |
 | `protocolProfile`, `contextProfile` | Strings identifying the protocol and the tool availability context. `toolseam check` compares each with its counterpart in the consumer expectations. |
 | `tools` | Array of tool descriptors with unique, case-sensitive names. Use an empty array for an empty registry or snapshot. |
-| `$schema` | Optional string for schema-aware tooling. The parser treats it as an annotation. |
+| `$schema` | Optional string for schema-aware tooling. The provider builder and CLI default to the [published provider schema](../../packages/core/schemas/provider.schema.json). The parser treats it as an annotation. |
 
-Manifest, producer, tool, and `returns` objects have closed field sets. JSON Schema objects inside the tools retain their schema keywords. The parser defines the accepted document shape, including legacy documents with an omitted `parameters.type`. New adapter output should include the explicit root type. [Manifest schema](../../packages/core/src/contracts/schemas.ts) · [Parser](../../packages/core/src/contracts/parser.ts)
+Manifest, producer, tool, and `returns` objects have closed field sets. JSON Schema objects inside the tools retain their schema keywords, and legacy documents with an omitted `parameters.type` still validate. New adapter output should include the explicit root type. The published schema validates the document shape; the [parser](../../packages/core/src/contracts/parser.ts) additionally checks that tool names are unique.
+
+The consumer builder defaults to the [published consumer schema](../../packages/core/schemas/consumer.schema.json). Both files are draft-07 and are generated from the [schemas used by the parser](../../packages/core/src/contracts/schemas.ts). After changing those definitions, run `pnpm --filter @toolseam/core generate:schemas`.
 
 ### Tool descriptors
 

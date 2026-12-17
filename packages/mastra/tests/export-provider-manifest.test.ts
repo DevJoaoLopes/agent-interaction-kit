@@ -52,6 +52,9 @@ describe("exportProviderManifest", () => {
       agent: agentWith({ getWeather: weatherTool }),
       ...meta,
     });
+    expect(manifest.$schema).toBe(
+      "https://github.com/DevJoaoLopes/toolseam/raw/main/packages/core/schemas/provider.schema.json",
+    );
     const tool = manifest.tools[0];
     expect(tool?.parameters).toMatchObject({
       $schema: "http://json-schema.org/draft-07/schema#",

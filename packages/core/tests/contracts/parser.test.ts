@@ -118,7 +118,7 @@ describe("Contracts Parser", () => {
 
   it("rejects a provider manifest with two tools of the same name", () => {
     const duplicate = JSON.parse(JSON.stringify(validProvider)) as typeof validProvider;
-    duplicate.tools = [...duplicate.tools, { ...duplicate.tools[0] }];
+    duplicate.tools = [...duplicate.tools, { ...duplicate.tools[0], executionSide: "frontend" }];
     const result = parseProviderManifest(duplicate);
     expect(result.ok).toBe(false);
     if (!result.ok) {
