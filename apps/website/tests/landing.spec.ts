@@ -93,3 +93,60 @@ for (const path of ["/", "/docs/"]) {
     expect(results.violations).toEqual([]);
   });
 }
+
+test("framework support grid lists available links and disabled soon frameworks", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  const grid = page.locator('section[aria-label="Framework support"]');
+  await expect(grid).toBeVisible();
+
+  const availableNames = ["Mastra", "Microsoft Agent Framework"];
+  const soonNames = ["LangGraph", "Pydantic AI", "Google ADK", "OpenAI Agents SDK", "CrewAI"];
+
+  const links = grid.getByRole("link");
+  await expect(links).toHaveCount(availableNames.length);
+  for (const [index, name] of availableNames.entries()) {
+    const link = links.nth(index);
+    await expect(link).toBeVisible();
+    await expect(link).toContainText(name);
+    const href = await link.getAttribute("href");
+    expect(href).toMatch(/^\/docs\//);
+    if (href) {
+      const response = await page.request.get(href);
+      expect(response.status()).toBe(200);
+    }
+  }
+
+  const buttons = grid.getByRole("button");
+  await expect(buttons).toHaveCount(soonNames.length);
+  for (const [index, name] of soonNames.entries()) {
+    const button = buttons.nth(index);
+    await expect(button).toBeVisible();
+    await expect(button).toBeDisabled();
+    await expect(button).toHaveAttribute("type", "button");
+    await expect(button).toContainText(name);
+    await expect(button).toContainText("Soon");
+  }
+
+  for (const img of await grid.locator("img").all()) {
+    await expect
+      .poll(() => img.evaluate((el) => (el as HTMLImageElement).naturalWidth))
+      .toBeGreaterThan(0);
+  }
+
+  await expect(grid).not.toContainText(/CopilotKit/i);
+  await expect(grid).not.toContainText(/AG-UI|AG\u2011UI/i);
+
+  const ecosystem = page.locator(".ecosystem");
+  await expect(ecosystem).not.toContainText(/\b(Available|Soon)\b/i);
+
+  const ecosystemBox = await ecosystem.boundingBox();
+  const gridBox = await grid.boundingBox();
+  expect(ecosystemBox).not.toBeNull();
+  expect(gridBox).not.toBeNull();
+  if (ecosystemBox && gridBox) {
+    expect(gridBox.y).toBeGreaterThanOrEqual(ecosystemBox.y + ecosystemBox.height);
+  }
+});
