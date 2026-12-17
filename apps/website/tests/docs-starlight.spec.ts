@@ -1,0 +1,184 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+test("docs at /docs/ uses Starlight sidebar, search, and Install heading without a theme toggle", async ({
+  page,
+}) => {
+  const response = await page.goto("/docs");
+  expect(response?.status()).toBe(200);
+  await expect(page).toHaveURL(/\/docs\/?$/);
+
+  await page.goto("/docs/");
+  const sidebarNav = page.locator("nav[aria-label='Main']");
+  await expect(sidebarNav).toHaveCount(1);
+  const sidebarPane = sidebarNav.locator("#starlight__sidebar");
+  await expect(sidebarPane).toBeVisible();
+  await expect(sidebarPane.getByRole("link", { name: "Quickstart" })).toBeVisible();
+  await expect(sidebarPane.getByRole("link", { name: "Diagnostic codes" })).toBeVisible();
+
+  const searchTrigger = page.locator("site-search button[data-open-modal]");
+  await expect(searchTrigger).toBeVisible();
+
+  await expect(page.locator("starlight-theme-select")).toHaveCount(0);
+  await expect(page.getByLabel(/select theme|color theme/i)).toHaveCount(0);
+
+  const installHeading = page.getByRole("heading", { name: "Install", exact: true });
+  await expect(installHeading).toBeVisible();
+  await expect(installHeading).toHaveAttribute("id", "install");
+});
+
+test("docs mobile menu opens cleanly and has no theme toggle", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/docs/");
+
+  const menuButton = page.getByRole("button", { name: "Menu" });
+  await expect(menuButton).toBeVisible();
+  await menuButton.click();
+
+  await expect(page.locator("#starlight__sidebar")).toBeVisible();
+  await expect(page.locator("starlight-theme-select")).toHaveCount(0);
+  await expect(page.getByLabel(/select theme|color theme/i)).toHaveCount(0);
+});
+
+test("docs enforces dark brand tokens even with prefers-color-scheme light and starlight-theme=light", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.addInitScript(() => {
+    window.localStorage.setItem("starlight-theme", "light");
+  });
+  await page.goto("/docs/");
+
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(16, 16, 16)");
+  await expect(page.locator("body")).toHaveCSS("font-family", /^"?Inter"?/i);
+  await expect(page.locator("header.header")).toHaveCSS("background-color", "rgb(26, 26, 26)");
+  await expect(page.locator(".code-block code").first()).toHaveCSS("font-family", /^"?SF Mono"?/i);
+
+  const tokens = await page.evaluate(() => {
+    const style = getComputedStyle(document.documentElement);
+    return {
+      bg: style.getPropertyValue("--sl-color-bg").trim().toLowerCase(),
+      bgNav: style.getPropertyValue("--sl-color-bg-nav").trim().toLowerCase(),
+      bgSidebar: style.getPropertyValue("--sl-color-bg-sidebar").trim().toLowerCase(),
+      white: style.getPropertyValue("--sl-color-white").trim().toLowerCase(),
+      accent: style.getPropertyValue("--sl-color-accent").trim().toLowerCase(),
+      fontSans: style.getPropertyValue("--sl-font").trim(),
+      fontMono: style.getPropertyValue("--sl-font-mono").trim(),
+    };
+  });
+
+  expect(tokens.bg).toBe("#101010");
+  expect(tokens.bgNav).toBe("#1a1a1a");
+  expect(tokens.bgSidebar).toBe("#1a1a1a");
+  expect(tokens.white).toBe("#2fd6a1");
+  expect(tokens.accent).toBe("#00d992");
+  expect(tokens.fontSans).toMatch(/Inter/i);
+  expect(tokens.fontMono).toMatch(/SF Mono/i);
+
+  const fontFamilies = await page.evaluate(() => Array.from(document.fonts, (font) => font.family));
+  expect(fontFamilies.some((family) => /source serif/i.test(family))).toBe(false);
+});
+
+test("docs search indexes docs pages and excludes the custom landing page", async ({
+  page,
+  request,
+}) => {
+  const entryResponse = await request.get("/pagefind/pagefind-entry.json");
+  expect(entryResponse.status()).toBe(200);
+  const entry = await entryResponse.json();
+  expect(entry.languages.en.page_count).toBe(2);
+
+  await page.goto("/docs/");
+
+  const searchButton = page.locator("site-search button[data-open-modal]");
+  await expect(searchButton).toBeEnabled();
+  await searchButton.click();
+
+  const searchInput = page.locator("#starlight__search input.pagefind-ui__search-input");
+  await expect(searchInput).toBeVisible();
+
+  // Exact landing H1 phrase returns 0 results because `/` has no data-pagefind-body
+  // and is excluded from the Pagefind index (only the 2 Starlight docs pages are indexed).
+  await searchInput.fill('"your AI agent and UI"');
+  await expect(page.locator("#starlight__search .pagefind-ui__message")).toContainText(
+    /No results|0 results/i,
+  );
+  await expect(page.locator("#starlight__search .pagefind-ui__result")).toHaveCount(0);
+
+  // Even unquoted words from the landing H1 only match `/docs/` content and never `/`.
+  await searchInput.fill("your AI agent and UI");
+  await expect(page.locator("#starlight__search .pagefind-ui__message")).toContainText(
+    /your AI agent and UI/,
+  );
+  const unquotedLinks = page.locator("#starlight__search .pagefind-ui__result-link");
+  await expect(unquotedLinks.first()).toBeVisible();
+  const unquotedHrefs = await unquotedLinks.evaluateAll((links) =>
+    links.map((link) => link.getAttribute("href") || ""),
+  );
+  expect(unquotedHrefs.length).toBeGreaterThan(0);
+  expect(unquotedHrefs.every((href) => href.startsWith("/docs/"))).toBe(true);
+  expect(unquotedHrefs.some((href) => href === "/" || href === "/index.html")).toBe(false);
+
+  // Landing-only copy returns 0 results unquoted as well.
+  await searchInput.fill("Small contracts. Better conversations.");
+  await expect(page.locator("#starlight__search .pagefind-ui__message")).toContainText(
+    /No results|0 results/i,
+  );
+  await expect(page.locator("#starlight__search .pagefind-ui__result")).toHaveCount(0);
+
+  // Searching a docs term returns docs results and never `/`.
+  await searchInput.fill("SEAM-RESULT-002");
+  await expect(page.locator("#starlight__search .pagefind-ui__message")).toContainText(
+    /SEAM-RESULT-002/,
+  );
+  const resultLinks = page.locator("#starlight__search .pagefind-ui__result-link");
+  await expect(resultLinks.first()).toBeVisible();
+  const hrefs = await resultLinks.evaluateAll((links) =>
+    links.map((link) => link.getAttribute("href") || ""),
+  );
+  expect(hrefs.length).toBeGreaterThan(0);
+  expect(hrefs.every((href) => href.startsWith("/docs/"))).toBe(true);
+  expect(hrefs.some((href) => href === "/" || href === "/index.html")).toBe(false);
+});
+
+test("docs sidebar navigates to diagnostic codes with full reference and passes Axe", async ({
+  page,
+}) => {
+  await page.goto("/docs/");
+  await page.locator("#starlight__sidebar").getByRole("link", { name: "Diagnostic codes" }).click();
+  await expect(page).toHaveURL(/\/docs\/diagnostics\/$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Diagnostic codes");
+
+  for (const code of [
+    "SEAM-TOOL-001",
+    "SEAM-TOOL-002",
+    "SEAM-CONTEXT-001",
+    "SEAM-PROTOCOL-001",
+    "SEAM-APPROVAL-001",
+    "SEAM-INPUT-001",
+    "SEAM-INPUT-002",
+    "SEAM-INPUT-003",
+    "SEAM-RESULT-001",
+    "SEAM-RESULT-002",
+    "SEAM-RESULT-003",
+    "SEAM-RESULT-004",
+    "SEAM-SCHEMA-001",
+  ]) {
+    await expect(page.getByRole("cell", { name: code, exact: true })).toBeVisible();
+  }
+
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  expect(results.violations).toEqual([]);
+});
+
+test("landing at / remains the custom landing page and not Starlight", async ({ page }) => {
+  await page.goto("/");
+
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("your AI agent and UI");
+  await expect(page.locator("#starlight__sidebar")).toHaveCount(0);
+  await expect(page.locator("site-search")).toHaveCount(0);
+  await expect(page.locator(".sl-container")).toHaveCount(0);
+});

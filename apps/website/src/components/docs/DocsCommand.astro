@@ -1,0 +1,31 @@
+---
+import { releaseInfo } from "../../lib/release-info";
+
+interface Props {
+  id: "docs-check" | "docs-dlx" | "docs-script" | "docs-ci";
+}
+
+const { id } = Astro.props;
+const isUnreleased = releaseInfo.version === "unreleased";
+const displayVersion = isUnreleased ? "1.0.0-beta.1" : releaseInfo.version;
+
+const snippets: Record<Props["id"], string> = {
+  "docs-check":
+    "npx --no-install toolseam check \\\n  --provider toolseam.provider.json \\\n  --consumer toolseam.consumer.json --strict",
+  "docs-dlx": `pnpm dlx @toolseam/core@${displayVersion} check \\\n  --provider toolseam.provider.json \\\n  --consumer toolseam.consumer.json --strict`,
+  "docs-script": `{
+  "scripts": {
+    "test:contracts": "toolseam check --provider toolseam.provider.json --consumer toolseam.consumer.json --strict"
+  }
+}`,
+  "docs-ci": `- name: Install dependencies
+  run: npm ci
+
+- name: Test contracts
+  run: npm run test:contracts`,
+};
+---
+
+<pre
+  class="code-block not-content"
+  tabindex="0"><code data-doc-command={id}>{snippets[id]}</code></pre>

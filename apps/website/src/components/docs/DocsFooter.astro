@@ -1,0 +1,9 @@
+---
+import Default from "@astrojs/starlight/components/Footer.astro";
+import { releaseInfo } from "../../lib/release-info";
+---
+
+<Default />
+<p data-testid="release-version" class="docs-release-indicator">
+  {releaseInfo.experimental ? "Experimental beta" : "Version"}: {releaseInfo.version}
+</p>

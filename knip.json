@@ -13,7 +13,7 @@
     },
     "apps/website": {
       "entry": ["src/pages/**/*.{astro,ts,tsx}!"],
-      "project": ["src/**/*.{astro,ts,tsx,css}!"]
+      "project": ["src/**/*.{astro,ts,tsx,css,mdx}!"]
     }
   }
 }

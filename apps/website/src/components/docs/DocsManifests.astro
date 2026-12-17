@@ -1,0 +1,22 @@
+---
+import { consumer, provider } from "../../data/examples";
+---
+
+<div class="manifest-downloads not-content">
+  <a class="docs-button" href="/examples/provider.json" download="toolseam.provider.json"
+    >Download provider ↓</a
+  >
+  <a class="docs-button" href="/examples/consumer.json" download="toolseam.consumer.json"
+    >Download consumer ↓</a
+  >
+</div>
+
+<details class="docs-details not-content">
+  <summary>toolseam.provider.json · what the agent provides</summary>
+  <pre class="code-block" tabindex="0"><code>{JSON.stringify(provider, null, 2)}</code></pre>
+</details>
+
+<details class="docs-details not-content">
+  <summary>toolseam.consumer.json · what the UI expects</summary>
+  <pre class="code-block" tabindex="0"><code>{JSON.stringify(consumer, null, 2)}</code></pre>
+</details>

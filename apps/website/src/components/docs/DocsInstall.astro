@@ -1,0 +1,26 @@
+---
+import { releaseInfo } from "../../lib/release-info";
+import Quickstart from "../landing/Quickstart";
+
+const isUnreleased = releaseInfo.version === "unreleased";
+---
+
+{
+  isUnreleased ? (
+    <p>
+      Use Node.js 24 and pnpm 10.26.1 for this repository. The npm release is in preparation; build
+      the CLI locally today.
+    </p>
+  ) : (
+    <p>
+      Install <code>@toolseam/core</code> in your project with{" "}
+      <code data-doc-command="docs-install">
+        npm install --save-dev --save-exact @toolseam/core@{releaseInfo.version}
+      </code>
+      .
+    </p>
+  )
+}
+<div class="docs-quickstart not-content">
+  <Quickstart client:load version={releaseInfo.version} />
+</div>
