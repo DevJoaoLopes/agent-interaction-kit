@@ -143,169 +143,6 @@ h2 em {
   line-height: 1.6;
 }
 
-.framework-support {
-  max-width: 1040px;
-  margin: 64px auto 32px;
-  padding-top: 44px;
-  border-top: 1px solid var(--border-subtle);
-  text-align: left;
-}
-
-.framework-support-header {
-  margin-bottom: 24px;
-}
-
-.framework-support-header h2 {
-  font-size: clamp(1.65rem, 2.8vw, 2.25rem);
-  letter-spacing: -0.035em;
-  line-height: 1.15;
-  font-weight: 600;
-  margin: 12px 0 8px;
-}
-
-.framework-support-lead {
-  max-width: 620px;
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--muted-foreground);
-  text-wrap: pretty;
-}
-
-.framework-grid-available {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.framework-grid-soon {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 14px;
-}
-
-.framework-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  min-width: 0;
-  border-radius: var(--radius-lg);
-  text-align: left;
-}
-
-.framework-card-available {
-  padding: 18px 20px;
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  color: var(--foreground);
-  transition: transform 0.18s ease;
-}
-
-.framework-card-available:hover {
-  border-color: var(--foreground);
-  background: var(--surface-elevated);
-  transform: translateY(-2px);
-}
-
-.framework-card-identity {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-width: 0;
-}
-
-.framework-card-icon {
-  width: 40px;
-  height: 40px;
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-md);
-  background: var(--background);
-  border: 1px solid var(--border-subtle);
-}
-
-.framework-card-icon img {
-  display: block;
-  max-width: 26px;
-  max-height: 26px;
-  width: auto;
-  height: auto;
-}
-
-.framework-card-available .framework-card-name {
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--foreground);
-  line-height: 1.3;
-}
-
-.framework-card-meta {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  flex: none;
-}
-
-.framework-card-arrow {
-  color: var(--foreground);
-  font-size: 15px;
-  line-height: 1;
-}
-
-.framework-card-soon {
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 86px;
-  padding: 14px 16px;
-  background: var(--background);
-  border: 1px dashed var(--border-strong);
-  color: var(--muted-foreground);
-}
-
-.framework-card-soon:disabled {
-  cursor: not-allowed;
-  opacity: 1;
-  color: var(--muted-foreground);
-}
-
-.framework-card-soon .framework-card-name {
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.35;
-  color: var(--muted-foreground);
-}
-
-.framework-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 10px;
-  border-radius: var(--radius-pill);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-
-.framework-badge-available {
-  background: var(--foreground);
-  color: var(--background);
-}
-
-.framework-badge-soon {
-  background: var(--surface);
-  border: 1px solid var(--border-subtle);
-  color: var(--muted-foreground);
-}
-
 .scroll-cue {
   display: inline-flex;
   align-items: center;
@@ -405,12 +242,6 @@ h2 {
   color: var(--muted-foreground);
 }
 
-@container (max-width: 900px) {
-  .framework-grid-soon {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
 @container (max-width: 700px) {
   .hero {
     padding-top: 48px;
@@ -421,30 +252,9 @@ h2 {
     padding: 10px 14px;
   }
 
-  .framework-grid-available {
-    grid-template-columns: 1fr;
-  }
-
-  .framework-grid-soon {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .quickstart {
     grid-template-columns: 1fr;
     gap: 28px;
     padding-block: 64px;
-  }
-}
-
-@container (max-width: 520px) {
-  .framework-grid-soon {
-    grid-template-columns: 1fr;
-  }
-
-  .framework-card-soon {
-    flex-direction: row;
-    align-items: center;
-    min-height: 0;
-    padding: 13px 16px;
   }
 }

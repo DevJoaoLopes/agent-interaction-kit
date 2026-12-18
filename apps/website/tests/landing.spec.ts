@@ -160,6 +160,7 @@ test("framework support grid lists available links and disabled soon frameworks"
     await expect(button).toHaveAttribute("type", "button");
     await expect(button).toContainText(name);
     await expect(button).toContainText("Soon");
+    await expect(button.locator("img")).toHaveCount(1);
   }
 
   for (const img of await grid.locator("img").all()) {
