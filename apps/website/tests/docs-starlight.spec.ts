@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { setupPrompt } from "../src/lib/setup-prompt";
 
 test("docs at /docs/ uses Starlight sidebar, search, and Install heading without a theme toggle", async ({
   page,
@@ -25,6 +26,42 @@ test("docs at /docs/ uses Starlight sidebar, search, and Install heading without
   const installHeading = page.getByRole("heading", { name: "Install", exact: true });
   await expect(installHeading).toBeVisible();
   await expect(installHeading).toHaveAttribute("id", "install");
+});
+
+test("published Install docs copy one exact setup prompt with the keyboard", async ({
+  context,
+  page,
+  request,
+}) => {
+  const { version, releaseTag } = await (await request.get("/version.json")).json();
+  test.skip(version === "unreleased" || releaseTag !== `v${version}`, "Requires a release build");
+
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/docs/#install");
+
+  const button = page.getByRole("button", { name: "Copy setup prompt", exact: true });
+  await expect(button).toHaveCount(1);
+  await expect(button).toBeVisible();
+  await expect(page.locator("astro-island").filter({ has: button })).not.toHaveAttribute("ssr", "");
+  await button.press("Enter");
+  await expect(page.getByRole("status", { name: "Setup prompt copy status" })).toHaveText("Copied");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(setupPrompt(version));
+});
+
+test("Install docs omit the setup prompt when release metadata is absent or incomplete", async ({
+  page,
+  request,
+}) => {
+  const { version, releaseTag } = await (await request.get("/version.json")).json();
+  test.skip(
+    version !== "unreleased" && releaseTag === `v${version}`,
+    "Requires a build without complete release metadata",
+  );
+
+  const response = await page.goto("/docs/#install");
+  expect(response?.status()).toBe(200);
+  expect(await response?.text()).not.toContain("Copy setup prompt");
+  await expect(page.getByRole("button", { name: "Copy setup prompt" })).toHaveCount(0);
 });
 
 test("docs mobile menu opens cleanly and has no theme toggle", async ({ page }) => {
@@ -181,4 +218,5 @@ test("landing at / remains the custom landing page and not Starlight", async ({ 
   await expect(page.locator("#starlight__sidebar")).toHaveCount(0);
   await expect(page.locator("site-search")).toHaveCount(0);
   await expect(page.locator(".sl-container")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Copy setup prompt" })).toHaveCount(0);
 });
