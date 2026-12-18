@@ -5,6 +5,7 @@ interface AvailableFramework {
   logo: string;
   logoWidth: number;
   logoHeight: number;
+  adaptive?: boolean;
 }
 
 const availableFrameworks: readonly AvailableFramework[] = [
@@ -14,6 +15,7 @@ const availableFrameworks: readonly AvailableFramework[] = [
     logo: "/mastra.svg",
     logoWidth: 34,
     logoHeight: 21,
+    adaptive: true,
   },
   {
     name: "Microsoft Agent Framework",
@@ -35,7 +37,7 @@ const soonFrameworks = [
 
 <section class="framework-support" aria-label="Framework support">
   <div class="framework-support-header">
-    <span class="eyebrow">FRAMEWORK SUPPORT</span>
+    <span class="eyebrow eyebrow-plain">FRAMEWORK SUPPORT</span>
     <h2>What runs today, and what comes next.</h2>
     <p class="framework-support-lead">
       Read the docs for active frameworks, or see which native adapters are planned next.
@@ -48,6 +50,7 @@ const soonFrameworks = [
           <span class="framework-card-identity">
             <span class="framework-card-icon" aria-hidden="true">
               <img
+                class={framework.adaptive ? "adaptive-svg" : undefined}
                 src={framework.logo}
                 width={framework.logoWidth}
                 height={framework.logoHeight}
